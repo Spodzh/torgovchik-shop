@@ -878,6 +878,22 @@ h1, h2 {
     .rating__card { --star-size: clamp(25px, calc((100vw - 64px - 27px) / 10), 30px); --star-gap: 3px; }
 }
 
+/* ===== КОЛЬЦО ПРОГРЕССА НА КНОПКЕ «НАВЕРХ» =====
+   --scroll-progress обновляется в initScrollToTop(): тонкое неоновое
+   кольцо заполняется по мере прокрутки, внутренний круг остаётся фоном
+   кнопки (и становится розовым при наведении). */
+#scrollToTop {
+    --scroll-progress: 0%;
+    --scroll-fill: var(--bg-card);
+    background:
+        radial-gradient(farthest-side, var(--scroll-fill) 0 calc(100% - 4px), transparent calc(100% - 4px) 100%),
+        conic-gradient(var(--accent) var(--scroll-progress), rgba(0, 240, 255, 0.12) 0);
+}
+
+#scrollToTop:hover {
+    --scroll-fill: var(--accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

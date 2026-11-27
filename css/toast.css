@@ -47,6 +47,24 @@
     flex-shrink: 0;
 }
 
+/* Миниатюра товара вместо иконки: узнаваемо и не перегружает тост */
+.toast__thumb {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid rgba(0, 240, 255, 0.55);
+    background: rgba(20, 10, 30, 0.8);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.25), inset 0 0 6px rgba(255, 0, 127, 0.12);
+}
+
+.toast__thumb img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
 .toast__message {
     flex: 1;
     line-height: 1.4;

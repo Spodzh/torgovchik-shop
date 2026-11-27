@@ -248,6 +248,16 @@
         inset 0 0 8px rgba(255, 0, 127, 0.08);
 }
 
+/* Краткий отклик после добавления: холодный неон вместо розового */
+.product-card__btn.btn-added {
+    background: rgba(0, 240, 255, 0.12);
+    border-color: rgba(0, 240, 255, 0.7);
+    color: var(--cold-blue);
+    box-shadow:
+        0 0 18px rgba(0, 240, 255, 0.35),
+        inset 0 0 10px rgba(0, 240, 255, 0.14);
+}
+
 .product-card__popularity {
     display: inline-block;
     font-family: 'Manrope', sans-serif;

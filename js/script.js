@@ -180,13 +180,23 @@ function initScrollToTop() {
   const btn = document.getElementById('scrollToTop');
   if (!btn) return;
 
-  window.addEventListener('scroll', () => {
+  const update = () => {
+    const scrollable = document.body.scrollHeight - window.innerHeight;
+    const progress = scrollable > 0
+      ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100))
+      : 0;
+    btn.style.setProperty('--scroll-progress', progress.toFixed(2) + '%');
+
     if (window.scrollY > 400) {
       btn.classList.add('visible');
     } else {
       btn.classList.remove('visible');
     }
-  }, { passive: true });
+  };
+
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update, { passive: true });
+  update();
 
   btn.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -329,7 +339,7 @@ function setupModal(modalId, onClose, opts) {
 // =============================================
 const toastContainer = document.getElementById('toastContainer');
 
-function showToast(message, type, action) {
+function showToast(message, type, action, image) {
   type = type || 'info';
   const toast = document.createElement('div');
   toast.className = `toast toast--${type}`;
@@ -338,8 +348,20 @@ function showToast(message, type, action) {
   const iconSvg = type === 'success' ? UI_ICONS.success(20) : type === 'error' ? UI_ICONS.error(20) : UI_ICONS.info(20);
 
   const iconEl = document.createElement('span');
-  iconEl.className = 'toast__icon';
-  iconEl.innerHTML = iconSvg;
+  if (image) {
+    iconEl.className = 'toast__icon toast__thumb';
+    const img = document.createElement('img');
+    img.src = image;
+    img.alt = '';
+    img.onerror = () => {
+      iconEl.classList.remove('toast__thumb');
+      iconEl.innerHTML = iconSvg;
+    };
+    iconEl.appendChild(img);
+  } else {
+    iconEl.className = 'toast__icon';
+    iconEl.innerHTML = iconSvg;
+  }
   const msgEl = document.createElement('span');
   msgEl.className = 'toast__message';
   // textContent — message может содержать текст ошибки с сервера
@@ -1257,6 +1279,18 @@ function addToCart(productId, event) {
   if (event) {
     const btn = event.currentTarget || event.target;
     flyToCart(btn, product.image);
+
+    if (btn && btn.tagName === 'BUTTON') {
+      if (!btn.dataset.originalCartText) btn.dataset.originalCartText = btn.textContent;
+      btn.textContent = 'Добавлено ✓';
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) btn.classList.add('btn-added');
+      clearTimeout(btn._cartAddedTimer);
+      btn._cartAddedTimer = setTimeout(() => {
+        btn.textContent = btn.dataset.originalCartText || btn.textContent;
+        delete btn.dataset.originalCartText;
+        btn.classList.remove('btn-added');
+      }, 900);
+    }
   }
 
   showToast(`${product.name} добавлен`, 'success', {
@@ -1265,7 +1299,7 @@ function addToCart(productId, event) {
       openCart();
       document.querySelectorAll('.toast').forEach(t => t.classList.add('hiding'));
     }
-  });
+  }, product.image);
 }
 
 function changeQuantity(productId, delta) {
