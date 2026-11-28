@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Torgovchik Beta v2.0 — новый магазин</title>
+    <meta name="description" content="Beta v2.0 магазина Torgovchik: удобный каталог, крупные фото товаров и быстрая корзина." />
+    <meta name="theme-color" content="#0B0410" />
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:ital,wght@1,800;1,900&family=Unbounded:wght@500;600;700&family=Bitter:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/header.css" />
+    <link rel="stylesheet" href="css/catalog.css" />
+    <link rel="stylesheet" href="css/cart.css" />
+    <link rel="stylesheet" href="css/modal.css" />
+    <link rel="stylesheet" href="css/toast.css" />
+    <link rel="stylesheet" href="css/extras.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/beta.css" />
+</head>
+<body class="beta">
+
+<div class="age-gate-modal" id="ageGateModal" role="dialog" aria-modal="true" aria-labelledby="ageGateTitle">
+    <div class="age-gate-modal__content">
+        <div id="ageGateQuestion">
+            <span class="age-gate-modal__icon" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></span>
+            <span class="age-gate-modal__badge">18+</span>
+            <h2 class="age-gate-modal__title" id="ageGateTitle">Вам есть 18 лет?</h2>
+            <p class="age-gate-modal__text">Beta v2.0 доступна только совершеннолетним. Подтвердите возраст.</p>
+            <div class="age-gate-modal__buttons">
+                <button class="age-gate-modal__btn age-gate-modal__btn--yes" id="ageGateYes">Мне есть 18 лет</button>
+                <button class="age-gate-modal__btn age-gate-modal__btn--no" id="ageGateNo">Мне меньше 18</button>
+            </div>
+        </div>
+        <div class="age-gate-modal__deny" id="ageGateDeny">
+            <span class="age-gate-modal__deny-icon" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#e74c3c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></span>
+            <div class="age-gate-modal__deny-title">Доступ запрещён</div>
+            <p class="age-gate-modal__deny-text">Сайт доступен только пользователям старше 18 лет.</p>
+        </div>
+    </div>
+</div>
+
+<aside class="beta-rail" aria-label="Боковая навигация">
+    <a class="logo beta-rail__logo" href="index.html" aria-label="Torgovchik — классическая версия">
+        <img src="assets/logo.png" alt="Torgovchik" class="logo__image">
+    </a>
+    <div class="beta-rail__version">v2.0 <b>BETA</b></div>
+
+    <nav class="beta-rail__nav" aria-label="Категории товаров">
+        <button class="category-btn beta-rail__item active" data-category="liquids" aria-label="Жидкости">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7S5.5 10 5.5 14.7a6.5 6.5 0 0 0 13 0C18.5 10 12 2.7 12 2.7Z"/></svg>
+            <span>ЖИДКОСТИ</span>
+        </button>
+        <button class="category-btn beta-rail__item" data-category="coils" aria-label="Испарители и картриджи">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-8 12h6l-1 8 9-13h-6l1-7Z"/></svg>
+            <span>ИСПАРИТЕЛИ</span>
+        </button>
+        <button class="category-btn beta-rail__item" data-category="snus" aria-label="Снюс">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 12h10"/><path d="M12 9v6"/></svg>
+            <span>СНЮС</span>
+        </button>
+        <button class="category-btn beta-rail__item" data-category="disposables" aria-label="Одноразки и Pod-системы">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="20" rx="2"/><path d="M10 6h4"/><path d="M11 18h2"/></svg>
+            <span>ОДНОРАЗКИ</span>
+        </button>
+    </nav>
+
+    <div class="beta-rail__status"><i></i><span data-beta-category>ЖИДКОСТИ</span></div>
+
+    <div class="beta-rail__tools">
+        <button class="beta-rail__tool" id="favoritesToggle" aria-label="Открыть избранное">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>
+            <b id="favoritesCount">0</b>
+        </button>
+        <button class="beta-rail__tool user-btn" id="userBtn" aria-label="Профиль">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="user-btn__avatar"></span>
+        </button>
+        <button class="beta-rail__tool beta-rail__tool--cart" id="cartToggle" aria-label="Открыть корзину">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <b id="cartCount">0</b>
+        </button>
+    </div>
+
+    <a class="beta-rail__back" href="index.html">← КЛАССИКА</a>
+</aside>
+
+<header class="beta-topbar">
+    <a class="logo beta-topbar__logo" href="index.html" aria-label="Torgovchik — классическая версия"><img src="assets/logo.png" alt="Torgovchik" class="logo__image"></a>
+    <span class="beta-topbar__version">BETA v2.0</span>
+    <button class="beta-topbar__fav" type="button" onclick="openFavoritesModal()" aria-label="Открыть избранное">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>
+        <b data-beta-fav-count>0</b>
+    </button>
+</header>
+
+<main class="beta-main">
+    <section class="beta-hero" id="top">
+        <div class="beta-hero__inner">
+            <div class="beta-hero__meta"><span>TORGOVCHIK</span><span>Гомель · самовывоз · Beta v2.0</span></div>
+            <h1 class="beta-hero__title">Вкусы,<br>которые <em>ценят</em></h1>
+            <p class="beta-hero__lead">Оригинальные жидкости, испарители и снюс от проверенных брендов. Выбирайте спокойно — всё уже в каталоге.</p>
+            <div class="beta-hero__actions">
+                <a href="#catalog" class="beta-hero__cta">Смотреть товары <span>→</span></a>
+                <a href="index.html" class="beta-hero__secondary">Классическая версия</a>
+            </div>
+            <div class="beta-hero__trust"><span>Оригинальная продукция</span><span>Поможем с выбором</span><span>Бонусы постоянным</span></div>
+        </div>
+    </section>
+
+    <section class="beta-catalog" id="catalog">
+        <div class="beta-mobile-categories" aria-label="Категории">
+            <button class="category-btn-mobile active" data-category="liquids">Жидкости</button>
+            <button class="category-btn-mobile" data-category="coils">Испарители</button>
+            <button class="category-btn-mobile" data-category="snus">Снюс</button>
+            <button class="category-btn-mobile" data-category="disposables">Одноразки</button>
+        </div>
+
+        <div class="beta-catalog__head">
+            <div>
+                <div class="beta-catalog__eyebrow">КАТАЛОГ / ВСЕ ТОВАРЫ</div>
+                <h2 data-beta-catalog-title>ЖИДКОСТИ</h2>
+            </div>
+            <div class="beta-catalog__controls">
+                <span class="beta-catalog__hint">ПРОКРУТИТЕ →</span>
+                <button type="button" data-carousel-dir="-1" aria-label="Предыдущие товары">‹</button>
+                <button type="button" data-carousel-dir="1" aria-label="Следующие товары">›</button>
+            </div>
+        </div>
+        <div id="categoryContent"></div>
+    </section>
+
+    <section class="recently-viewed" id="recentlyViewedSection" style="display: none;">
+        <div class="beta-section-head"><span>ВЫ СМОТРЕЛИ</span><h2>Недавно открытые</h2></div>
+        <div class="recently-viewed__grid" id="recentlyViewedGrid"></div>
+    </section>
+
+    <section class="beta-benefits">
+        <div class="beta-benefits__card"><span>01</span><h3>Оригинал</h3><p>Работаем только с проверенными поставщиками.</p></div>
+        <div class="beta-benefits__card"><span>02</span><h3>Подбор вкуса</h3><p>Консультант поможет выбрать под ваш стиль.</p></div>
+        <div class="beta-benefits__card"><span>03</span><h3>Своим — бонусы</h3><p>Акции и привилегии для постоянных клиентов.</p></div>
+    </section>
+
+    <section class="rating" id="rating">
+        <div class="beta-section-head"><span>ОЦЕНКА МАГАЗИНА</span><h2>Рейтинг покупателей</h2></div>
+        <div class="rating__card reveal beta-rating">
+            <div class="rating__average">
+                <span class="rating__medal" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2.5l2.83 5.9 6.17.83-4.53 4.3 1.15 6.47L12 16.9l-5.62 3.1 1.15-6.47L3 9.23l6.17-.83L12 2.5z"/></svg></span>
+                <span class="rating__score">Рейтинг: <b id="ratingValue">…</b> / 10</span>
+                <span class="rating__votes" id="ratingVotes"></span>
+            </div>
+            <div class="rating__stars" id="ratingStars" role="group" aria-label="Оцените магазин от 1 до 10"></div>
+            <p class="rating__thanks" id="ratingThanks" hidden></p>
+        </div>
+    </section>
+
+    <section class="beta-contact">
+        <div><span>КОНТАКТЫ</span><h2>Есть вопросы?</h2></div>
+        <a href="https://t.me/+oB1FldrU8v02NjEx" target="_blank" rel="noopener noreferrer">Написать в Telegram ↗</a>
+    </section>
+
+    <footer class="footer beta-footer">
+        <div class="container">
+            <a class="btn btn-secondary footer__play" href="flappy.html">Играть в Flappy Slush</a>
+            <p class="footer__legal"><a href="terms.html">Условия</a><span class="footer__divider">•</span><a href="privacy.html">Конфиденциальность</a><span class="footer__divider">•</span><a href="consent.html">Согласие</a></p>
+            <p>© 2026 Torgovchik. Все права защищены.</p>
+            <button class="footer__version" id="changelogBtn" type="button">ВЕРСИЯ 2.0-BETA · ИСТОРИЯ ОБНОВЛЕНИЙ</button>
+        </div>
+    </footer>
+</main>
+
+<nav class="beta-tabbar" aria-label="Нижняя навигация">
+    <a href="#top" class="beta-tab is-active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span>Главная</span></a>
+    <a href="#catalog" class="beta-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Каталог</span></a>
+    <button type="button" class="beta-tab" onclick="openCart()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>Корзина</span><b data-beta-cart-count>0</b></button>
+    <button type="button" class="beta-tab" onclick="document.getElementById('userBtn').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Профиль</span></button>
+</nav>
+
+<button class="scroll-to-top" id="scrollToTop" aria-label="Наверх" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
+
+<div class="confirm-modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="confirm-modal__content">
+        <div class="confirm-modal__icon" id="confirmIcon" aria-hidden="true"></div>
+        <h2 class="confirm-modal__title" id="confirmTitle">Подтвердите действие</h2>
+        <p class="confirm-modal__text" id="confirmText"></p>
+        <div class="confirm-modal__buttons"><button class="confirm-modal__btn confirm-modal__btn--cancel" id="confirmCancelBtn">Отмена</button><button class="confirm-modal__btn confirm-modal__btn--danger" id="confirmOkBtn">Подтвердить</button></div>
+    </div>
+</div>
+
+<aside class="cart-panel" id="cartPanel" aria-hidden="true" aria-label="Корзина">
+    <div class="cart-panel__handle" id="cartHandle" aria-hidden="true"></div>
+    <div class="cart-panel__header"><div><span>ВАШ ЗАКАЗ</span><h3>Корзина</h3></div><button class="cart-panel__close" id="cartClose" aria-label="Закрыть корзину"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="cart-panel__body" id="cartItems"></div>
+    <div class="cart-panel__footer">
+        <p><strong>Итого: <span id="cartTotal">0</span> BYN</strong></p>
+        <button class="btn btn-primary" id="checkoutBtn">Оформить заказ →</button>
+        <button class="btn-clear-cart" id="clearCartBtn" type="button">Очистить корзину</button>
+    </div>
+</aside>
+
+<div class="overlay" id="overlay" aria-hidden="true"></div>
+<div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+
+<div class="favorites-modal" id="favoritesModal" role="dialog" aria-modal="true" aria-labelledby="favoritesModalTitle" aria-hidden="true">
+    <div class="favorites-modal__content">
+        <button class="favorites-modal__close" id="favoritesModalClose" aria-label="Закрыть избранное"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <h2 id="favoritesModalTitle">Избранное</h2>
+        <div class="favorites-grid" id="favoritesGrid"></div>
+    </div>
+</div>
+
+<div class="changelog-modal" id="changelogModal" role="dialog" aria-modal="true" aria-labelledby="changelogModalTitle" aria-hidden="true">
+    <div class="changelog-modal__content">
+        <button class="changelog-modal__close" id="changelogModalClose" aria-label="Закрыть историю обновлений"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <h2 id="changelogModalTitle">История обновлений</h2>
+        <p class="changelog-modal__subtitle">Версия за версией.</p>
+        <div class="changelog-timeline" id="changelogTimeline"></div>
+    </div>
+</div>
+
+<div class="announcement-modal" id="announcementModal" role="dialog" aria-modal="true" aria-labelledby="announcementTitle" aria-hidden="true">
+    <div class="announcement-modal__content">
+        <button class="announcement-modal__close" id="announcementClose" aria-label="Закрыть объявление"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <div class="announcement-modal__badge"><span class="announcement-modal__badge-dot"></span>Новость</div>
+        <h2 class="announcement-modal__title" id="announcementTitle"></h2>
+        <img class="announcement-modal__image" id="announcementImage" alt="">
+        <p class="announcement-modal__text" id="announcementText"></p>
+        <button class="btn btn-primary announcement-modal__ok" id="announcementOk">Понятно</button>
+    </div>
+</div>
+
+<div class="login-modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-hidden="true">
+    <div class="login-modal__content">
+        <button class="login-modal__close" id="loginModalClose" aria-label="Закрыть окно входа"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <div class="login-modal__brand">TORGOVCHIK / v2</div>
+        <h2 class="login-modal__title" id="authTitle">С возвращением</h2>
+        <p class="login-modal__subtitle" id="authSubtitle">Войдите, чтобы продолжить покупки</p>
+        <div class="auth-tabs" role="tablist"><button type="button" class="auth-tab active" data-tab="login" role="tab" aria-selected="true">Вход</button><button type="button" class="auth-tab" data-tab="register" role="tab" aria-selected="false">Регистрация</button></div>
+        <form id="authForm" novalidate>
+            <div class="auth-field"><input type="text" id="loginInput" placeholder="Username без @" autocomplete="username" aria-label="Username" maxlength="33"></div>
+            <div class="auth-error" id="usernameError" role="alert"></div>
+            <div class="auth-field"><input type="password" id="loginPassword" placeholder="Пароль" autocomplete="current-password" aria-label="Пароль"><button type="button" class="auth-field__eye" id="togglePassword" aria-label="Показать пароль"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+            <div class="auth-error" id="passwordError" role="alert"></div>
+            <div id="authConsentWrap" style="display:none; margin:10px 0 16px; text-align:left;"><label style="display:flex; align-items:flex-start; gap:10px; font-size:13px; color:var(--text-secondary);"><input type="checkbox" id="authConsent" style="margin-top:3px; accent-color:var(--accent);"><span>Согласен с <a href="privacy.html" target="_blank" rel="noopener">политикой</a> и <a href="consent.html" target="_blank" rel="noopener">обработкой данных</a></span></label><div class="auth-error" id="consentError" role="alert"></div></div>
+            <div class="auth-forgot" id="authForgot"><a href="#" id="forgotPasswordLink">Забыли пароль?</a></div>
+            <button type="submit" class="btn btn-primary auth-submit" id="authSubmitBtn"><span id="authSubmitText">Войти</span><span class="auth-submit__arrow" aria-hidden="true">→</span></button>
+        </form>
+    </div>
+</div>
+
+<div class="profile-modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle" aria-hidden="true">
+    <div class="profile-modal__content">
+        <div class="profile-modal__top"><div class="profile-modal__heading"><h2 id="profileModalTitle">Мой профиль</h2></div><button class="profile-modal__close" id="profileModalClose" aria-label="Закрыть профиль"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+        <div class="profile-banner-wrap">
+            <div class="profile-banner" id="profileHeader"><button class="banner-edit-btn" id="bannerEditBtn" title="Сменить шапку" aria-label="Сменить шапку профиля">✎</button><div class="profile-banner__overlay"></div><div class="profile-banner__line"></div><div class="profile-banner__name" id="profileName">Пользователь</div></div>
+            <div class="profile-avatar-wrap"><div class="profile-avatar" id="profileAvatar" aria-label="Аватар пользователя"></div><button class="avatar-edit-btn" id="avatarEditBtn" title="Сменить аватарку" aria-label="Сменить аватарку">✎</button></div>
+        </div>
+        <div class="profile-stats-panel"><div class="profile-stats-block"><div class="profile-stats-block__value" id="profileTickets">0</div><div class="profile-stats-block__label">Билетиков</div></div><div class="profile-stats-block__divider"></div><div class="profile-stats-block"><div class="profile-stats-block__value" id="profileOrdersCount">0</div><div class="profile-stats-block__label">Заказов</div></div></div>
+        <div class="referral-card" id="profileReferral"></div>
+        <div class="orders-section"><h3 class="orders-section__title">История заказов</h3><div class="profile-orders" id="profileOrders"></div></div>
+        <button class="btn-logout" id="profileLogout">Выйти</button>
+    </div>
+</div>
+
+<div class="avatar-modal" id="avatarModal" role="dialog" aria-modal="true" aria-labelledby="avatarModalTitle" aria-hidden="true">
+    <div class="avatar-modal__content">
+        <button class="avatar-modal__close" id="avatarModalClose" aria-label="Закрыть выбор аватарки"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <h2 id="avatarModalTitle">Выберите аватарку</h2>
+        <p class="avatar-modal__hint">Нажмите на понравившуюся и подтвердите выбор</p>
+        <div class="avatar-grid" id="avatarGrid"></div>
+        <div class="avatar-modal__buttons"><button class="btn btn-secondary" id="avatarCancelBtn">Отмена</button><button class="btn btn-primary" id="avatarSaveBtn">Сохранить</button></div>
+    </div>
+</div>
+
+<div class="banner-modal" id="bannerModal" role="dialog" aria-modal="true" aria-labelledby="bannerModalTitle" aria-hidden="true">
+    <div class="banner-modal__content">
+        <button class="banner-modal__close" id="bannerModalClose" aria-label="Закрыть выбор шапки"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <h2 id="bannerModalTitle">Шапка профиля</h2>
+        <p class="banner-modal__hint">Выберите фон для профиля или уберите шапку</p>
+        <div class="banner-grid" id="bannerGrid"></div>
+        <div class="banner-modal__buttons"><button class="btn btn-secondary" id="bannerRemoveBtn">Убрать шапку</button><button class="btn btn-primary" id="bannerSaveBtn">Сохранить</button></div>
+    </div>
+</div>
+
+<div class="order-modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle" aria-hidden="true">
+    <div class="order-modal__content">
+        <button class="order-modal__close" id="orderModalClose" aria-label="Закрыть оформление заказа"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <h2 id="orderModalTitle">Оформление заказа</h2>
+        <form id="orderForm" novalidate>
+            <div class="form-group"><label for="orderName">Ваше имя *</label><input type="text" id="orderName" required placeholder="Иван Иванов" autocomplete="name" maxlength="100"></div>
+            <div class="form-group"><label for="orderTelegram">Ваш Telegram *</label><input type="text" id="orderTelegram" required placeholder="@username" autocomplete="off" maxlength="33"></div>
+            <div class="form-group"><label for="orderComment">Комментарий</label><textarea id="orderComment" rows="3" placeholder="Пожелания к заказу" maxlength="500"></textarea></div>
+            <div class="form-group"><label for="promoCode">Промокод</label><div style="display:flex; gap:10px;"><input type="text" id="promoCode" placeholder="Введите промокод" style="flex:1;" autocomplete="off" maxlength="50"><button type="button" class="btn btn-primary" id="applyPromoBtn" style="padding:12px 20px; font-size:14px; white-space:nowrap;">Применить</button></div><div id="promoMessage" role="status"></div></div>
+            <div class="form-group"><label style="display:flex; align-items:flex-start; gap:10px; font-size:13px; color:var(--text-secondary);"><input type="checkbox" id="orderConsent" style="margin-top:3px; accent-color:var(--accent);"><span>Согласен с <a href="privacy.html" target="_blank" rel="noopener">политикой</a> и <a href="consent.html" target="_blank" rel="noopener">обработкой данных</a></span></label></div>
+            <div class="form-group"><button type="submit" class="btn btn-primary" id="orderSubmit" style="width:100%;">Отправить заказ</button></div>
+        </form>
+        <div id="orderMessage" role="status"></div>
+    </div>
+</div>
+
+<style>
+#ageGateModal{display:none!important}
+.reveal{opacity:1!important;transform:none!important}
+#cartPanel,.overlay,.toast-container,#scrollToTop{display:none!important}
+.beta-tabbar{display:none!important}
+</style>
+<script>
+(function(){
+  try { localStorage.setItem('torgovchik_age_verified','true'); } catch(e){}
+  var products = [
+    {id:1,name:'Mango Ice — очень длинное название вкуса для проверки переноса и обрезки в карточке',brand:'ELF BAR SUPER LONG BRAND',price:'25.00',image:'assets/logo.png',category:'liquids'},
+    {id:2,name:'Blueberry',brand:'HQD',price:'30.00',image:'assets/logo.png',category:'liquids'},
+    {id:3,name:'Арбуз-Дыня-Клубника',brand:'CHASER',price:'22.50',image:'assets/logo.png',category:'liquids'},
+    {id:4,name:'Cola',brand:'MOROZ',price:'19.90',image:'assets/logo.png',category:'liquids'},
+    {id:5,name:'Grape Supercalifragilisticexpialidocious очень длинное название вкуса которое не должно ломать карточку',brand:'ELF BAR SUPER LONG BRAND EXTRA',price:'27.00',image:'assets/logo.png',category:'liquids'},
+    {id:6,name:'Одноразка',brand:'WAKA',price:'40.00',image:'assets/logo.png',category:'disposables'}
+  ];
+  function json(data){ return Promise.resolve(new Response(JSON.stringify(data),{status:200,headers:{'Content-Type':'application/json'}})); }
+  var origFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function(url, opts){
+    url = String(url);
+    if (url.indexOf('product-stats') > -1) return json({1:12,2:5,3:88});
+    if (url.indexOf('products') > -1) return json(products);
+    if (url.indexOf('promocodes') > -1) return json([]);
+    if (url.indexOf('announcement') > -1) return json({enabled:false});
+    if (url.indexOf('api/rating') > -1) return json({average:8.7,votes:42});
+    if (origFetch) return origFetch(url, opts);
+    return Promise.reject(new Error('no fetch'));
+  };
+})();
+</script>
+<script src="js/utils.js"></script>
+<script src="js/script.js"></script>
+<script src="js/beta.js"></script>
+</body>
+</html>
