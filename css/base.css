@@ -1,5 +1,5 @@
 /* =============================================
-   ===== БАЗА / GTA 6 EDITION / VICE CITY =====
+   ===== БАЗА / ЗИМНЯЯ КОЛЛЕКЦИЯ =====
    ============================================= */
 * {
     margin: 0;
@@ -20,50 +20,50 @@
 }
 
 :root {
-    /* Фоны: глубокий фиолетово-чёрный Vice City */
-    --bg-main: #140A1E;
-    --bg-section: #1D1229;
-    --bg-card: #241733;
-    --bg-card-hover: #2E1E40;
-    --bg-modal: #1D1229;
-    --bg-footer: #0F0817;
+    /* Фоны: глубокий зимний синий / чернильный */
+    --bg-main: #0B0F12;
+    --bg-section: #101820;
+    --bg-card: #141E26;
+    --bg-card-hover: #1A2833;
+    --bg-modal: #101820;
+    --bg-footer: #070A0D;
 
     /* Границы */
-    --border-soft: rgba(0, 240, 255, 0.15);
-    --border-medium: rgba(0, 240, 255, 0.35);
-    --border-orange: rgba(255, 0, 127, 0.3);
-    --border-modal: rgba(0, 240, 255, 0.25);
+    --border-soft: rgba(143, 227, 210, 0.15);
+    --border-medium: rgba(143, 227, 210, 0.35);
+    --border-orange: rgba(143, 227, 210, 0.3);
+    --border-modal: rgba(143, 227, 210, 0.25);
 
     /* Текст */
-    --text-primary: #FFF0F5;
-    --text-secondary: #C9A9C4;
-    --text-muted: #9A7B99;
-    --text-footer: #9A7B99;
+    --text-primary: #FFFFFF;
+    --text-secondary: #B8C7CC;
+    --text-muted: #7E9299;
+    --text-footer: #7E9299;
 
-    /* Акценты: неон Vice City */
-    --accent: #FF007F;
-    --accent-hover: #FF4DA6;
-    --accent-deep: #B0005C;
-    --cold-blue: #00F0FF;
-    --price: #FF4DA6;
+    /* Акценты: ледяной голубой / благородное серебро */
+    --accent: #8FE3D2;
+    --accent-hover: #B4F0E4;
+    --accent-deep: #4FA898;
+    --cold-blue: #C7E8F5;
+    --price: #B4F0E4;
 
     /* Градиенты */
-    --grad-accent: linear-gradient(135deg, #FF007F, #B0005C);
-    --grad-cold: linear-gradient(135deg, #00F0FF, #0090B8);
-    --grad-header: rgba(20, 10, 30, 0.68);
-    --grad-card-hover: linear-gradient(180deg, rgba(46, 30, 64, 0) 0%, rgba(255, 0, 127, 0.05) 100%);
-    --grad-ivory: linear-gradient(135deg, #FFF0F5 0%, #FFD6E8 100%);
+    --grad-accent: linear-gradient(135deg, #8FE3D2, #4FA898);
+    --grad-cold: linear-gradient(135deg, #C7E8F5, #6FA8C0);
+    --grad-header: rgba(11, 15, 18, 0.68);
+    --grad-card-hover: linear-gradient(180deg, rgba(26, 40, 51, 0) 0%, rgba(143, 227, 210, 0.05) 100%);
+    --grad-ivory: linear-gradient(135deg, #FFFFFF 0%, #CFEFE9 100%);
 
-    /* Типографика: Montserrat Black — постеры GTA, Manrope — текст */
+    /* Типографика: Montserrat Black — постеры, Manrope — текст */
     --font-display: 'Unbounded', 'Manrope', sans-serif;
     --font-gta: 'Montserrat', 'Manrope', sans-serif;
 
     /* Тени */
-    --shadow-card: 0 8px 30px rgba(0, 0, 0, 0.4);
-    --shadow-card-hover: 0 12px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 0, 127, 0.1);
-    --shadow-warm: 0 8px 30px rgba(255, 0, 127, 0.2);
-    --shadow-warm-hover: 0 12px 40px rgba(255, 0, 127, 0.35);
-    --shadow-cold: 0 8px 30px rgba(0, 240, 255, 0.15);
+    --shadow-card: 0 8px 30px rgba(0, 0, 0, 0.5);
+    --shadow-card-hover: 0 12px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(143, 227, 210, 0.12);
+    --shadow-warm: 0 8px 30px rgba(143, 227, 210, 0.18);
+    --shadow-warm-hover: 0 12px 40px rgba(143, 227, 210, 0.28);
+    --shadow-cold: 0 8px 30px rgba(143, 227, 210, 0.15);
 
     /* Z-index слои */
     --z-mobile-menu: 90;
@@ -102,12 +102,12 @@ body {
        см. блок «РАЗМЫТЫЙ ФОН» ниже. Здесь только цвет-фолбэк. */
 }
 
-/* ===== РАЗМЫТЫЙ ФОН (GTA 6 EDITION) =====
+/* ===== РАЗМЫТЫЙ ФОН (ЗИМНЯЯ КОЛЛЕКЦИЯ) =====
    Фоновая картинка живёт в отдельном псевдоэлементе и размывается
    filter: blur() — так в глубину уходит ТОЛЬКО фон, а контент
    (текст, карточки) остаётся идеально резким.
-   Слои (сверху вниз): фиолетовый оверлей для читаемости → длинная
-   картинка gta-long-bg.jpg → неоновые пятна-фолбэк.
+   Слои (сверху вниз): чернильный оверлей для читаемости → длинная
+   картинка winter-long-bg.jpg → неоновые пятна-фолбэк.
    ВАЖНО: слой absolute, картинка ПРОКРУЧИВАЕТСЯ вместе с сайтом,
    никакого position: fixed. inset отрицательный — прячет мутные
    края блюра. Слой ниже контента (z-index: -2), ауры выше (z-index: -1). */
@@ -120,19 +120,19 @@ body::before {
     background-image:
         linear-gradient(
             180deg,
-            rgba(20, 10, 30, 0.84) 0%,
-            rgba(24, 12, 36, 0.76) 40%,
-            rgba(14, 7, 22, 0.86) 100%
+            rgba(11, 15, 18, 0.84) 0%,
+            rgba(16, 24, 32, 0.76) 40%,
+            rgba(7, 10, 13, 0.86) 100%
         ),
-        url('../assets/gta-long-bg.jpg'),
-        radial-gradient(circle at 15% 50%, rgba(0, 240, 255, 0.04) 0%, transparent 50%),
-        radial-gradient(circle at 85% 30%, rgba(255, 0, 127, 0.04) 0%, transparent 50%);
+        url('../assets/winter-long-bg.jpg'),
+        radial-gradient(circle at 15% 50%, rgba(143, 227, 210, 0.04) 0%, transparent 50%),
+        radial-gradient(circle at 85% 30%, rgba(199, 232, 245, 0.04) 0%, transparent 50%);
     background-repeat: no-repeat;
     background-position: top center;
     /* Оверлей тянется на весь документ, картинка — cover относительно
        scrollable-области (вся высота сайта, без искажений и повторов) */
     background-size: auto, cover, auto, auto;
-    /* Лёгкая дымка Vice City: фон уходит на второй план */
+    /* Лёгкая зимняя дымка: фон уходит на второй план */
     filter: blur(4px) saturate(1.15);
 }
 
@@ -150,7 +150,7 @@ body::after {
     right: -10%;
     width: 55vmax;
     height: 55vmax;
-    background: radial-gradient(circle at center, rgba(0, 240, 255, 0.07) 0%, transparent 62%);
+    background: radial-gradient(circle at center, rgba(143, 227, 210, 0.07) 0%, transparent 62%);
     animation: aura-drift-cold 36s ease-in-out infinite alternate;
 }
 
@@ -205,10 +205,10 @@ input, textarea, select {
 /* Первичная кнопка: слоновья кость на тёмном — люксовый контраст */
 .btn-primary {
     background: var(--grad-ivory);
-    color: #140A1E;
+    color: #0B0F12;
     box-shadow:
         0 1px 2px rgba(0, 0, 0, 0.5),
-        0 12px 36px rgba(255, 0, 127, 0.22);
+        0 12px 36px rgba(143, 227, 210, 0.22);
     position: relative;
     overflow: hidden;
 }
@@ -225,12 +225,12 @@ input, textarea, select {
         transform: translateY(-2px) scale(1.02);
         box-shadow:
             0 2px 4px rgba(0, 0, 0, 0.5),
-            0 18px 48px rgba(255, 0, 127, 0.35);
+            0 18px 48px rgba(143, 227, 210, 0.35);
     }
     .btn-secondary:hover {
         background: rgba(255, 255, 255, 0.08);
         border-color: var(--accent);
-        box-shadow: 0 6px 24px rgba(255, 0, 127, 0.15);
+        box-shadow: 0 6px 24px rgba(143, 227, 210, 0.15);
     }
 }
 
@@ -245,7 +245,7 @@ input, textarea, select {
     .btn-primary:hover .btn-arrow { transform: translateX(4px); }
 }
 
-/* ===== ЗАГОЛОВКИ (GTA 6 EDITION: Montserrat Black Italic) ===== */
+/* ===== ЗАГОЛОВКИ (ЗИМНЯЯ КОЛЛЕКЦИЯ: Montserrat Black Italic) ===== */
 h1, h2 {
     font-family: var(--font-gta);
     font-weight: 900;
@@ -268,8 +268,8 @@ h1, h2 {
     max-width: 100%;
     margin-left: auto;
     margin-right: auto;
-    /* Неоновое свечение, как у логотипа GTA */
-    text-shadow: 0 0 24px rgba(255, 0, 127, 0.25);
+    /* Мягкое ледяное свечение заголовка */
+    text-shadow: 0 0 24px rgba(143, 227, 210, 0.25);
 }
 
 /* ===== ГЕРОЙ (NOIR EDITORIAL POSTER, КОМПАКТНЫЙ) ===== */
@@ -295,8 +295,8 @@ h1, h2 {
     display: flex;
     align-items: center;
 
-    /* НОВАЯ КАРТИНКА ШАПКИ (NOVEMBER) */
-    background-image: url('../assets/hero.png');
+    /* ЗИМНЯЯ КАРТИНКА ШАПКИ */
+    background-image: url('../assets/winter-hero.jpg');
     background-size: cover;
     background-position: center right;
     background-repeat: no-repeat;
@@ -316,11 +316,11 @@ h1, h2 {
     z-index: 0;
     background: linear-gradient(
         90deg,
-        rgba(20, 10, 30, 0.95) 0%,
-        rgba(20, 10, 30, 0.85) 30%,
-        rgba(20, 10, 30, 0.6) 55%,
-        rgba(20, 10, 30, 0.15) 80%,
-        rgba(20, 10, 30, 0) 100%
+        rgba(11, 15, 18, 0.95) 0%,
+        rgba(11, 15, 18, 0.85) 30%,
+        rgba(11, 15, 18, 0.6) 55%,
+        rgba(11, 15, 18, 0.15) 80%,
+        rgba(11, 15, 18, 0) 100%
     );
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
@@ -351,7 +351,7 @@ h1, h2 {
     height: 80%;
     background: radial-gradient(
         circle at center,
-        rgba(0, 240, 255, 0.15),
+        rgba(143, 227, 210, 0.15),
         transparent 70%
     );
     filter: blur(50px);
@@ -397,17 +397,17 @@ h1, h2 {
     margin-bottom: 24px;
     color: var(--text-primary);
     letter-spacing: 0.01em;
-    text-shadow: 0 4px 30px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 0, 127, 0.2);
+    text-shadow: 0 4px 30px rgba(0, 0, 0, 0.55), 0 0 30px rgba(143, 227, 210, 0.2);
 }
 
 .hero__content h1 .accent {
-    /* Градиентное золото по буквам (фолбэк — сплошной янтарный цвет) */
+    /* Ледяной градиент по буквам (фолбэк — сплошной голубой цвет) */
     color: var(--accent);
 }
 
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
     .hero__content h1 .accent {
-        background: linear-gradient(115deg, #FF9BD4 0%, #FF007F 45%, #B0005C 100%);
+        background: linear-gradient(115deg, #FFFFFF 0%, #CFEFE9 45%, #8FE3D2 100%);
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
@@ -425,45 +425,45 @@ h1, h2 {
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
 }
 
-.hero__beta-btn {
-    position: relative;
-    margin-top: 14px;
-    padding: 15px 28px;
-    font-family: 'Unbounded', sans-serif;
-    font-size: 13px;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
-    color: #FFFFFF;
-    background: linear-gradient(120deg, rgba(255, 0, 127, 0.22), rgba(0, 240, 255, 0.12));
-    border: 1px solid var(--cold-blue);
-    border-radius: 999px;
-    box-shadow: 0 0 24px rgba(0, 240, 255, 0.35), inset 0 0 18px rgba(255, 0, 127, 0.16);
-    animation: heroBetaPulse 2.4s ease-in-out infinite;
+/* Главная CTA-кнопка на ПК: крупная ледяная пилюля со свечением.
+   На мобильных её размеры и прозрачный фон переопределяются ниже. */
+.hero__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 18px 44px;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: var(--accent);
+    color: #0B0F12;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.4px;
+    box-shadow:
+        0 10px 30px rgba(143, 227, 210, 0.28),
+        0 0 26px rgba(143, 227, 210, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
-.hero__beta-btn:hover {
-    background: linear-gradient(120deg, rgba(255, 0, 127, 0.36), rgba(0, 240, 255, 0.22));
-    box-shadow: 0 0 38px rgba(0, 240, 255, 0.6), inset 0 0 22px rgba(255, 0, 127, 0.24);
-    transform: translateY(-2px);
+.hero__btn .btn-arrow {
+    font-size: 19px;
+    transition: transform 0.35s var(--ease-smooth);
 }
 
-.hero__beta-pulse {
-    position: absolute;
-    inset: -6px;
-    border-radius: 999px;
-    border: 1px solid rgba(0, 240, 255, 0.5);
-    pointer-events: none;
-    animation: heroBetaRing 2.4s ease-out infinite;
-}
+@media (hover: hover) and (pointer: fine) {
+    .hero__btn:hover {
+        background: var(--accent-hover);
+        transform: translateY(-2px) scale(1.02);
+        box-shadow:
+            0 14px 38px rgba(143, 227, 210, 0.38),
+            0 0 34px rgba(143, 227, 210, 0.3),
+            inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
 
-@keyframes heroBetaPulse {
-    0%, 100% { box-shadow: 0 0 24px rgba(0, 240, 255, 0.35), inset 0 0 18px rgba(255, 0, 127, 0.16); }
-    50% { box-shadow: 0 0 42px rgba(0, 240, 255, 0.7), inset 0 0 22px rgba(255, 0, 127, 0.28); }
-}
-
-@keyframes heroBetaRing {
-    0% { opacity: 0.8; transform: scale(0.96); }
-    70%, 100% { opacity: 0; transform: scale(1.12); }
+    .hero__btn:hover .btn-arrow {
+        transform: translateX(4px);
+    }
 }
 
 /* ===== О НАС ===== */
@@ -497,7 +497,7 @@ h1, h2 {
     transition: background 0.35s var(--ease-smooth), border-color 0.35s var(--ease-smooth), transform 0.35s var(--ease-smooth), box-shadow 0.35s var(--ease-smooth);
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.05),
-        inset 0 0 26px rgba(0, 240, 255, 0.06),
+        inset 0 0 26px rgba(143, 227, 210, 0.06),
         0 1px 2px rgba(0, 0, 0, 0.4),
         0 12px 36px rgba(0, 0, 0, 0.35);
 }
@@ -505,13 +505,13 @@ h1, h2 {
 /* Fallback: если blur недоступен, карточки остаются плотными */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .about__card {
-        background: rgba(36, 23, 51, 0.55);
+        background: rgba(20, 30, 38, 0.55);
         backdrop-filter: blur(18px) saturate(150%);
         -webkit-backdrop-filter: blur(18px) saturate(150%);
     }
 }
 
-.about__icon { font-size: 40px; line-height: 1; flex-shrink: 0; filter: drop-shadow(0 0 12px rgba(255, 0, 127, 0.4)); }
+.about__icon { font-size: 40px; line-height: 1; flex-shrink: 0; filter: drop-shadow(0 0 12px rgba(143, 227, 210, 0.4)); }
 .about__card h3 { font-family: var(--font-display); font-size: 17px; font-weight: 500; color: var(--text-primary); margin-bottom: 8px; letter-spacing: 0; }
 .about__card p { font-size: 15px; color: var(--text-secondary); line-height: 1.65; }
 
@@ -534,13 +534,13 @@ h1, h2 {
     overflow: hidden;
     transition: border-color 0.35s var(--ease-smooth), box-shadow 0.35s var(--ease-smooth);
     box-shadow:
-        inset 0 0 24px rgba(0, 240, 255, 0.06),
+        inset 0 0 24px rgba(143, 227, 210, 0.06),
         0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .faq__item {
-        background: rgba(36, 23, 51, 0.55);
+        background: rgba(20, 30, 38, 0.55);
         backdrop-filter: blur(16px) saturate(150%);
         -webkit-backdrop-filter: blur(16px) saturate(150%);
     }
@@ -592,7 +592,7 @@ h1, h2 {
 }
 
 .contacts__simple { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
-.contacts__icon { fill: var(--cold-blue); transition: fill 0.35s var(--ease-smooth), filter 0.35s var(--ease-smooth); filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.45)); }
+.contacts__icon { fill: var(--cold-blue); transition: fill 0.35s var(--ease-smooth), filter 0.35s var(--ease-smooth); filter: drop-shadow(0 0 10px rgba(143, 227, 210, 0.45)); }
 
 .contacts__btn {
     display: inline-block;
@@ -701,7 +701,7 @@ h1, h2 {
     color: var(--accent);
     display: inline-flex;
     align-self: center;
-    filter: drop-shadow(0 0 8px rgba(255, 0, 127, 0.5));
+    filter: drop-shadow(0 0 8px rgba(143, 227, 210, 0.5));
 }
 
 .rating__score b {
@@ -709,7 +709,7 @@ h1, h2 {
     font-family: 'Bitter', serif;
     font-size: 24px;
     color: var(--accent-hover);
-    text-shadow: 0 0 18px rgba(255, 0, 127, 0.35);
+    text-shadow: 0 0 18px rgba(143, 227, 210, 0.35);
     transition: color 0.4s ease;
 }
 
@@ -740,7 +740,7 @@ h1, h2 {
     padding: 0;
     background: none;
     border: none;
-    color: rgba(0, 240, 255, 0.35);
+    color: rgba(143, 227, 210, 0.35);
     cursor: pointer;
     transition: transform 0.18s ease, color 0.25s ease, filter 0.3s ease;
     touch-action: manipulation;
@@ -748,11 +748,11 @@ h1, h2 {
 
 .rating__star svg { display: block; width: 100%; height: 100%; fill: currentColor; }
 
-/* Предпросмотр при наведении — янтарные звёзды до курсора */
-.rating__star.is-preview { color: var(--accent); filter: drop-shadow(0 0 6px rgba(255, 0, 127, 0.45)); transform: translateY(-2px); }
+/* Предпросмотр при наведении — ледяные звёзды до курсора */
+.rating__star.is-preview { color: var(--accent); filter: drop-shadow(0 0 6px rgba(143, 227, 210, 0.45)); transform: translateY(-2px); }
 
-/* Выбранная оценка — светящееся золото */
-.rating__star.is-selected { color: var(--accent-hover); filter: drop-shadow(0 0 9px rgba(255, 77, 166, 0.65)); }
+/* Выбранная оценка — светящийся лёд */
+.rating__star.is-selected { color: var(--accent-hover); filter: drop-shadow(0 0 9px rgba(180, 240, 228, 0.65)); }
 
 /* Оценка 1/10 — красная «разбитая» звезда */
 .rating__star--broken {
@@ -782,17 +782,17 @@ h1, h2 {
         background: var(--bg-card-hover); 
         border-color: var(--border-orange); 
         transform: translateY(-4px); 
-        box-shadow: 0 12px 30px rgba(0,0,0,0.4), 0 0 20px rgba(255, 0, 127, 0.1); 
+        box-shadow: 0 12px 30px rgba(0,0,0,0.4), 0 0 20px rgba(143, 227, 210, 0.1); 
     }
     .faq__item:hover {
         border-color: var(--border-orange);
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
     }
-    .contacts__icon:hover { fill: var(--accent); filter: drop-shadow(0 0 12px rgba(255, 0, 127, 0.6)); }
-    .contacts__btn:hover { background: rgba(255, 0, 127, 0.1); box-shadow: 0 0 20px rgba(255, 0, 127, 0.2); color: var(--accent-hover); }
+    .contacts__icon:hover { fill: var(--accent); filter: drop-shadow(0 0 12px rgba(143, 227, 210, 0.6)); }
+    .contacts__btn:hover { background: rgba(143, 227, 210, 0.1); box-shadow: 0 0 20px rgba(143, 227, 210, 0.2); color: var(--accent-hover); }
     .footer a:hover { color: var(--accent); border-bottom-color: var(--accent); }
     .footer__version:hover { color: var(--accent); opacity: 1; }
-    .rating__stars:not(.is-locked) .rating__star:hover { transform: translateY(-3px) scale(1.12); filter: drop-shadow(0 0 7px rgba(255, 0, 127, 0.5)); }
+    .rating__stars:not(.is-locked) .rating__star:hover { transform: translateY(-3px) scale(1.12); filter: drop-shadow(0 0 7px rgba(143, 227, 210, 0.5)); }
 }
 
 /* ===== АДАПТИВ ===== */
@@ -816,7 +816,7 @@ h1, h2 {
         justify-content: center;
         align-items: center;
         padding: 32px 20px;
-        background-image: url('../assets/hero-mobile.jpg');
+        background-image: url('../assets/winter-hero-mobile.jpg');
         background-size: cover;
         background-position: center center;
         background-repeat: no-repeat;
@@ -826,11 +826,11 @@ h1, h2 {
     .hero__box::before {
         background: linear-gradient(
             180deg,
-            rgba(20, 10, 30, 0.95) 0%,
-            rgba(20, 10, 30, 0.82) 30%,
-            rgba(20, 10, 30, 0.4) 55%,
-            rgba(20, 10, 30, 0.3) 75%,
-            rgba(20, 10, 30, 0.88) 100%
+            rgba(11, 15, 18, 0.95) 0%,
+            rgba(11, 15, 18, 0.82) 30%,
+            rgba(11, 15, 18, 0.4) 55%,
+            rgba(11, 15, 18, 0.3) 75%,
+            rgba(11, 15, 18, 0.88) 100%
         );
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
@@ -846,7 +846,7 @@ h1, h2 {
         text-align: center;
     }
 
-    /* Плашка Vice City: на мобильных тоже видна, меньшим кеглем */
+    /* Зимняя плашка: на мобильных тоже видна, меньшим кеглем */
     .hero__tag {
         display: inline-flex;
         gap: 10px;
@@ -873,33 +873,27 @@ h1, h2 {
         margin-right: auto;
     }
 
-    /* Главная кнопка-акцент: неоновая розовая вывеска Vice City —
-       широкая, с обводкой и свечением */
+    /* Главная кнопка-акцент: ледяное свечение зимней коллекции —
+       широкая, с обводкой и мягким свечением */
     .hero__btn {
         width: 100%;
         padding: 14px 24px;
         font-size: 13px;
-        background: rgba(255, 0, 127, 0.1);
-        color: #FF9BD4;
+        background: rgba(143, 227, 210, 0.1);
+        color: #D7F5EE;
         border: 2px solid var(--accent);
         text-transform: uppercase;
         letter-spacing: 1px;
         box-shadow:
-            0 0 18px rgba(255, 0, 127, 0.35),
-            inset 0 0 14px rgba(255, 0, 127, 0.1);
+            0 0 18px rgba(143, 227, 210, 0.35),
+            inset 0 0 14px rgba(143, 227, 210, 0.1);
     }
 
     .hero__btn:active {
-        background: rgba(255, 0, 127, 0.2);
+        background: rgba(143, 227, 210, 0.2);
         box-shadow:
-            0 0 24px rgba(255, 0, 127, 0.5),
-            inset 0 0 18px rgba(255, 0, 127, 0.15);
-    }
-
-    .hero__beta-btn {
-        width: 100%;
-        padding: 13px 16px;
-        font-size: 11px;
+            0 0 24px rgba(143, 227, 210, 0.5),
+            inset 0 0 18px rgba(143, 227, 210, 0.15);
     }
 }
 
@@ -928,13 +922,13 @@ h1, h2 {
 /* ===== КОЛЬЦО ПРОГРЕССА НА КНОПКЕ «НАВЕРХ» =====
    --scroll-progress обновляется в initScrollToTop(): тонкое неоновое
    кольцо заполняется по мере прокрутки, внутренний круг остаётся фоном
-   кнопки (и становится розовым при наведении). */
+   кнопки (и становится ледяным при наведении). */
 #scrollToTop {
     --scroll-progress: 0%;
     --scroll-fill: var(--bg-card);
     background:
         radial-gradient(farthest-side, var(--scroll-fill) 0 calc(100% - 4px), transparent calc(100% - 4px) 100%),
-        conic-gradient(var(--accent) var(--scroll-progress), rgba(0, 240, 255, 0.12) 0);
+        conic-gradient(var(--accent) var(--scroll-progress), rgba(143, 227, 210, 0.12) 0);
 }
 
 #scrollToTop:hover {

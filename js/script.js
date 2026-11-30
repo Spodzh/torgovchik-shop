@@ -828,6 +828,153 @@ function applyAvatar(el, avatarId, fallbackText) {
   }
 }
 
+const USER_BADGES = {
+  'spodzh': {
+    id: 'creator',
+    tone: 'gold',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 7.5 11 12 4l4.5 7L21 7.5 19 18H5L3 7.5Z"/><path d="M5 21h14"/></svg>',
+    title: 'Создатель сайта',
+    description: 'Этот значок вручён за разработку и поддержку сайта Torgovchik.'
+  },
+  'donitssa': {
+    id: 'pepsi',
+    tone: 'blue',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v3l1 2v12a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V7l1-2V2Z"/><path d="M10 2h4"/><path d="M9 11h6"/><path d="M9 15h6"/></svg>',
+    title: 'Любитель Pepsi',
+    description: 'Официальный фанат Pepsi на этом сайте. Всегда выбирает только её!'
+  },
+  'Txqqle': {
+    id: 'boss',
+    tone: 'purple',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/><path d="M10 12v2h4v-2"/></svg>',
+    title: 'Босс',
+    description: 'Главный по товарам и продажам. Управляет всем ассортиментом магазина.'
+  }
+};
+
+function getUserBadge(username) {
+  const key = String(username || '').replace(/^@/, '').trim().toLowerCase();
+  if (!key) return null;
+  const badgeName = Object.keys(USER_BADGES).find(name => name.toLowerCase() === key);
+  return badgeName ? USER_BADGES[badgeName] : null;
+}
+
+function closeBadgeTooltips() {
+  document.querySelectorAll('.profile-badge.is-open').forEach(badge => {
+    badge.classList.remove('is-open');
+    badge.setAttribute('aria-expanded', 'false');
+  });
+}
+
+function openBadgeModal(badge) {
+  const modal = document.getElementById('badgeModal');
+  const content = document.getElementById('badgeModalContent');
+  const icon = document.getElementById('badgeModalIcon');
+  const title = document.getElementById('badgeModalTitle');
+  const description = document.getElementById('badgeModalDescription');
+  if (!modal || !content || !icon || !title || !description) return;
+
+  content.dataset.badgeTone = badge.tone || 'ice';
+  icon.innerHTML = badge.icon;
+  title.textContent = badge.title;
+  description.textContent = badge.description;
+  showModal(modal);
+}
+
+function renderProfileBadge(username) {
+  const container = document.getElementById('profileBadges');
+  if (!container) return;
+
+  const badge = getUserBadge(username);
+  container.innerHTML = '';
+  if (!badge) {
+    container.hidden = true;
+    return;
+  }
+
+  container.hidden = false;
+  const tone = Utils.escapeHtml(badge.tone || 'ice');
+  const badgeTitle = Utils.escapeHtml(badge.title);
+  const badgeDescription = Utils.escapeHtml(badge.description);
+  container.innerHTML = `
+    <button class="profile-badge" type="button" data-badge-tone="${tone}" aria-label="${badgeTitle}" aria-describedby="profileBadgeTooltip" aria-expanded="false">
+      ${badge.icon}
+      <span class="profile-badge__tooltip" id="profileBadgeTooltip" role="tooltip">
+        <strong class="profile-badge__tooltip-title">${badgeTitle}</strong>
+        <span class="profile-badge__tooltip-text">${badgeDescription}</span>
+      </span>
+    </button>
+  `;
+
+  const badgeBtn = container.querySelector('.profile-badge');
+  if (!badgeBtn) return;
+  badgeBtn.addEventListener('click', event => {
+    event.stopPropagation();
+    if (window.matchMedia('(max-width: 768px), (hover: none)').matches) {
+      closeBadgeTooltips();
+      openBadgeModal(badge);
+      return;
+    }
+    const isOpen = badgeBtn.classList.toggle('is-open');
+    badgeBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  });
+}
+
+document.addEventListener('click', event => {
+  const target = event.target;
+  if (target instanceof Element && target.closest('.profile-badge')) return;
+  closeBadgeTooltips();
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  const openBadge = document.querySelector('.profile-badge.is-open');
+  if (!openBadge) return;
+  event.stopPropagation();
+  closeBadgeTooltips();
+  openBadge.focus();
+}, true);
+
+function getProfileSerial(value) {
+  const source = String(value || 'winter');
+  let hash = 2166136261;
+  for (let i = 0; i < source.length; i++) {
+    hash ^= source.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const code = (hash >>> 0).toString(36).toUpperCase();
+  return 'W26-' + ('0000000' + code).slice(-7);
+}
+
+function getOrderStatus(order) {
+  return order && order.approved === true ? 'approved' : (order && order.approved === false ? 'rejected' : 'pending');
+}
+
+function renderProfileOrdersSummary(orders) {
+  const summary = document.getElementById('profileOrdersSummary');
+  if (!summary) return;
+
+  const list = Array.isArray(orders) ? orders : [];
+  const counts = { approved: 0, pending: 0, rejected: 0 };
+  list.forEach(order => { counts[getOrderStatus(order)] += 1; });
+
+  if (!list.length) {
+    summary.innerHTML = '';
+    summary.setAttribute('aria-label', 'Заказов пока нет');
+    return;
+  }
+
+  const labels = { approved: 'Одобрено', pending: 'Ожидает', rejected: 'Отклонено' };
+  summary.innerHTML = ['approved', 'pending', 'rejected'].map(key => `
+    <span class="orders-summary__item orders-summary__item--${key}">
+      <span class="orders-summary__led" aria-hidden="true"></span>
+      <span>${labels[key]}</span>
+      <strong>${counts[key]}</strong>
+    </span>
+  `).join('');
+  summary.setAttribute('aria-label', `Заказов: ${list.length}. Одобрено: ${counts.approved}, ожидает: ${counts.pending}, отклонено: ${counts.rejected}`);
+}
+
 function updateProfileUI() {
   saveUserSnapshot(currentUser);
   const userBtn = document.getElementById('userBtn');
@@ -843,8 +990,11 @@ function updateProfileUI() {
     applyAvatar(userBtn.querySelector('.user-btn__avatar'), avatarId, currentUser.telegram);
 
     document.getElementById('profileName').textContent = currentUser.telegram;
+    renderProfileBadge(currentUser.telegram);
     document.getElementById('profileTickets').textContent = tickets;
-    document.getElementById('profileOrdersCount').textContent = (currentUser.orders || []).length;
+    const orders = currentUser.orders || [];
+    document.getElementById('profileOrdersCount').textContent = orders.length;
+    renderProfileOrdersSummary(orders);
 
     applyAvatar(document.getElementById('profileAvatar'), avatarId, currentUser.telegram);
 
@@ -858,23 +1008,28 @@ function updateProfileUI() {
     const referralLink = `${window.location.origin}${window.location.pathname}?ref=${currentUser.telegram}`;
     const referralDiv = document.getElementById('profileReferral');
     if (referralDiv) {
+      const profileSerial = getProfileSerial(currentUser.telegram);
+      const referralCount = Number(currentUser.referralCount) || 0;
       referralDiv.innerHTML = `
-        <div class="profile-referral-card" style="display:flex; flex-direction:column; gap:12px; width:100%;">
-          <div class="profile-referral-card__header" style="display:flex; align-items:center; gap:8px; color:var(--cold-blue); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1px;">
-            <span class="profile-referral-card__icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-              </svg>
-            </span>
-            <span class="profile-referral-card__title">Реферальная ссылка</span>
+        <div class="profile-ticket">
+          <div class="profile-ticket__stub">
+            <span class="profile-ticket__season">Winter 2026</span>
+            <span class="profile-ticket__serial">${profileSerial}</span>
+            <span class="profile-ticket__stub-label">Pass</span>
           </div>
-          <div class="profile-referral-card__body" style="display:flex; gap:8px;">
-            <span class="profile-referral-card__link" style="flex:1; background:var(--bg-main); padding:10px; border-radius:8px; font-size:12px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${Utils.escapeHtml(referralLink)}</span>
-            <button class="profile-referral-card__copy" id="copyReferralBtn" style="background:var(--accent); color:#17191B; border:none; padding:0 16px; border-radius:8px; font-weight:700; cursor:pointer; font-size:12px;">Копировать</button>
-          </div>
-          <div class="profile-referral-card__footer" style="font-size:12px; color:var(--text-secondary); display:flex; align-items:center; gap:6px;">
-            ${UI_ICONS.users(14)} Приглашено: <strong style="color:var(--accent);">${Utils.escapeHtml(currentUser.referralCount || 0)}</strong> человек
+          <div class="profile-ticket__body">
+            <div class="profile-ticket__head">
+              <span class="profile-ticket__title">Пригласительный билет</span>
+              <span class="profile-ticket__count">${UI_ICONS.users(12)} ${referralCount}</span>
+            </div>
+            <div class="profile-ticket__link-row">
+              <span class="profile-ticket__link" title="${Utils.escapeHtml(referralLink)}">${Utils.escapeHtml(referralLink)}</span>
+              <button class="profile-ticket__copy" id="copyReferralBtn" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span class="profile-ticket__copy-text">Копировать</span>
+              </button>
+            </div>
+            <p class="profile-ticket__hint">Приглашено: <strong>${referralCount}</strong> человек</p>
           </div>
         </div>
       `;
@@ -883,11 +1038,12 @@ function updateProfileUI() {
       if (copyBtn) {
         copyBtn.addEventListener('click', function() {
           navigator.clipboard.writeText(referralLink).then(() => {
-            this.textContent = '✓ Скопировано';
+            const copyText = this.querySelector('.profile-ticket__copy-text');
+            if (copyText) copyText.textContent = 'Скопировано';
             this.classList.add('copied');
             showToast('Реферальная ссылка скопирована!', 'success');
             setTimeout(() => {
-              this.textContent = 'Копировать';
+              if (copyText) copyText.textContent = 'Копировать';
               this.classList.remove('copied');
             }, 2000);
           }).catch(() => showToast('Не удалось скопировать', 'error'));
@@ -896,24 +1052,32 @@ function updateProfileUI() {
     }
 
     const ordersDiv = document.getElementById('profileOrders');
-    if (currentUser.orders && currentUser.orders.length > 0) {
+    if (orders.length > 0) {
       let html = '';
-      currentUser.orders.slice().reverse().forEach(order => {
-        const status = order.approved === true ? 'approved' : (order.approved === false ? 'rejected' : 'pending');
-        const statusLabel = order.approved === true
-          ? `${UI_ICONS.success(12)} Одобрен`
-          : (order.approved === false ? `${UI_ICONS.error(12)} Отклонён` : `${UI_ICONS.clock(12)} Ожидает`);
-        const date = new Date(order.date).toLocaleDateString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
-        const total = order.total || 0;
+      orders.slice().reverse().forEach(order => {
+        const status = getOrderStatus(order);
+        const statusLabel = status === 'approved' ? 'Одобрен' : (status === 'rejected' ? 'Отклонён' : 'Ожидает');
+        const orderDate = new Date(order.date);
+        const date = isNaN(orderDate.getTime())
+          ? '—'
+          : orderDate.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const total = Number(order.total) || 0;
+        const orderTickets = Number(order.tickets) || 0;
         html += `
-          <div class="order-card ${status}" style="background:var(--bg-main); border:1px solid var(--border-soft); border-radius:10px; padding:12px 16px; margin-bottom:12px;">
-            <div class="order-header" style="display:flex; justify-content:space-between; font-size:14px; font-weight:600; margin-bottom:4px;">
-              <span>Заказ #${order.id ? Utils.escapeHtml(String(order.id).slice(-6)) : '—'}</span>
-              <span class="order-total" style="color:var(--price);">${Utils.formatPrice(total)} BYN</span>
+          <div class="profile-order-row profile-order-row--${status}">
+            <div class="profile-order-row__main">
+              <span class="profile-order-row__id">Заказ #${order.id ? Utils.escapeHtml(String(order.id).slice(-6)) : '—'}</span>
+              <span class="profile-order-row__meta">
+                <span>${date}</span>
+                ${orderTickets ? `<span class="profile-order-row__tickets">${UI_ICONS.ticket(11)} ${orderTickets} бил.</span>` : ''}
+              </span>
             </div>
-            <div class="order-date" style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">${date}</div>
-            <span class="order-status ${status}" style="font-size:11px; padding:4px 8px; border-radius:4px; font-weight:700; background:rgba(255,255,255,0.05); display:inline-flex; align-items:center; gap:4px;">${statusLabel}</span>
-            ${order.tickets ? `&nbsp;<span style="color:#E7A04A; font-size:12px; display:inline-flex; align-items:center; gap:4px;">${UI_ICONS.ticket(12)} ${order.tickets} бил.</span>` : ''}
+            <div class="profile-order-row__aside">
+              <span class="profile-order-row__total">${Utils.formatPrice(total)} BYN</span>
+              <span class="profile-order-row__status profile-order-row__status--${status}">
+                <span class="profile-order-row__led" aria-hidden="true"></span>${statusLabel}
+              </span>
+            </div>
           </div>
         `;
       });
@@ -926,6 +1090,7 @@ function updateProfileUI() {
     document.getElementById('profileName').textContent = 'Пользователь';
     document.getElementById('profileTickets').textContent = '0';
     document.getElementById('profileOrdersCount').textContent = '0';
+    renderProfileOrdersSummary([]);
     applyAvatar(document.getElementById('profileAvatar'), null, null);
     const profileBanner = document.getElementById('profileHeader');
     if (profileBanner) profileBanner.classList.remove(...BANNER_SKINS);
@@ -1540,7 +1705,7 @@ function switchCategory(category) {
 // Возрастные ворота: закрытие только по кнопкам внутри, без Esc и бэкдропа
 const ageGateCtrl = setupModal('ageGateModal', null, { dismissible: false });
 const loginModalCtrl = setupModal('loginModal');
-const profileModalCtrl = setupModal('profileModal');
+const profileModalCtrl = setupModal('profileModal', resetProfileTilt);
 const avatarModalCtrl = setupModal('avatarModal', () => { pendingAvatarId = null; });
 const bannerModalCtrl = setupModal('bannerModal', () => { pendingBannerId = null; });
 const orderModalCtrl = setupModal('orderModal');
@@ -1550,6 +1715,12 @@ const changelogCtrl = setupModal('changelogModal', () => resetChangelogReveal())
 
 document.getElementById('loginModalClose').addEventListener('click', () => loginModalCtrl.closeFn());
 document.getElementById('profileModalClose').addEventListener('click', () => profileModalCtrl.closeFn());
+const badgeCloseBtn = document.getElementById('badgeModalClose');
+if (badgeCloseBtn) {
+    badgeCloseBtn.addEventListener('click', () => {
+        hideModal(document.getElementById('badgeModal'));
+    });
+}
 document.getElementById('avatarModalClose').addEventListener('click', () => avatarModalCtrl.closeFn());
 document.getElementById('avatarCancelBtn').addEventListener('click', () => avatarModalCtrl.closeFn());
 document.getElementById('bannerModalClose').addEventListener('click', () => bannerModalCtrl.closeFn());
@@ -1563,6 +1734,17 @@ document.getElementById('changelogModalClose').addEventListener('click', () => c
 // ===== ИСТОРИЯ ОБНОВЛЕНИЙ (CHANGELOG) =====
 // =============================================
 const CHANGELOG = [
+  {
+    version: 'v1.8.0',
+    title: 'Зимняя коллекция',
+    date: '2026-11-30',
+    items: [
+      'Зимний редизайн: ледяная палитра, снежные фоны и частицы',
+      'Новая мобильная навигация внизу экрана',
+      'Обновлены свечения и акценты во всех компонентах',
+      'Убраны отдельные промо-разделы и лишние элементы'
+    ]
+  },
   {
     version: 'v1.7.0',
     title: 'GTA 6 Edition',
@@ -1952,10 +2134,10 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // =============================================
-// ===== АТМОСФЕРА: НЕОНОВЫЕ ЧАСТИЦЫ =====
+// ===== АТМОСФЕРА: ЗИМНИЕ ЧАСТИЦЫ =====
 // =============================================
-// «GTA 6 Edition / Vice City»: горячий неоново-розовый свет клубов
-// поднимается, неоново-голубой оседает. Прекомпилированные спрайты
+// «Зимняя коллекция»: светлые ледяные искры поднимаются,
+// снежинки оседают. Прекомпилированные спрайты
 // (градиент рисуется один раз), DPR <= 2, пауза на скрытой вкладке.
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1982,9 +2164,9 @@ document.addEventListener('DOMContentLoaded', function() {
     c.fillRect(0, 0, 28, 28);
     return s;
   }
-  // Неон ночных клубов Vice City: розовый — вверх, голубой — вниз
-  var sparkSprite = makeSprite(255, 0, 127);
-  var snowSprite = makeSprite(0, 240, 255);
+  // Зимняя метель: ледяные искры — вверх, снежинки — вниз
+  var sparkSprite = makeSprite(199, 232, 245);
+  var snowSprite = makeSprite(240, 250, 255);
 
   function spawn(spawnAnywhere) {
     var isSnow = Math.random() < 0.62;
@@ -2099,6 +2281,36 @@ document.addEventListener('pointerout', function (e) {
     if (tiltActiveCard === card) tiltActiveCard = null;
     resetCardTilt(card);
 });
+
+// =============================================
+// ===== 3D-TILT ПРОФИЛЬНОГО ПАСПОРТА =====
+// =============================================
+const PROFILE_TILT_MAX_DEG = 2.5;
+const profileTiltAllowed = window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const profileModalEl = document.getElementById('profileModal');
+const profileContentEl = profileModalEl ? profileModalEl.querySelector('.profile-modal__content') : null;
+
+function resetProfileTilt() {
+  const content = document.querySelector('#profileModal .profile-modal__content');
+  if (!content) return;
+  content.style.setProperty('--profile-tilt-x', '0deg');
+  content.style.setProperty('--profile-tilt-y', '0deg');
+}
+
+if (profileModalEl && profileContentEl && profileTiltAllowed) {
+  profileModalEl.addEventListener('pointermove', function (e) {
+    if (!profileModalEl.classList.contains('show')) return;
+    const rect = profileContentEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = ((e.clientX - rect.left) / rect.width) - 0.5;
+    const ny = ((e.clientY - rect.top) / rect.height) - 0.5;
+    profileContentEl.style.setProperty('--profile-tilt-x', (-ny * PROFILE_TILT_MAX_DEG * 2).toFixed(2) + 'deg');
+    profileContentEl.style.setProperty('--profile-tilt-y', (nx * PROFILE_TILT_MAX_DEG * 2).toFixed(2) + 'deg');
+  }, { passive: true });
+
+  profileModalEl.addEventListener('pointerleave', resetProfileTilt);
+}
 
 // =============================================
 // ===== SCROLL REVEAL (появление при скролле) =====
@@ -2318,11 +2530,40 @@ function initShopRating() {
 }
 
 // =============================================
+// ===== МОБИЛЬНАЯ ПАНЕЛЬ ВКЛАДОК =====
+// =============================================
+function initMobileTabbar() {
+  const tabbar = document.querySelector('.mobile-tabbar');
+  if (!tabbar) return;
+  const buttons = tabbar.querySelectorAll('.mobile-tabbar__btn');
+
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const tab = btn.dataset.tab;
+      buttons.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+
+      if (tab === 'home') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (tab === 'catalog') {
+        const catalog = document.getElementById('catalog');
+        if (catalog) catalog.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (tab === 'cart') {
+        openCart();
+      } else if (tab === 'profile') {
+        const userBtn = document.getElementById('userBtn');
+        if (userBtn) userBtn.click();
+      }
+    });
+  });
+}
+
+// =============================================
 // ===== ЗАПУСК =====
 // =============================================
 initAgeGate();
 initScrollReveal();
 initScrollToTop();
+initMobileTabbar();
 checkReferral();
 initShopRating();
 loadFavoritesFromStorage();
