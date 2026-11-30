@@ -1717,8 +1717,25 @@ document.getElementById('loginModalClose').addEventListener('click', () => login
 document.getElementById('profileModalClose').addEventListener('click', () => profileModalCtrl.closeFn());
 const badgeCloseBtn = document.getElementById('badgeModalClose');
 if (badgeCloseBtn) {
-    badgeCloseBtn.addEventListener('click', () => {
-        hideModal(document.getElementById('badgeModal'));
+    badgeCloseBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const modal = document.getElementById('badgeModal');
+        if (modal) {
+            modal.classList.remove('open', 'show');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = ''; // Разблокируем скролл сайта
+        }
+    });
+}
+const badgeModalBg = document.getElementById('badgeModal');
+if (badgeModalBg) {
+    badgeModalBg.addEventListener('click', (e) => {
+        if (e.target === badgeModalBg) {
+            badgeModalBg.classList.remove('open', 'show');
+            badgeModalBg.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
     });
 }
 document.getElementById('avatarModalClose').addEventListener('click', () => avatarModalCtrl.closeFn());
