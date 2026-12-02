@@ -389,7 +389,7 @@ html[data-user-state="user-ready"] .header__user { visibility: visible; }
 /* ===== АДАПТИВ ===== */
 @media (max-width: 768px) {
     .nav--desktop { display: none; }
-    .burger { display: flex; margin-left: auto; }
+    .burger { display: flex; margin-left: auto; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
 
     /* Все элементы (лого, бургер, профиль, избранное, корзина) — строго в один ряд */
     .header__inner { flex-wrap: nowrap; gap: 6px; }
@@ -422,6 +422,6 @@ html[data-user-state="user-ready"] .header__user { visibility: visible; }
     .logo__image { height: 28px; }
     .cart-btn, .favorites-btn { padding: 6px 8px; }
     .cart-badge, .favorites-badge { font-size: 10px; line-height: 16px; padding: 0 5px; min-width: 16px; }
-    .user-btn { padding: 5px 6px; min-width: 38px; }
+    .user-btn { padding: 5px 6px; min-width: 44px; }
     .user-btn__avatar { width: 22px; height: 22px; }
 }

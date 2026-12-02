@@ -477,6 +477,22 @@
             } catch (e) {}
         }
 
+        function awardGamerBadge(finalScoreValue) {
+            if (!currentTelegram || finalScoreValue < 50) return;
+            if (localStorage.getItem('torgovchik_gamer_awarded')) return;
+            fetch(WORKER_URL + 'award-badge', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ telegram: currentTelegram, badge: 'gamer' })
+            }).then(function (response) {
+                if (response.ok) {
+                    localStorage.setItem('torgovchik_gamer_awarded', '1');
+                }
+            }).catch(function (e) {
+                console.error(e);
+            });
+        }
+
         // Салют: 2–3 золотых burst-а в случайных точках верхней части экрана
         function spawnBurst(x, y, count, power) {
             const colors = ['#E8C79B', '#8FE3D2', '#B4F0E4', '#8FE3D2', '#E4E7E5'];
@@ -885,6 +901,7 @@
             scoreDisplay.style.display = 'none';
             gameOverScreen.classList.remove('hidden');
             submitScore(score);
+            awardGamerBadge(score);
         }
 
         function loop() {

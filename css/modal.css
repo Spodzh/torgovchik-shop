@@ -1479,10 +1479,10 @@
     height: 16px;
 }
 
-/* Цвета для разных значков */
+/* Цвета для разных значков (зимняя палитра: янтарь, лёд, серебро) */
 .profile-badge[data-badge-tone="gold"] { color: #F5C77E; box-shadow: 0 0 10px rgba(245, 199, 126, 0.3); }
 .profile-badge[data-badge-tone="blue"] { color: #7EC8F5; box-shadow: 0 0 10px rgba(126, 200, 245, 0.3); }
-.profile-badge[data-badge-tone="purple"] { color: #B48EF5; box-shadow: 0 0 10px rgba(180, 142, 245, 0.3); }
+.profile-badge[data-badge-tone="silver"] { color: #D4DEE8; box-shadow: 0 0 10px rgba(212, 222, 232, 0.3); }
 
 .profile-badge:hover {
     transform: scale(1.1);
@@ -1521,14 +1521,21 @@
 
 /* Модалка для мобилок */
 .badge-modal {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: var(--z-modal); opacity: 0; transition: opacity 0.3s;
 }
-.badge-modal.open { opacity: 1; pointer-events: auto; }
+.badge-modal.open { display: flex; opacity: 1; }
 .badge-modal__content {
-    background: rgba(20, 25, 30, 0.95); border: 1px solid rgba(255,255,255,0.2); border-radius: 16px; padding: 24px; max-width: 320px; text-align: center; position: relative; color: white;
+    background: rgba(20, 25, 30, 0.95); border: 1px solid rgba(255,255,255,0.2); border-radius: 16px; padding: 24px; width: min(320px, calc(100vw - 32px)); text-align: center; position: relative; color: white;
 }
-.badge-modal__close { position: absolute; top: 10px; right: 10px; background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+.badge-modal__close {
+    position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+    background: none; border: none; border-radius: 50%; color: white; font-size: 20px; line-height: 1; cursor: pointer; transition: color 0.2s, background 0.2s;
+}
+.badge-modal__close:hover { color: var(--accent); background: rgba(143, 227, 210, 0.1); }
 .badge-modal__icon { width: 48px; height: 48px; margin: 0 auto 16px; }
 .badge-modal__icon svg { width: 100%; height: 100%; }
-.badge-modal__title { font-family: 'Bitter', serif; font-size: 20px; margin-bottom: 8px; }
-.badge-modal__description { font-size: 14px; color: rgba(255,255,255,0.8); line-height: 1.5; }
+.badge-modal__content[data-badge-tone="gold"] .badge-modal__icon { color: #F5C77E; }
+.badge-modal__content[data-badge-tone="blue"] .badge-modal__icon { color: #7EC8F5; }
+.badge-modal__content[data-badge-tone="silver"] .badge-modal__icon { color: #D4DEE8; }
+.badge-modal__title { font-family: 'Bitter', serif; font-size: 20px; margin-bottom: 8px; overflow-wrap: anywhere; }
+.badge-modal__description { font-size: 14px; color: rgba(255,255,255,0.8); line-height: 1.5; overflow-wrap: anywhere; }

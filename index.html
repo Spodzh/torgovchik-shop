@@ -280,7 +280,7 @@
             <p>© 2026 Torgovchik. Все права защищены.</p>
             <button class="footer__version" id="changelogBtn" type="button" aria-haspopup="dialog">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                Версия 1.7.0 · История обновлений
+                <span id="footerVersionLabel">Версия 1.8.1 · История обновлений</span>
             </button>
         </div>
     </footer>
@@ -614,15 +614,16 @@
         </button>
     </nav>
 
+    <div class="badge-modal" id="badgeModal" role="dialog" aria-modal="true" aria-labelledby="badgeModalTitle" aria-hidden="true">
+        <div class="badge-modal__content" id="badgeModalContent">
+            <button class="badge-modal__close" id="badgeModalClose" aria-label="Закрыть" type="button">✕</button>
+            <div class="badge-modal__icon" id="badgeModalIcon"></div>
+            <h3 class="badge-modal__title" id="badgeModalTitle"></h3>
+            <p class="badge-modal__description" id="badgeModalDescription"></p>
+        </div>
+    </div>
+
     <script src="js/utils.js"></script>
     <script src="js/script.js"></script>
-<div class="badge-modal" id="badgeModal" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="badge-modal__content" id="badgeModalContent">
-        <button class="badge-modal__close" id="badgeModalClose" aria-label="Закрыть">✕</button>
-        <div class="badge-modal__icon" id="badgeModalIcon"></div>
-        <h3 class="badge-modal__title" id="badgeModalTitle"></h3>
-        <p class="badge-modal__description" id="badgeModalDescription"></p>
-    </div>
-</div>
 </body>
 </html>

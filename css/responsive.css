@@ -191,6 +191,7 @@
         align-items: center;
         justify-content: center;
         gap: 4px;
+        min-height: 44px;
         background: none;
         border: none;
         padding: 2px 0;
@@ -205,6 +206,14 @@
 
     .mobile-tabbar__btn svg { width: 22px; height: 22px; }
     .mobile-tabbar__btn.is-active { color: var(--accent); }
+
+    /* Значок профиля: визуально 28px, но зона нажатия расширяется до 44px */
+    .profile-badge::after {
+        content: '';
+        position: absolute;
+        inset: -8px;
+        border-radius: 50%;
+    }
 }
 
 @media (min-width: 769px) {

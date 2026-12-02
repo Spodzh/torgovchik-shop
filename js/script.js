@@ -139,7 +139,7 @@ function hideModal(modal) {
   modal.classList.remove('open', 'show');
   modal.setAttribute('aria-hidden', 'true');
   const anyOpen = document.querySelector(
-    '.login-modal.open, .profile-modal.open, .avatar-modal.open, .banner-modal.open, .order-modal.open, .announcement-modal.open, .favorites-modal.open, .confirm-modal.open, .changelog-modal.open, .age-gate-modal.open'
+    '.login-modal.open, .profile-modal.open, .avatar-modal.open, .banner-modal.open, .order-modal.open, .announcement-modal.open, .favorites-modal.open, .confirm-modal.open, .changelog-modal.open, .age-gate-modal.open, .badge-modal.open'
   );
   if (!anyOpen) document.body.style.overflow = '';
 }
@@ -266,7 +266,7 @@ function showConfirm(options) {
 // =============================================
 function updateBodyOverflow() {
   const anyOpen = document.querySelector(
-    '.login-modal.open, .profile-modal.open, .avatar-modal.open, .banner-modal.open, .order-modal.open, .announcement-modal.open, .favorites-modal.open, .confirm-modal.open, .changelog-modal.open, .age-gate-modal.open'
+    '.login-modal.open, .profile-modal.open, .avatar-modal.open, .banner-modal.open, .order-modal.open, .announcement-modal.open, .favorites-modal.open, .confirm-modal.open, .changelog-modal.open, .age-gate-modal.open, .badge-modal.open'
   );
   document.body.style.overflow = anyOpen ? 'hidden' : '';
 }
@@ -828,6 +828,8 @@ function applyAvatar(el, avatarId, fallbackText) {
   }
 }
 
+let lastBadgeTrigger = null;
+
 const USER_BADGES = {
   'spodzh': {
     id: 'creator',
@@ -845,10 +847,17 @@ const USER_BADGES = {
   },
   'Txqqle': {
     id: 'boss',
-    tone: 'purple',
+    tone: 'silver',
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/><path d="M10 12v2h4v-2"/></svg>',
     title: 'Босс',
     description: 'Главный по товарам и продажам. Управляет всем ассортиментом магазина.'
+  },
+  'gamer': {
+    id: 'gamer',
+    tone: 'ice',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h4m-2-2v4m8-4h.01M16 16h.01"/><rect x="2" y="6" width="20" height="12" rx="2"/></svg>',
+    title: 'Игроман',
+    description: 'Набрал 50 очков в игре Flappy Slush!'
   }
 };
 
@@ -859,6 +868,52 @@ function getUserBadge(username) {
   return badgeName ? USER_BADGES[badgeName] : null;
 }
 
+function getBadgeById(badgeId) {
+  const key = String(badgeId || '').replace(/^@/, '').trim().toLowerCase();
+  if (!key) return null;
+  const badgeName = Object.keys(USER_BADGES).find(name =>
+    name.toLowerCase() === key || String(USER_BADGES[name].id).toLowerCase() === key
+  );
+  return badgeName ? USER_BADGES[badgeName] : null;
+}
+
+function getServerBadgeIds(badges) {
+  if (!badges) return [];
+  if (Array.isArray(badges)) {
+    return badges.map(item => {
+      if (typeof item === 'string') return item;
+      if (item && typeof item === 'object') return item.id || item.badge || item.name || '';
+      return '';
+    });
+  }
+  if (typeof badges === 'object') {
+    return Object.keys(badges).filter(key => badges[key]);
+  }
+  if (typeof badges === 'string') {
+    return badges.split(/[\s,]+/);
+  }
+  return [];
+}
+
+function getProfileBadges(username) {
+  const badges = [];
+  const ownedIds = new Set();
+  const nicknameBadge = getUserBadge(username);
+  if (nicknameBadge) {
+    badges.push(nicknameBadge);
+    ownedIds.add(nicknameBadge.id);
+  }
+  const serverBadges = currentUser && currentUser.badges;
+  getServerBadgeIds(serverBadges).forEach(rawId => {
+    const badge = getBadgeById(rawId);
+    if (badge && !ownedIds.has(badge.id)) {
+      badges.push(badge);
+      ownedIds.add(badge.id);
+    }
+  });
+  return badges;
+}
+
 function closeBadgeTooltips() {
   document.querySelectorAll('.profile-badge.is-open').forEach(badge => {
     badge.classList.remove('is-open');
@@ -866,7 +921,7 @@ function closeBadgeTooltips() {
   });
 }
 
-function openBadgeModal(badge) {
+function openBadgeModal(badge, trigger) {
   const modal = document.getElementById('badgeModal');
   const content = document.getElementById('badgeModalContent');
   const icon = document.getElementById('badgeModalIcon');
@@ -878,6 +933,10 @@ function openBadgeModal(badge) {
   icon.innerHTML = badge.icon;
   title.textContent = badge.title;
   description.textContent = badge.description;
+  // Запоминаем кнопку-значок как точку возврата фокуса после закрытия
+  const focusTarget = trigger || document.querySelector('.profile-badge');
+  lastBadgeTrigger = focusTarget;
+  if (focusTarget && typeof focusTarget.focus === 'function') focusTarget.focus();
   showModal(modal);
 }
 
@@ -885,38 +944,45 @@ function renderProfileBadge(username) {
   const container = document.getElementById('profileBadges');
   if (!container) return;
 
-  const badge = getUserBadge(username);
+  const badges = getProfileBadges(username);
   container.innerHTML = '';
-  if (!badge) {
+  if (!badges.length) {
     container.hidden = true;
     return;
   }
 
   container.hidden = false;
-  const tone = Utils.escapeHtml(badge.tone || 'ice');
-  const badgeTitle = Utils.escapeHtml(badge.title);
-  const badgeDescription = Utils.escapeHtml(badge.description);
-  container.innerHTML = `
-    <button class="profile-badge" type="button" data-badge-tone="${tone}" aria-label="${badgeTitle}" aria-describedby="profileBadgeTooltip" aria-expanded="false">
-      ${badge.icon}
-      <span class="profile-badge__tooltip" id="profileBadgeTooltip" role="tooltip">
-        <strong class="profile-badge__tooltip-title">${badgeTitle}</strong>
-        <span class="profile-badge__tooltip-text">${badgeDescription}</span>
-      </span>
-    </button>
-  `;
+  container.innerHTML = badges.map((badge, index) => {
+    const tone = Utils.escapeHtml(badge.tone || 'ice');
+    const badgeTitle = Utils.escapeHtml(badge.title);
+    const badgeDescription = Utils.escapeHtml(badge.description);
+    const tooltipId = 'profileBadgeTooltip' + index;
+    return `
+      <button class="profile-badge" type="button" data-badge-tone="${tone}" aria-label="${badgeTitle}" aria-describedby="${tooltipId}" aria-expanded="false">
+        ${badge.icon}
+        <span class="profile-badge__tooltip" id="${tooltipId}" role="tooltip">
+          <strong class="profile-badge__tooltip-title">${badgeTitle}</strong>
+          <span class="profile-badge__tooltip-text">${badgeDescription}</span>
+        </span>
+      </button>
+    `;
+  }).join('');
 
-  const badgeBtn = container.querySelector('.profile-badge');
-  if (!badgeBtn) return;
-  badgeBtn.addEventListener('click', event => {
-    event.stopPropagation();
-    if (window.matchMedia('(max-width: 768px), (hover: none)').matches) {
+  container.querySelectorAll('.profile-badge').forEach((badgeBtn, index) => {
+    const badge = badges[index];
+    badgeBtn.addEventListener('click', event => {
+      event.stopPropagation();
+      if (window.matchMedia('(max-width: 768px), (hover: none)').matches) {
+        closeBadgeTooltips();
+        openBadgeModal(badge, badgeBtn);
+        return;
+      }
+      const wasOpen = badgeBtn.classList.contains('is-open');
       closeBadgeTooltips();
-      openBadgeModal(badge);
-      return;
-    }
-    const isOpen = badgeBtn.classList.toggle('is-open');
-    badgeBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (wasOpen) return;
+      badgeBtn.classList.add('is-open');
+      badgeBtn.setAttribute('aria-expanded', 'true');
+    });
   });
 }
 
@@ -1712,32 +1778,17 @@ const orderModalCtrl = setupModal('orderModal');
 const announcementCtrl = setupModal('announcementModal');
 const favoritesModalCtrl = setupModal('favoritesModal');
 const changelogCtrl = setupModal('changelogModal', () => resetChangelogReveal());
+const badgeModalCtrl = setupModal('badgeModal', () => {
+  const trigger = lastBadgeTrigger || document.querySelector('.profile-badge');
+  if (trigger && typeof trigger.focus === 'function') {
+    try { trigger.focus(); } catch (e) {}
+  }
+  lastBadgeTrigger = null;
+});
 
 document.getElementById('loginModalClose').addEventListener('click', () => loginModalCtrl.closeFn());
 document.getElementById('profileModalClose').addEventListener('click', () => profileModalCtrl.closeFn());
-const badgeCloseBtn = document.getElementById('badgeModalClose');
-if (badgeCloseBtn) {
-    badgeCloseBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const modal = document.getElementById('badgeModal');
-        if (modal) {
-            modal.classList.remove('open', 'show');
-            modal.setAttribute('aria-hidden', 'true');
-            document.body.style.overflow = ''; // Разблокируем скролл сайта
-        }
-    });
-}
-const badgeModalBg = document.getElementById('badgeModal');
-if (badgeModalBg) {
-    badgeModalBg.addEventListener('click', (e) => {
-        if (e.target === badgeModalBg) {
-            badgeModalBg.classList.remove('open', 'show');
-            badgeModalBg.setAttribute('aria-hidden', 'true');
-            document.body.style.overflow = '';
-        }
-    });
-}
+document.getElementById('badgeModalClose').addEventListener('click', () => badgeModalCtrl.closeFn());
 document.getElementById('avatarModalClose').addEventListener('click', () => avatarModalCtrl.closeFn());
 document.getElementById('avatarCancelBtn').addEventListener('click', () => avatarModalCtrl.closeFn());
 document.getElementById('bannerModalClose').addEventListener('click', () => bannerModalCtrl.closeFn());
@@ -1751,6 +1802,19 @@ document.getElementById('changelogModalClose').addEventListener('click', () => c
 // ===== ИСТОРИЯ ОБНОВЛЕНИЙ (CHANGELOG) =====
 // =============================================
 const CHANGELOG = [
+  {
+    version: 'v1.8.1',
+    title: 'Зимний патч и значки',
+    date: '2026-12-02',
+    items: [
+      'В профилях появились персональные значки для особых пользователей',
+      'Проведён полный аудит и исправлены визуальные баги на мобильных и компьютерах',
+      'Все кнопки стали удобнее для нажатия пальцем',
+      'Улучшена работа модальных окон и порядок наложения слоёв',
+      'Полностью завершён переход на зимнюю палитру — старые неоновые цвета убраны',
+      'Повышены производительность и стабильность сайта'
+    ]
+  },
   {
     version: 'v1.8.0',
     title: 'Зимняя коллекция',
@@ -1958,6 +2022,11 @@ function resetChangelogReveal() {
   changelogTimeline.querySelectorAll('.changelog-item').forEach(function (el) {
     el.classList.remove('is-visible');
   });
+}
+
+const footerVersionLabel = document.getElementById('footerVersionLabel');
+if (footerVersionLabel) {
+  footerVersionLabel.textContent = 'Версия ' + CHANGELOG[0].version.replace(/^v/, '') + ' · История обновлений';
 }
 
 document.getElementById('changelogBtn').addEventListener('click', function () {
