@@ -89,8 +89,11 @@ html {
     scroll-padding-top: calc(var(--header-height) + 16px);
     -webkit-text-size-adjust: 100%;
     /* Закрытая корзина вынесена за правый край transform'ом.
-       Скрываем горизонтальный выход и на html (страховка для iOS Safari). */
+       clip (в отличие от hidden) не создаёт scroll container, поэтому
+       не ломает вертикальную прокрутку и position: sticky на iOS Safari.
+       hidden оставлен первым как фолбэк для старых браузеров. */
     overflow-x: hidden;
+    overflow-x: clip;
 }
 
 body {
@@ -100,7 +103,10 @@ body {
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
+    /* clip не делает body scroll container'ом — прокрутка остаётся
+       у viewport, sticky-шапка и модальные локи работают корректно */
     overflow-x: hidden;
+    overflow-x: clip;
     /* Позиционирующий контейнер для фонового слоя body::before */
     position: relative;
     /* Сама картинка фона вынесена в body::before и размыта —
