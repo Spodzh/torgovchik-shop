@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Тесты — Torgovchik</title>
     <meta name="robots" content="noindex, nofollow" />
-    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -460,6 +460,19 @@
                         return assert(deepEqual(res.list, [7]) && res.added === true, '[7] + added');
                     }
                 },
+            ]);
+
+            // =========================================
+            // isCacheFresh
+            // =========================================
+            runGroup('isCacheFresh', [
+                { name: 'свежая запись', fn: () => assert(U.isCacheFresh(1000, 500, 1200) === true, 'true') },
+                { name: 'запись устарела', fn: () => assert(U.isCacheFresh(1000, 500, 1600) === false, 'false') },
+                { name: 'ровно на границе TTL', fn: () => assert(U.isCacheFresh(1000, 500, 1500) === true, 'true') },
+                { name: 'нет отметки времени', fn: () => assert(U.isCacheFresh(null, 500, 1200) === false, 'false') },
+                { name: 'битая отметка времени', fn: () => assert(U.isCacheFresh('abc', 500, 1200) === false, 'false') },
+                { name: 'бессрочный кэш', fn: () => assert(U.isCacheFresh(1000, Infinity, 999999) === true, 'true') },
+                { name: 'отрицательный TTL', fn: () => assert(U.isCacheFresh(1000, -1, 1200) === false, 'false') },
             ]);
 
             document.getElementById('totalCount').textContent = totalCount;

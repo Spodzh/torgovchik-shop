@@ -100,6 +100,45 @@
     return { list: arr, added: true };
   }
 
+  const CACHE_KEYS = {
+    products: 'torgovchik_catalog_cache_v1_products',
+    stats: 'torgovchik_catalog_cache_v1_stats',
+    promocodes: 'torgovchik_catalog_cache_v1_promocodes'
+  };
+  const CACHE_MAX_AGE = 24 * 60 * 60 * 1000;
+
+  function isCacheFresh(cachedAt, maxAgeMs, now) {
+    const ts = Number(cachedAt);
+    const maxAge = Number(maxAgeMs);
+    const current = now == null ? Date.now() : Number(now);
+    if (!isFinite(ts) || ts <= 0 || !isFinite(current)) return false;
+    if (maxAge === Infinity) return true;
+    if (!isFinite(maxAge) || maxAge < 0) return false;
+    return current - ts <= maxAge;
+  }
+
+  function readCache(key, maxAgeMs) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const cached = JSON.parse(raw);
+      if (!cached || typeof cached !== 'object' || !('data' in cached)) return null;
+      if (!isCacheFresh(cached.ts, maxAgeMs == null ? CACHE_MAX_AGE : maxAgeMs, Date.now())) return null;
+      return cached.data;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeCache(key, data) {
+    try {
+      localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data: data }));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   window.Utils = {
     validateTelegramUsername: validateTelegramUsername,
     normalizeTelegramUsername: normalizeTelegramUsername,
@@ -111,6 +150,11 @@
     calculateCartTotal: calculateCartTotal,
     countCartItems: countCartItems,
     isFavorite: isFavorite,
-    toggleFavoriteInList: toggleFavoriteInList
+    toggleFavoriteInList: toggleFavoriteInList,
+    CACHE_KEYS: CACHE_KEYS,
+    CACHE_MAX_AGE: CACHE_MAX_AGE,
+    isCacheFresh: isCacheFresh,
+    readCache: readCache,
+    writeCache: writeCache
   };
 })(window);

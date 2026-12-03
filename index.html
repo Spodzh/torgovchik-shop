@@ -12,8 +12,8 @@
 
     <link rel="canonical" href="https://spodzh.github.io/torgovchik-shop/" />
 
-    <link rel="icon" type="image/png" href="assets/favicon.png" />
-    <link rel="apple-touch-icon" href="assets/favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Torgovchik" />
@@ -34,7 +34,13 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:ital,wght@1,800;1,900&family=Unbounded:wght@500;600;700&family=Bitter:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://torgovchik-bot.ernest-chanel.workers.dev/" crossorigin>
+    <link rel="dns-prefetch" href="//torgovchik-bot.ernest-chanel.workers.dev">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:ital,wght@1,800;1,900&family=Unbounded:wght@500;600;700&family=Bitter:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:ital,wght@1,800;1,900&family=Unbounded:wght@500;600;700&family=Bitter:wght@600;700;800&display=swap"></noscript>
+
+    <link rel="preload" as="image" href="assets/winter-hero.jpg" media="(min-width: 769px)" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/winter-hero-mobile.jpg" media="(max-width: 768px)" fetchpriority="high">
 
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/header.css" />
@@ -102,7 +108,7 @@
     <header class="header">
         <div class="container header__inner">
             <a href="index.html" class="logo" aria-label="Torgovchik — на главную">
-                <img src="assets/logo.png" alt="Torgovchik" class="logo__image">
+                <img src="assets/logo-ui.png" alt="Torgovchik" class="logo__image" width="480" height="207">
             </a>
 
             <nav class="nav nav--desktop" aria-label="Категории товаров">

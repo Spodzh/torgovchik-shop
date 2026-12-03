@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Torgovchik">
+  <rect width="128" height="128" rx="18" fill="#0B0F12"/>
+  <rect x="1" y="1" width="126" height="126" rx="17" fill="none" stroke="#2C3A42"/>
+  <path d="M44 78V52h40v8H54v6h26v8H54v4h30v8H44z" fill="#8FE3D2"/>
+  <circle cx="90" cy="40" r="6" fill="#C58A45"/>
+</svg>

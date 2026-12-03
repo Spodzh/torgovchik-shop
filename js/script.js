@@ -113,6 +113,10 @@ let favorites = [];
 let appliedPromo = null;
 let discountPercent = 0;
 let currentUser = null;
+let profileLoadedAt = 0;
+let profileLoadPromise = null;
+let profileLoadTelegram = null;
+let profileOrdersDirty = false;
 let referralCode = null;
 let pendingAvatarId = null;
 let pendingBannerId = null;
@@ -123,6 +127,8 @@ let orderIdempotencyKey = null;
 let retryTimer = null;
 let retryInterval = null;
 let retryCountdown = 0;
+let retryAttempts = 0;
+let productsLoadPromise = null;
 
 // =============================================
 // ===== УНИВЕРСАЛЬНЫЕ ФУНКЦИИ ДЛЯ МОДАЛОК =====
@@ -132,6 +138,7 @@ function showModal(modal) {
   modal.classList.add('open', 'show');
   modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
+  if (window.__torgovchikSnow) window.__torgovchikSnow.pause();
 }
 
 function hideModal(modal) {
@@ -141,7 +148,10 @@ function hideModal(modal) {
   const anyOpen = document.querySelector(
     '.login-modal.open, .profile-modal.open, .avatar-modal.open, .banner-modal.open, .order-modal.open, .announcement-modal.open, .favorites-modal.open, .confirm-modal.open, .changelog-modal.open, .age-gate-modal.open, .badge-modal.open'
   );
-  if (!anyOpen) document.body.style.overflow = '';
+  if (!anyOpen) {
+    document.body.style.overflow = '';
+    if (window.__torgovchikSnow) window.__torgovchikSnow.resume();
+  }
 }
 
 // =============================================
@@ -180,23 +190,36 @@ function initScrollToTop() {
   const btn = document.getElementById('scrollToTop');
   if (!btn) return;
 
-  const update = () => {
-    const scrollable = document.body.scrollHeight - window.innerHeight;
+  let scrollable = 0;
+  let ticking = false;
+
+  const measure = () => {
+    scrollable = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  };
+
+  const render = () => {
+    ticking = false;
     const progress = scrollable > 0
       ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100))
       : 0;
     btn.style.setProperty('--scroll-progress', progress.toFixed(2) + '%');
-
-    if (window.scrollY > 400) {
-      btn.classList.add('visible');
-    } else {
-      btn.classList.remove('visible');
-    }
+    btn.classList.toggle('visible', window.scrollY > 400);
   };
 
+  const update = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(render);
+  };
+
+  measure();
+  render();
   window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', update, { passive: true });
-  update();
+  window.addEventListener('resize', () => { measure(); update(); }, { passive: true });
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => { measure(); update(); }).observe(document.body);
+  }
 
   btn.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -444,6 +467,7 @@ function manualRetry() {
   clearTimeout(retryTimer);
   if (retryInterval) { clearInterval(retryInterval); retryInterval = null; }
   retryTimer = null;
+  retryAttempts = 0;
   loadProducts();
 }
 
@@ -452,9 +476,16 @@ function startAutoRetry() {
   if (retryInterval) clearInterval(retryInterval);
   retryTimer = null;
   retryInterval = null;
-  retryCountdown = 5;
-  
+
   const notice = document.getElementById('retryNotice');
+  if (retryAttempts >= 3) {
+    if (notice) notice.style.display = 'none';
+    return;
+  }
+
+  const delayMs = 5000 * Math.pow(2, retryAttempts);
+  retryAttempts++;
+  retryCountdown = Math.ceil(delayMs / 1000);
   const counter = document.getElementById('retryCountdown');
   if (notice) notice.style.display = 'block';
   if (counter) counter.textContent = retryCountdown;
@@ -473,18 +504,60 @@ function startAutoRetry() {
   retryTimer = setTimeout(() => {
     if (retryInterval) { clearInterval(retryInterval); retryInterval = null; }
     loadProducts();
-  }, 5000);
+  }, delayMs);
 }
 
 async function loadProductStats() {
+  if (!Object.keys(productStats).length) {
+    const cached = Utils.readCache(Utils.CACHE_KEYS.stats);
+    if (cached && typeof cached === 'object' && !Array.isArray(cached)) {
+      productStats = cached;
+      updateProductPopularity();
+    }
+  }
+
   try {
     const response = await fetch(WORKER_URL + 'product-stats');
     if (response.ok) {
-      productStats = await response.json();
+      const data = await response.json();
+      if (data && typeof data === 'object' && !Array.isArray(data)) {
+        productStats = data;
+        Utils.writeCache(Utils.CACHE_KEYS.stats, productStats);
+        updateProductPopularity();
+      }
     }
   } catch (e) {
-    productStats = {};
+    // Оставляем закэшированные данные, если сеть недоступна
   }
+}
+
+function applyCachedCatalog() {
+  let hasCached = false;
+  const cachedProducts = Utils.readCache(Utils.CACHE_KEYS.products);
+  if (Array.isArray(cachedProducts) && cachedProducts.length) {
+    products = cachedProducts;
+    hasCached = true;
+  }
+
+  const cachedStats = Utils.readCache(Utils.CACHE_KEYS.stats);
+  if (cachedStats && typeof cachedStats === 'object' && !Array.isArray(cachedStats)) {
+    productStats = cachedStats;
+  }
+
+  const cachedPromocodes = Utils.readCache(Utils.CACHE_KEYS.promocodes);
+  if (Array.isArray(cachedPromocodes)) {
+    promocodes = cachedPromocodes;
+    restorePromo();
+  }
+
+  return hasCached;
+}
+
+function renderCatalogFromProducts() {
+  switchCategory(currentCategory);
+  renderRecentlyViewedOnIndex();
+  loadCartFromStorage(true);
+  updateProductPopularity();
 }
 
 async function loadProducts() {
@@ -496,38 +569,70 @@ async function loadProducts() {
     clearInterval(retryInterval);
     retryInterval = null;
   }
-  
-  renderSkeletonCatalog();
-  
-  try {
-    const response = await fetch(WORKER_URL + 'products');
-    if (!response.ok) throw new Error('Ошибка загрузки товаров');
-    
-    products = await response.json();
-    
-    await Promise.all([loadPromocodes(), loadProductStats()]);
-    
-    switchCategory(currentCategory);
-    renderRecentlyViewedOnIndex();
-    loadCartFromStorage(true);
-    
-  } catch (error) {
-    console.error('Ошибка загрузки товаров:', error);
-    products = [];
-    renderCatalogError();
-    startAutoRetry();
+
+  if (productsLoadPromise) return productsLoadPromise;
+
+  const hasCached = applyCachedCatalog();
+  if (hasCached) {
+    renderCatalogFromProducts();
+  } else {
+    renderSkeletonCatalog();
   }
+
+  // Промокоды и статистика не должны блокировать показ каталога.
+  loadPromocodes();
+  loadProductStats();
+
+  productsLoadPromise = (async () => {
+    try {
+      const response = await fetch(WORKER_URL + 'products');
+      if (!response.ok) throw new Error('Ошибка загрузки товаров');
+
+      const data = await response.json();
+      if (!Array.isArray(data)) throw new Error('Некорректный ответ сервера');
+
+      products = data;
+      retryAttempts = 0;
+      Utils.writeCache(Utils.CACHE_KEYS.products, products);
+      renderCatalogFromProducts();
+
+    } catch (error) {
+      console.error('Ошибка загрузки товаров:', error);
+      if (!hasCached && products.length === 0) {
+        products = [];
+        renderCatalogError();
+        startAutoRetry();
+      }
+    } finally {
+      productsLoadPromise = null;
+    }
+  })();
+
+  return productsLoadPromise;
 }
 
 async function loadPromocodes() {
+  if (!promocodes.length) {
+    const cached = Utils.readCache(Utils.CACHE_KEYS.promocodes);
+    if (Array.isArray(cached)) {
+      promocodes = cached;
+      restorePromo();
+    }
+  }
+
   try {
     const response = await fetch(WORKER_URL + 'promocodes');
-    if (response.ok) promocodes = await response.json();
+    if (response.ok) {
+      const data = await response.json();
+      if (Array.isArray(data)) {
+        promocodes = data;
+        Utils.writeCache(Utils.CACHE_KEYS.promocodes, promocodes);
+        restorePromo();
+      }
+    }
   } catch (error) {
     console.error('Ошибка загрузки промокодов:', error);
-    promocodes = [];
   }
-  restorePromo();
 }
 
 // Восстановление промокода между сессиями: код хранится в localStorage,
@@ -601,7 +706,7 @@ function renderRecentlyViewedOnIndex() {
   section.style.display = 'block';
   grid.innerHTML = items.map(p => `
     <a href="product.html?id=${encodeURIComponent(String(p.id))}" class="recently-viewed__card">
-      <img src="${Utils.escapeHtml(p.image)}" alt="${Utils.escapeHtml(p.name)}" class="recently-viewed__image" loading="lazy" onerror="this.src='assets/logo.png'">
+      <img src="${Utils.escapeHtml(p.image)}" alt="${Utils.escapeHtml(p.name)}" class="recently-viewed__image" loading="lazy" decoding="async" onerror="this.src='assets/placeholder.svg'">
       <div class="recently-viewed__name">${Utils.escapeHtml(p.name)}</div>
       <div class="recently-viewed__brand">${Utils.escapeHtml(p.brand)}</div>
       <div class="recently-viewed__price">${Utils.escapeHtml(p.price)} BYN</div>
@@ -704,7 +809,7 @@ function renderFavoritesModal() {
     <div class="favorites-card" data-id="${Utils.escapeHtml(p.id)}">
       <button class="favorites-card__fav" data-id="${Utils.escapeHtml(p.id)}" aria-label="Убрать из избранного" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
       <a href="product.html?id=${encodeURIComponent(String(p.id))}" class="favorites-card__link" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; flex:1;">
-        <img src="${Utils.escapeHtml(p.image)}" alt="${Utils.escapeHtml(p.name)}" class="favorites-card__image" loading="lazy" onerror="this.src='assets/logo.png'">
+        <img src="${Utils.escapeHtml(p.image)}" alt="${Utils.escapeHtml(p.name)}" class="favorites-card__image" loading="lazy" decoding="async" onerror="this.src='assets/placeholder.svg'">
         <div class="favorites-card__name">${Utils.escapeHtml(p.name)}</div>
         <div class="favorites-card__brand">${Utils.escapeHtml(p.brand)}</div>
         <div class="favorites-card__price">${Utils.escapeHtml(p.price)} BYN</div>
@@ -795,30 +900,63 @@ function saveUserSnapshot(user) {
   } catch (e) { /* приватный режим / переполнение — не критично */ }
 }
 
-async function loadUserProfile(telegram) {
+function hydrateProfileFromCache() {
+  if (currentUser && currentUser.telegram) return;
   try {
-    const response = await fetch(WORKER_URL + 'user/' + encodeURIComponent(telegram));
-    if (!response.ok) throw new Error('Ошибка загрузки профиля');
-    const data = await response.json();
-    currentUser = data;
+    const cached = JSON.parse(localStorage.getItem(USER_CACHE_KEY) || 'null');
+    if (!cached || !cached.telegram) return;
+    currentUser = {
+      telegram: cached.telegram,
+      avatar: cached.avatarId || DEFAULT_AVATAR_ID,
+      banner: cached.bannerId || null,
+      totalTickets: cached.tickets || 0,
+      orders: [],
+      _partial: true
+    };
     updateProfileUI();
-    return data;
-  } catch (error) {
-    console.error('Ошибка загрузки профиля:', error);
-    showToast('Не удалось загрузить профиль', 'error');
-    return null;
-  }
+  } catch (e) { /* битый кэш — профиль загрузится с сервера */ }
+}
+
+async function loadUserProfile(telegram, options) {
+  const silent = !!(options && options.silent);
+  if (profileLoadPromise && profileLoadTelegram === telegram) return profileLoadPromise;
+
+  profileLoadTelegram = telegram;
+  profileLoadPromise = (async () => {
+    try {
+      const response = await fetch(WORKER_URL + 'user/' + encodeURIComponent(telegram));
+      if (!response.ok) throw new Error('Ошибка загрузки профиля');
+      const data = await response.json();
+      currentUser = data;
+      profileLoadedAt = Date.now();
+      updateProfileUI();
+      return data;
+    } catch (error) {
+      console.error('Ошибка загрузки профиля:', error);
+      if (!silent) showToast('Не удалось загрузить профиль', 'error');
+      return null;
+    } finally {
+      profileLoadPromise = null;
+      profileLoadTelegram = null;
+    }
+  })();
+
+  return profileLoadPromise;
 }
 
 function applyAvatar(el, avatarId, fallbackText) {
   if (!el) return;
-  el.innerHTML = '';
 
   const avatar = AVATARS.find(a => a.id === avatarId);
   if (avatar && avatar.image) {
+    const existing = el.querySelector('img[data-avatar-id]');
+    if (existing && existing.dataset.avatarId === String(avatarId)) return;
+    el.innerHTML = '';
     const img = document.createElement('img');
     img.src = avatar.image;
     img.alt = 'avatar';
+    img.dataset.avatarId = String(avatarId);
+    img.decoding = 'async';
     img.style.cssText = 'width:100%; height:100%; object-fit:cover; display:block; border-radius:50%;';
     el.appendChild(img);
   } else {
@@ -1041,6 +1179,53 @@ function renderProfileOrdersSummary(orders) {
   summary.setAttribute('aria-label', `Заказов: ${list.length}. Одобрено: ${counts.approved}, ожидает: ${counts.pending}, отклонено: ${counts.rejected}`);
 }
 
+function renderProfileOrders(orders) {
+  const ordersDiv = document.getElementById('profileOrders');
+  if (!ordersDiv) return;
+
+  profileOrdersDirty = false;
+  const list = Array.isArray(orders) ? orders : [];
+
+  if (currentUser && currentUser._partial && list.length === 0) {
+    ordersDiv.innerHTML = `<div class="orders-empty" style="text-align:center; padding:20px; color:var(--text-muted);"><div class="orders-empty__title">Загружаем заказы…</div></div>`;
+    return;
+  }
+
+  if (list.length > 0) {
+    let html = '';
+    list.slice().reverse().forEach(order => {
+      const status = getOrderStatus(order);
+      const statusLabel = status === 'approved' ? 'Одобрен' : (status === 'rejected' ? 'Отклонён' : 'Ожидает');
+      const orderDate = new Date(order.date);
+      const date = isNaN(orderDate.getTime())
+        ? '—'
+        : orderDate.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const total = Number(order.total) || 0;
+      const orderTickets = Number(order.tickets) || 0;
+      html += `
+        <div class="profile-order-row profile-order-row--${status}">
+          <div class="profile-order-row__main">
+            <span class="profile-order-row__id">Заказ #${order.id ? Utils.escapeHtml(String(order.id).slice(-6)) : '—'}</span>
+            <span class="profile-order-row__meta">
+              <span>${date}</span>
+              ${orderTickets ? `<span class="profile-order-row__tickets">${UI_ICONS.ticket(11)} ${orderTickets} бил.</span>` : ''}
+            </span>
+          </div>
+          <div class="profile-order-row__aside">
+            <span class="profile-order-row__total">${Utils.formatPrice(total)} BYN</span>
+            <span class="profile-order-row__status profile-order-row__status--${status}">
+              <span class="profile-order-row__led" aria-hidden="true"></span>${statusLabel}
+            </span>
+          </div>
+        </div>
+      `;
+    });
+    ordersDiv.innerHTML = html;
+  } else {
+    ordersDiv.innerHTML = `<div class="orders-empty" style="text-align:center; padding:20px; color:var(--text-muted);"><div class="orders-empty__icon" style="color:var(--text-muted); margin-bottom:10px;">${UI_ICONS.package(32)}</div><div class="orders-empty__title">Пока здесь пусто</div></div>`;
+  }
+}
+
 function updateProfileUI() {
   saveUserSnapshot(currentUser);
   const userBtn = document.getElementById('userBtn');
@@ -1117,45 +1302,17 @@ function updateProfileUI() {
       }
     }
 
-    const ordersDiv = document.getElementById('profileOrders');
-    if (orders.length > 0) {
-      let html = '';
-      orders.slice().reverse().forEach(order => {
-        const status = getOrderStatus(order);
-        const statusLabel = status === 'approved' ? 'Одобрен' : (status === 'rejected' ? 'Отклонён' : 'Ожидает');
-        const orderDate = new Date(order.date);
-        const date = isNaN(orderDate.getTime())
-          ? '—'
-          : orderDate.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-        const total = Number(order.total) || 0;
-        const orderTickets = Number(order.tickets) || 0;
-        html += `
-          <div class="profile-order-row profile-order-row--${status}">
-            <div class="profile-order-row__main">
-              <span class="profile-order-row__id">Заказ #${order.id ? Utils.escapeHtml(String(order.id).slice(-6)) : '—'}</span>
-              <span class="profile-order-row__meta">
-                <span>${date}</span>
-                ${orderTickets ? `<span class="profile-order-row__tickets">${UI_ICONS.ticket(11)} ${orderTickets} бил.</span>` : ''}
-              </span>
-            </div>
-            <div class="profile-order-row__aside">
-              <span class="profile-order-row__total">${Utils.formatPrice(total)} BYN</span>
-              <span class="profile-order-row__status profile-order-row__status--${status}">
-                <span class="profile-order-row__led" aria-hidden="true"></span>${statusLabel}
-              </span>
-            </div>
-          </div>
-        `;
-      });
-      ordersDiv.innerHTML = html;
-    } else {
-      ordersDiv.innerHTML = `<div class="orders-empty" style="text-align:center; padding:20px; color:var(--text-muted);"><div class="orders-empty__icon" style="color:var(--text-muted); margin-bottom:10px;">${UI_ICONS.package(32)}</div><div class="orders-empty__title">Пока здесь пусто</div></div>`;
+    profileOrdersDirty = true;
+    const profileModal = document.getElementById('profileModal');
+    if (profileModal && profileModal.classList.contains('open')) {
+      renderProfileOrders(orders);
     }
   } else {
     userBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 6px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Войти`;
     document.getElementById('profileName').textContent = 'Пользователь';
     document.getElementById('profileTickets').textContent = '0';
     document.getElementById('profileOrdersCount').textContent = '0';
+    profileOrdersDirty = false;
     renderProfileOrdersSummary([]);
     applyAvatar(document.getElementById('profileAvatar'), null, null);
     const profileBanner = document.getElementById('profileHeader');
@@ -1356,7 +1513,9 @@ async function login() {
     }
 
     localStorage.setItem('user_telegram', username);
-    currentUser = data; updateProfileUI();
+    currentUser = data;
+    profileLoadedAt = Date.now();
+    updateProfileUI();
     loginModalCtrl.closeFn();
     showToast(`Добро пожаловать, ${username}!`, 'success');
     resetAuthForm();
@@ -1417,8 +1576,9 @@ async function register() {
 }
 
 function initProfile() {
+  hydrateProfileFromCache();
   const saved = localStorage.getItem('user_telegram');
-  if (saved) loadUserProfile(saved).then(() => updateProfileUI());
+  if (saved) loadUserProfile(saved, { silent: true });
 }
 
 // =============================================
@@ -1695,6 +1855,31 @@ function initFilters(category) {
 // =============================================
 // ===== ОТРИСОВКА ТОВАРОВ =====
 // =============================================
+function updateProductPopularity() {
+  const grid = document.getElementById('productGrid');
+  if (!grid) return;
+
+  grid.querySelectorAll('.product-card[data-id]').forEach(card => {
+    const id = card.dataset.id;
+    const count = Number(productStats[id]) || 0;
+    const link = card.querySelector('.product-card__link');
+    if (!link) return;
+
+    let popularity = card.querySelector('.product-card__popularity');
+    if (count > 0) {
+      if (!popularity) {
+        popularity = document.createElement('div');
+        popularity.className = 'product-card__popularity';
+        const name = link.querySelector('.product-card__name');
+        if (name) link.insertBefore(popularity, name); else link.appendChild(popularity);
+      }
+      popularity.textContent = 'Купили ' + count + ' раз';
+    } else if (popularity) {
+      popularity.remove();
+    }
+  });
+}
+
 function renderProducts(category, filter = 'Все') {
   const grid = document.getElementById('productGrid');
   if (!grid) return;
@@ -1720,7 +1905,7 @@ function renderProducts(category, filter = 'Все') {
       <div class="product-card reveal" data-id="${pid}">
         <button class="product-card__fav ${fav ? 'active' : ''}" data-id="${pid}" aria-label="${fav ? 'Убрать из избранного' : 'Добавить в избранное'}" aria-pressed="${fav ? 'true' : 'false'}">${fav ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'}</button>
         <a href="product.html?id=${pid}" class="product-card__link" aria-label="Открыть ${nameEsc}">
-          <img src="${Utils.escapeHtml(p.image)}" alt="${nameEsc}" class="product-card__image" loading="lazy" onerror="this.src='assets/logo.png'">
+          <img src="${Utils.escapeHtml(p.image)}" alt="${nameEsc}" class="product-card__image" loading="lazy" decoding="async" onerror="this.src='assets/placeholder.svg'">
           ${popularity}
           <div class="product-card__name">${nameEsc}</div>
           <div class="product-card__brand">${Utils.escapeHtml(p.brand)}</div>
@@ -2039,8 +2224,19 @@ document.getElementById('changelogBtn').addEventListener('click', function () {
 });
 
 document.getElementById('userBtn').addEventListener('click', () => {
+  if (!currentUser || !currentUser.telegram) {
+    const saved = localStorage.getItem('user_telegram');
+    if (saved) hydrateProfileFromCache();
+  }
+
   if (currentUser && currentUser.telegram) {
-    showModal(document.getElementById('profileModal')); updateProfileUI();
+    if (profileOrdersDirty) renderProfileOrders(currentUser.orders || []);
+    showModal(document.getElementById('profileModal'));
+
+    const saved = localStorage.getItem('user_telegram') || currentUser.telegram;
+    if (!profileLoadedAt || Date.now() - profileLoadedAt > 60000) {
+      loadUserProfile(saved, { silent: true });
+    }
   } else {
     resetAuthForm(); showModal(document.getElementById('loginModal'));
   }
@@ -2067,7 +2263,10 @@ document.getElementById('forgotPasswordLink').addEventListener('click', (e) => {
 
 document.getElementById('profileLogout').addEventListener('click', () => {
   localStorage.removeItem('user_telegram'); localStorage.removeItem(USER_CACHE_KEY);
-  currentUser = null; updateProfileUI();
+  currentUser = null;
+  profileLoadedAt = 0;
+  profileOrdersDirty = false;
+  updateProfileUI();
   profileModalCtrl.closeFn(); showToast('Вы вышли из профиля', 'info');
 });
 
@@ -2307,19 +2506,27 @@ document.addEventListener('DOMContentLoaded', function() {
     rafId = requestAnimationFrame(tick);
   }
 
+  function stopAnimation() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  }
+
+  function startAnimation() {
+    if (rafId || document.hidden) return;
+    lastT = 0;
+    rafId = requestAnimationFrame(tick);
+  }
+
+  window.__torgovchikSnow = { pause: stopAnimation, resume: startAnimation };
+
   window.addEventListener('resize', function () { sizeDirty = true; }, { passive: true });
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) {
-      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-    } else if (!rafId) {
-      lastT = 0;
-      rafId = requestAnimationFrame(tick);
-    }
+    if (document.hidden) stopAnimation();
+    else startAnimation();
   });
 
   resize();
-  rafId = requestAnimationFrame(tick);
+  startAnimation();
 })();
 
 // =============================================
@@ -2646,15 +2853,22 @@ function initMobileTabbar() {
 // =============================================
 // ===== ЗАПУСК =====
 // =============================================
+function scheduleIdle(callback, timeout) {
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(callback, { timeout: timeout || 2000 });
+  } else {
+    setTimeout(callback, Math.min(timeout || 1200, 1500));
+  }
+}
+
 initAgeGate();
 initScrollReveal();
 initScrollToTop();
 initMobileTabbar();
 checkReferral();
-initShopRating();
+initProfile();
 loadFavoritesFromStorage();
 loadCartFromStorage(false);
-loadProducts().then(() => {
-  initProfile();
-  checkAnnouncement();
-});
+loadProducts();
+scheduleIdle(initShopRating, 1500);
+scheduleIdle(checkAnnouncement, 2500);

@@ -619,7 +619,7 @@ function renderRecentlyViewed(currentProductId) {
   section.style.display = 'block';
   grid.innerHTML = items.map(p => `
     <a href="product.html?id=${encodeURIComponent(String(p.id))}" class="recently-viewed__card">
-      <img src="${Utils.escapeHtml(p.image)}" alt="${Utils.escapeHtml(p.name)}" class="recently-viewed__image" loading="lazy" onerror="this.src='assets/logo.png'">
+      <img src="${Utils.escapeHtml(p.image)}" alt="${Utils.escapeHtml(p.name)}" class="recently-viewed__image" loading="lazy" decoding="async" onerror="this.src='assets/placeholder.svg'">
       <div class="recently-viewed__name">${Utils.escapeHtml(p.name)}</div>
       <div class="recently-viewed__brand">${Utils.escapeHtml(p.brand)}</div>
       <div class="recently-viewed__price">${Utils.escapeHtml(p.price)} BYN</div>
@@ -690,7 +690,7 @@ function renderProduct(p) {
   const sku = '#' + String(parseInt(p.id, 10) || 0).padStart(4, '0');
 
   const popularityHtml = boughtCount > 0
-    ? `<div class="product-info__brand" style="color:var(--accent); background:rgba(197,138,69,0.1); display:inline-block; padding:4px 12px; border-radius:20px; margin-bottom:12px; width:fit-content;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> Купили ${parseInt(boughtCount, 10) || 0} раз</div>`
+    ? `<div class="product-info__brand" id="productPopularity" style="color:var(--accent); background:rgba(197,138,69,0.1); display:inline-block; padding:4px 12px; border-radius:20px; margin-bottom:12px; width:fit-content;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> Купили ${parseInt(boughtCount, 10) || 0} раз</div>`
     : '';
 
   content.innerHTML = `
@@ -702,7 +702,10 @@ function renderProduct(p) {
                 aria-pressed="${isFav ? 'true' : 'false'}">${isFav ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'}</button>
         <img src="${Utils.escapeHtml(p.image)}"
              alt="${nameEsc}"
-             onerror="this.src='assets/logo.png'">
+             loading="eager"
+             fetchpriority="high"
+             decoding="async"
+             onerror="this.src='assets/placeholder.svg'">
       </div>
 
       <div class="product-info">
@@ -854,42 +857,100 @@ function updateProductActions() {
 }
 
 async function loadProductStats() {
+  if (!Object.keys(productStats).length) {
+    const cached = Utils.readCache(Utils.CACHE_KEYS.stats);
+    if (cached && typeof cached === 'object' && !Array.isArray(cached)) {
+      productStats = cached;
+    }
+  }
+
   try {
     const response = await fetch(WORKER_URL + 'product-stats');
-    if (response.ok) productStats = await response.json();
+    if (response.ok) {
+      const data = await response.json();
+      if (data && typeof data === 'object' && !Array.isArray(data)) {
+        productStats = data;
+        Utils.writeCache(Utils.CACHE_KEYS.stats, productStats);
+      }
+    }
   } catch (e) {
-    productStats = {};
+    // Оставляем закэшированные данные
   }
+
+  if (currentProduct) updateProductPopularity(currentProduct.id);
+}
+
+function renderProductFromCache(productId) {
+  const cached = Utils.readCache(Utils.CACHE_KEYS.products);
+  if (!Array.isArray(cached) || !cached.length) return false;
+
+  products = cached;
+  const product = products.find(p => p.id === productId);
+  if (!product) return false;
+
+  const cachedStats = Utils.readCache(Utils.CACHE_KEYS.stats);
+  if (cachedStats && typeof cachedStats === 'object' && !Array.isArray(cachedStats)) {
+    productStats = cachedStats;
+  }
+
+  currentProduct = product;
+  renderProduct(product);
+  addToRecentlyViewed(productId);
+  renderRecentlyViewed(productId);
+  return true;
+}
+
+function updateProductPopularity(productId) {
+  const info = document.querySelector('.product-info');
+  if (!info) return;
+
+  const count = parseInt(productStats[productId], 10) || 0;
+  let badge = document.getElementById('productPopularity');
+
+  if (count <= 0) {
+    if (badge) badge.remove();
+    return;
+  }
+
+  if (!badge) {
+    badge = document.createElement('div');
+    badge.id = 'productPopularity';
+    badge.className = 'product-info__brand';
+    badge.style.cssText = 'color:var(--accent); background:rgba(197,138,69,0.1); display:inline-block; padding:4px 12px; border-radius:20px; margin-bottom:12px; width:fit-content;';
+    const title = info.querySelector('.product-info__title');
+    if (title) title.insertAdjacentElement('afterend', badge); else info.appendChild(badge);
+  }
+
+  badge.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> Купили ${count} раз`;
 }
 
 async function loadData() {
-  // Защитный таймер: если через 6 секунд ничего не отрендерилось — показать ошибку
+  const productId = getIdFromUrl();
+  if (productId === null) {
+    renderNotFound('В ссылке не указан ID товара.');
+    return;
+  }
+
+  // Сначала показываем товар из кэша, затем обновляем каталог в фоне.
+  const renderedFromCache = renderProductFromCache(productId);
+
   const safetyTimeout = setTimeout(() => {
     if (!renderFinished) {
-      console.warn('Товар не отрендерился за 6 секунд');
       renderNotFound('Страница загружается слишком долго. Проверьте интернет и попробуйте ещё раз.');
     }
-  }, 6000);
+  }, 15000);
+
+  const statsPromise = loadProductStats();
 
   try {
-    console.log('Начинаем загрузку товаров...');
     const productsResp = await fetch(WORKER_URL + 'products');
     if (!productsResp.ok) throw new Error('Ошибка загрузки каталога: HTTP ' + productsResp.status);
 
-    products = await productsResp.json();
-    if (!Array.isArray(products)) throw new Error('Некорректный ответ сервера');
+    const data = await productsResp.json();
+    if (!Array.isArray(data)) throw new Error('Некорректный ответ сервера');
 
-    console.log('Товары загружены:', products.length);
-    await loadProductStats();
-
-    const productId = getIdFromUrl();
-    console.log('ID товара из URL:', productId);
-
-    if (productId === null) {
-      clearTimeout(safetyTimeout);
-      renderNotFound('В ссылке не указан ID товара.');
-      return;
-    }
+    products = data;
+    Utils.writeCache(Utils.CACHE_KEYS.products, products);
 
     const product = products.find(p => p.id === productId);
     if (!product) {
@@ -903,11 +964,16 @@ async function loadData() {
     renderProduct(product);
     addToRecentlyViewed(productId);
     renderRecentlyViewed(productId);
-    console.log('Товар успешно отрендерен.');
   } catch (e) {
     clearTimeout(safetyTimeout);
     console.error('Не удалось загрузить данные:', e);
-    renderNotFound('Ошибка загрузки: ' + (e.message || 'неизвестная ошибка') + '. Попробуйте обновить страницу.');
+    if (!renderedFromCache) {
+      renderNotFound('Ошибка загрузки: ' + (e.message || 'неизвестная ошибка') + '. Попробуйте обновить страницу.');
+    }
+  } finally {
+    statsPromise.then(() => {
+      if (currentProduct) updateProductPopularity(currentProduct.id);
+    });
   }
 }
 
