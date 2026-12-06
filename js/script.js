@@ -354,7 +354,8 @@ function setupModal(modalId, onClose, opts) {
   });
   observer.observe(modal, { attributes: true, attributeFilter: ['class'] });
 
-  return { modal, closeFn };
+  const openFn = () => showModal(modal);
+  return { modal, closeFn, openFn };
 }
 
 // =============================================
@@ -1892,26 +1893,48 @@ function renderProducts(category, filter = 'Все') {
     return;
   }
 
-  grid.innerHTML = filtered.map(p => {
+  const newestIds = new Set(
+    [...products]
+      .map(item => parseInt(item.id, 10))
+      .filter(n => !Number.isNaN(n))
+      .sort((a, b) => b - a)
+      .slice(0, 5)
+  );
+  const isNewProduct = (p) => {
+    const rawDate = p.createdAt || p.created_at || p.dateAdded || p.date;
+    if (rawDate) {
+      const t = new Date(rawDate).getTime();
+      if (!Number.isNaN(t)) return (Date.now() - t) <= 7 * 24 * 60 * 60 * 1000;
+    }
+    const pidNum = parseInt(p.id, 10);
+    return newestIds.has(pidNum);
+  };
+
+  grid.innerHTML = filtered.map((p) => {
     const fav = Utils.isFavorite(favorites, p.id);
     const count = productStats[p.id] || 0;
     const popularity = count > 0 ? `<div class="product-card__popularity">Купили ${count} раз</div>` : '';
-    // id только числовой: защищает onclick\\/href от инъекций через API
+    // id только число: защита от onclick/href при объектах через API
     const pid = parseInt(p.id, 10);
     if (isNaN(pid)) return '';
     const nameEsc = Utils.escapeHtml(p.name);
+    const showNew = isNewProduct(p);
+    const badges = showNew ? `<div class="product-card__badges"><span class="product-card__badge">Новинка</span></div>` : '';
 
     return `
       <div class="product-card reveal" data-id="${pid}">
+        ${badges}
         <button class="product-card__fav ${fav ? 'active' : ''}" data-id="${pid}" aria-label="${fav ? 'Убрать из избранного' : 'Добавить в избранное'}" aria-pressed="${fav ? 'true' : 'false'}">${fav ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'}</button>
         <a href="product.html?id=${pid}" class="product-card__link" aria-label="Открыть ${nameEsc}">
           <img src="${Utils.escapeHtml(p.image)}" alt="${nameEsc}" class="product-card__image" loading="lazy" decoding="async" onerror="this.src='assets/placeholder.svg'">
           ${popularity}
           <div class="product-card__name">${nameEsc}</div>
           <div class="product-card__brand">${Utils.escapeHtml(p.brand)}</div>
-          <div class="product-card__price">${Utils.escapeHtml(p.price)} BYN</div>
         </a>
-        <button class="product-card__btn" onclick="addToCart(${pid}, event)" aria-label="Добавить ${nameEsc} в корзину">В корзину</button>
+        <div class="product-card__meta">
+          <div class="product-card__price">${Utils.escapeHtml(p.price)} BYN</div>
+          <button class="product-card__btn" onclick="addToCart(${pid}, event)" aria-label="Добавить ${nameEsc} в корзину">В корзину</button>
+        </div>
       </div>
     `;
   }).join('');
@@ -1938,6 +1961,15 @@ function switchCategory(category) {
   currentCategory = category;
   categoryBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.category === category));
   categoryBtnsMobile.forEach(btn => btn.classList.toggle('active', btn.dataset.category === category));
+  document.querySelectorAll('.home-cat-card[data-category]').forEach(card => {
+    card.classList.toggle('is-active', card.dataset.category === category);
+  });
+  const catCounter = document.getElementById('homeCatsCounter');
+  if (catCounter) {
+    const catMap = { liquids: '01', coils: '02', snus: '03', disposables: '04' };
+    const idx = catMap[category] || '01';
+    catCounter.textContent = idx + ' / 04';
+  }
 
   if (category === 'liquids' || category === 'snus') {
     categoryContent.innerHTML = `<div class="category-content active"><div class="catalog__filters" id="filterContainer"></div><div class="catalog__grid" id="productGrid"></div></div>`;
@@ -1962,6 +1994,7 @@ const bannerModalCtrl = setupModal('bannerModal', () => { pendingBannerId = null
 const orderModalCtrl = setupModal('orderModal');
 const announcementCtrl = setupModal('announcementModal');
 const favoritesModalCtrl = setupModal('favoritesModal');
+const ticketsModalCtrl = setupModal('ticketsModal');
 const changelogCtrl = setupModal('changelogModal', () => resetChangelogReveal());
 const badgeModalCtrl = setupModal('badgeModal', () => {
   const trigger = lastBadgeTrigger || document.querySelector('.profile-badge');
@@ -1981,12 +2014,30 @@ document.getElementById('orderModalClose').addEventListener('click', () => order
 document.getElementById('announcementClose').addEventListener('click', () => announcementCtrl.closeFn());
 document.getElementById('announcementOk').addEventListener('click', () => announcementCtrl.closeFn());
 document.getElementById('favoritesModalClose').addEventListener('click', () => favoritesModalCtrl.closeFn());
+document.getElementById('ticketsModalClose').addEventListener('click', () => ticketsModalCtrl.closeFn());
+document.getElementById('ticketsModalAction').addEventListener('click', () => {
+  ticketsModalCtrl.closeFn();
+  const userBtn = document.getElementById('userBtn');
+  if (userBtn) userBtn.click();
+});
 document.getElementById('changelogModalClose').addEventListener('click', () => changelogCtrl.closeFn());
 
 // =============================================
 // ===== ИСТОРИЯ ОБНОВЛЕНИЙ (CHANGELOG) =====
 // =============================================
 const CHANGELOG = [
+  {
+    version: 'v1.9.0',
+    title: 'Глобальное обновление главной',
+    date: '2026-12-06',
+    items: [
+      'Глобальный редизайн главной страницы',
+      'Новые карточки категорий для быстрого перехода',
+      'Блок с билетиками и Telegram-сообществом',
+      'Обновление сетки товаров на главной',
+      'Прозрачная шапка на главной'
+    ]
+  },
   {
     version: 'v1.8.1',
     title: 'Зимний патч и значки',
@@ -2842,12 +2893,96 @@ function initMobileTabbar() {
         if (catalog) catalog.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else if (tab === 'cart') {
         openCart();
+      } else if (tab === 'tickets') {
+        openTicketsModal();
       } else if (tab === 'profile') {
         const userBtn = document.getElementById('userBtn');
         if (userBtn) userBtn.click();
       }
     });
   });
+}
+
+function openTicketsModal() {
+  const countEl = document.getElementById('ticketsModalCount');
+  const noteEl = document.getElementById('ticketsModalNote');
+  const actionEl = document.getElementById('ticketsModalAction');
+  const loggedIn = !!(currentUser && currentUser.telegram);
+  const tickets = loggedIn ? (Number(currentUser.totalTickets) || 0) : 0;
+
+  if (countEl) countEl.textContent = String(tickets);
+  if (noteEl) {
+    noteEl.textContent = loggedIn
+      ? '1 покупка = 1 билет. Чем больше билетов, тем выше шанс в розыгрыше.'
+      : 'Войди в профиль, чтобы видеть свой баланс билетиков.';
+  }
+  if (actionEl) actionEl.textContent = loggedIn ? 'Открыть профиль' : 'Войти в профиль';
+
+  ticketsModalCtrl.openFn();
+}
+
+
+function initBonusCarousel() {
+  const viewport = document.getElementById('bonusCarousel');
+  if (!viewport) return;
+  const track = viewport.querySelector('.tickets-promo__track');
+  const slides = Array.from(viewport.querySelectorAll('.tickets-promo__slide'));
+  const dots = Array.from(document.querySelectorAll('[data-bonus-dot]'));
+  const prev = document.querySelector('.tickets-promo__nav--prev');
+  const next = document.querySelector('.tickets-promo__nav--next');
+  if (!track || slides.length === 0) return;
+
+  const getIndex = () => {
+    const w = viewport.clientWidth || 1;
+    return Math.max(0, Math.min(slides.length - 1, Math.round(viewport.scrollLeft / w)));
+  };
+  const setDots = (i) => dots.forEach((d, idx) => d.classList.toggle('is-active', idx === i));
+  const goTo = (i) => {
+    const clamped = Math.max(0, Math.min(slides.length - 1, i));
+    viewport.scrollTo({ left: clamped * viewport.clientWidth, behavior: 'smooth' });
+    setDots(clamped);
+  };
+
+  prev && prev.addEventListener('click', () => goTo(getIndex() - 1));
+  next && next.addEventListener('click', () => goTo(getIndex() + 1));
+  dots.forEach((dot) => dot.addEventListener('click', () => goTo(parseInt(dot.dataset.bonusDot, 10) || 0)));
+
+  let raf = 0;
+  viewport.addEventListener('scroll', () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => setDots(getIndex()));
+  }, { passive: true });
+  window.addEventListener('resize', () => {
+    const i = getIndex();
+    viewport.scrollLeft = i * viewport.clientWidth;
+    setDots(i);
+  });
+
+  setDots(0);
+}
+function initHomeCategoryCards() {
+  const cards = document.querySelectorAll('.home-cat-card[data-category]');
+  if (!cards.length) return;
+
+  function syncHomeCats(cat) {
+    cards.forEach(function (card) {
+      card.classList.toggle('is-active', card.dataset.category === cat);
+    });
+  }
+
+  cards.forEach(function (card) {
+    card.addEventListener('click', function () {
+      const cat = card.dataset.category;
+      if (cat) {
+        switchCategory(cat);
+        syncHomeCats(cat);
+        const catalog = document.getElementById('catalog');
+        if (catalog) catalog.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  syncHomeCats(currentCategory);
 }
 
 // =============================================
@@ -2865,6 +3000,8 @@ initAgeGate();
 initScrollReveal();
 initScrollToTop();
 initMobileTabbar();
+initHomeCategoryCards();
+  initBonusCarousel();
 checkReferral();
 initProfile();
 loadFavoritesFromStorage();

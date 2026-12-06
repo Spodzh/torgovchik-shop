@@ -72,7 +72,7 @@
     padding: 24px 20px 16px;
     text-align: left;
     transition: transform 0.35s var(--ease-smooth), border-color 0.35s var(--ease-smooth), box-shadow 0.35s var(--ease-smooth);
-    /* 3D-tilt: наклон управляется --tilt-x/--tilt-y из script.js, --lift — ховер-подъём */
+    /* 3D-tilt: карточка реагирует на --tilt-x/--tilt-y из script.js, --lift — ховер-лифт */
     transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(var(--lift, 0px));
     display: flex;
     flex-direction: column;
@@ -84,6 +84,9 @@
     user-select: none;
     overflow: hidden;
 }
+
+.product-card__badges { display: none; }
+.product-card__meta { display: contents; }
 
 /* Стеклянная поверхность поверх плавающих аур страницы */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

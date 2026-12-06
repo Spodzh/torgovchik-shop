@@ -6,10 +6,16 @@
     /* На страницах с нижним Tab Bar профиль и корзина дублируются —
        прячем их из шапки, чтобы не занимать место на мобильных.
        На странице товара Tab Bar нет, поэтому там иконки остаются. */
-    body.has-mobile-tabbar .header__user,
-    body.has-mobile-tabbar .cart-btn {
-        display: none !important;
-    }
+    body.has-mobile-tabbar .header__user { display: none !important; }
+    body.has-mobile-tabbar .cart-btn,
+    body.has-mobile-tabbar .favorites-btn { display: inline-flex !important; }
+    .header__inner { gap: 8px; }
+    .cart-btn, .favorites-btn { flex-shrink: 0; }
+    /* Порядок справа: избранное, корзина (бургер скрыт на мобиле) */
+    .favorites-btn { margin-left: auto; order: 1; }
+    .cart-btn { order: 2; }
+    .burger { display: none !important; }
+    .mobile-menu { display: none !important; }
 
     /* Модальные окна */
     .profile-banner-wrap { height: 154px; margin-bottom: 46px; }
@@ -218,4 +224,195 @@
 
 @media (min-width: 769px) {
     .mobile-tabbar { display: none; }
+}
+
+/* ===== MOBILE HOME REDESIGN (v1.9.0) — only <=768px ===== */
+.home-cats,
+.tickets-promo,
+.popular-head { display: none; }
+
+@media (max-width: 768px) {
+    /* Прозрачная шапка поверх hero (только мобилка) */
+    .header {
+        position: absolute;
+        top: 0; left: 0; width: 100%;
+        background: transparent;
+        border-bottom: none;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        z-index: 100;
+        padding-top: max(10px, env(safe-area-inset-top));
+    }
+    .header::before { display: none; }
+    .mobile-menu { top: calc(100% + 4px); }
+
+    /* Hero: от самого верха, компактный */
+    .hero { padding: 0; margin-top: 0; overflow: visible; }
+    .hero .container { padding-left: 0; padding-right: 0; max-width: none; }
+    .hero__box {
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+        min-height: max(280px, 40vh);
+        padding: calc(env(safe-area-inset-top) + 62px) 20px 16px;
+        align-items: flex-end;
+        background-position: center 35%;
+        background-size: cover;
+    }
+    .hero__box::before {
+        background: linear-gradient(180deg, rgba(11,15,18,0.22) 0%, rgba(11,15,18,0.10) 18%, rgba(11,15,18,0.38) 52%, rgba(11,15,18,0.84) 100%),
+                    linear-gradient(90deg, rgba(11,15,18,0.72) 0%, rgba(11,15,18,0.30) 52%, rgba(11,15,18,0.05) 100%);
+        -webkit-mask-image: none;
+        mask-image: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+    .hero__content { text-align: left; align-items: flex-start; max-width: 320px; margin: 0; }
+    .hero__tag { margin-bottom: 10px; font-size: 10px; letter-spacing: 2.5px; }
+    .hero__content p { margin-bottom: 14px; }
+    .hero__btn {
+        width: auto; max-width: 100%; padding: 10px 20px; border-radius: 999px;
+        background: linear-gradient(135deg, #8EDBCA 0%, #4FAE9C 100%);
+        color: #FFFFFF; font-size: 13px; font-weight: 700;
+        border: 1px solid rgba(180, 240, 228, 0.2); box-shadow: none;
+        gap: 8px; text-shadow: none; line-height: 1.2;
+    }
+    .hero__btn .btn-arrow { font-size: 16px; line-height: 1; color: #FFFFFF; }
+
+    /* Категории */
+    .home-cats { display: block; padding: 10px 0 4px; }
+    .home-cats__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding: 0 2px; }
+    .home-cats__label { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #D7E3E8; }
+    .home-cats__counter { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .home-cats__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .home-cat-card {
+        appearance: none; border: 1px solid rgba(143, 227, 210, 0.14);
+        background: #151D24; border-radius: 14px; padding: 10px 4px 9px; min-height: 72px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+        color: var(--text-secondary); box-shadow: none; cursor: pointer; font-family: 'Manrope', sans-serif;
+    }
+    .home-cat-card__icon { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: #D8EDF2; }
+    .home-cat-card__icon svg { width: 24px; height: 24px; stroke-width: 1.4; }
+    .home-cat-card__label { font-size: 10px; font-weight: 600; line-height: 1.15; text-align: center; color: #D7E3E8; }
+    .home-cat-card.is-active { border-color: rgba(143, 227, 210, 0.75); box-shadow: inset 0 0 0 1px rgba(143,227,210,0.2); background: #1A2A33; }
+    .home-cat-card.is-active .home-cat-card__icon { color: var(--accent); }
+    .home-cat-card.is-active .home-cat-card__label { color: #F2FBFA; }
+
+    /* Иконки шапки: только SVG, без рамок/фона */
+    .header .favorites-btn,
+    .header .cart-btn {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 6px !important;
+        min-height: 44px;
+        min-width: 44px;
+        gap: 4px;
+        border-radius: 10px;
+        color: #D8EDF2;
+    }
+    .header .favorites-btn:hover,
+    .header .cart-btn:hover,
+    .header .favorites-btn:active,
+    .header .cart-btn:active {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        color: var(--accent);
+    }
+    .header .favorites-btn .favorites-icon,
+    .header .cart-btn .cart-icon {
+        filter: none;
+        width: 24px;
+        height: 24px;
+    }
+    .header .cart-badge,
+    .header .favorites-badge {
+        box-shadow: none;
+        min-width: 18px;
+        line-height: 18px;
+        font-size: 11px;
+        padding: 0 5px;
+    }
+
+    /* Карусель бонусов (широкая, стрелки внутри) */
+    .tickets-promo { display: block; padding: 8px 0 4px; }
+    .tickets-promo__shell { position: relative; display: block; }
+    .tickets-promo__viewport {
+        overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+        scroll-behavior: smooth; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; width: 100%; border-radius: 16px;
+    }
+    .tickets-promo__viewport::-webkit-scrollbar { display: none; }
+    .tickets-promo__track { display: flex; align-items: stretch; }
+    .tickets-promo__slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; display: flex; }
+    .tickets-promo__slide > .tickets-promo__card { width: 100%; }
+    .tickets-promo__nav {
+        position: absolute; top: 50%; transform: translateY(-50%);
+        width: 24px; height: 24px; border-radius: 999px;
+        border: 1px solid rgba(143, 227, 210, 0.28);
+        background: rgba(21, 29, 36, 0.9); color: var(--accent);
+        display: inline-flex; align-items: center; justify-content: center;
+        cursor: pointer; padding: 0; box-shadow: none; z-index: 6;
+    }
+    .tickets-promo__nav--prev { left: 8px; }
+    .tickets-promo__nav--next { right: 8px; }
+    .tickets-promo__nav:active { transform: translateY(-50%) scale(0.96); }
+    .tickets-promo__nav svg { width: 14px; height: 14px; }
+    .tickets-promo__dots {
+        position: absolute; left: 0; right: 0; bottom: 10px;
+        display: flex; justify-content: center; gap: 6px; margin: 0; z-index: 5; pointer-events: none;
+    }
+    .tickets-promo__dot { width: 5px; height: 5px; border-radius: 999px; background: rgba(143,227,210,0.25); transition: all 0.25s ease; pointer-events: auto; }
+    .tickets-promo__dot.is-active { width: 14px; background: var(--accent); }
+
+    .tickets-promo__card {
+        position: relative; overflow: hidden;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 10px 36px 24px 36px;
+        border-radius: 14px; border: 1px solid rgba(143, 227, 210, 0.14);
+        background: #151D24; box-shadow: none; min-height: 84px;
+    }
+    .tickets-promo__text { position: relative; z-index: 2; max-width: 68%; }
+    .tickets-promo__eyebrow { font-size: 8px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+    .tickets-promo__title { font-family: var(--font-gta); font-size: 17px; line-height: 1.05; font-style: italic; font-weight: 900; color: #F4FAFC; margin: 0 0 4px; }
+    .tickets-promo__desc { margin: 0; font-size: 10px; line-height: 1.35; color: #B9C7CE; }
+    .tickets-promo__art { position: relative; width: 92px; height: 60px; flex-shrink: 0; }
+    .tickets-promo__ticket { position: absolute; border-radius: 8px; border: 1px solid rgba(180, 240, 228, 0.24); background: #22323C; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .tickets-promo__ticket--back { width: 70px; height: 42px; right: 0; top: 6px; transform: rotate(10deg); background: #1A2A33; opacity: 0.95; }
+    .tickets-promo__ticket--front { width: 78px; height: 48px; right: 10px; top: 10px; transform: rotate(-7deg); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 6px 8px; background: linear-gradient(160deg, #2A4652 0%, #1B2F39 100%); }
+    .tickets-promo__ticket-label { font-size: 8px; font-weight: 800; letter-spacing: 1.4px; color: #CFEDEA; margin-bottom: 2px; }
+    .tickets-promo__ticket-value { font-family: var(--font-gta); font-size: 20px; line-height: 1; color: #F3FBFA; }
+    .tickets-promo__spark { position: absolute; right: 4px; bottom: 4px; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle, rgba(143,227,210,0.45) 0%, rgba(143,227,210,0.0) 72%); }
+
+    .tickets-promo__card--tg { background: #141E26; }
+    .tickets-promo__tg-btn {
+        margin-top: 6px; display: inline-flex; align-items: center; gap: 6px;
+        padding: 6px 10px; border-radius: 999px;
+        background: rgba(143, 227, 210, 0.12); border: 1px solid rgba(143, 227, 210, 0.28);
+        color: #EAF7F5; font-size: 9px; font-weight: 700; text-decoration: none; white-space: nowrap;
+    }
+    .tickets-promo__art--tg { display: flex; align-items: center; justify-content: center; }
+    .tickets-promo__tg-orb {
+        width: 56px; height: 56px; border-radius: 18px;
+        background: linear-gradient(160deg, #2A4652 0%, #1B2F39 100%);
+        border: 1px solid rgba(143, 227, 210, 0.28); color: #8FE3D2;
+        display: flex; align-items: center; justify-content: center; box-shadow: none;
+    }
+    .tickets-promo__tg-orb svg { width: 28px; height: 28px; }
+
+    /* Заголовок + товары (mobile) */
+    .popular-head { display: block; padding: 18px 0 6px; }
+    .popular-head__title { margin: 0; font-size: 28px; line-height: 1.05; color: #F3F8FA; }
+    .catalog { padding: 8px 0 88px; }
+    .catalog__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .product-card {
+        background: #151D24; border: 1px solid rgba(143, 227, 210, 0.12);
+        border-radius: 20px; padding: 10px 10px 12px; box-shadow: none;
+        backdrop-filter: none; -webkit-backdrop-filter: none; transform: none;
+        text-align: center; overflow: visible;
+    }
+    .product-card::before, .product-card::after { display: none !important; }
+    .catalog .container { padding: 0 12px; }
 }
