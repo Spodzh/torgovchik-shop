@@ -288,15 +288,16 @@
     .home-cats__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     .home-cat-card {
         appearance: none; border: 1px solid rgba(143, 227, 210, 0.14);
-        background: #151D24; border-radius: 14px; padding: 10px 4px 9px; min-height: 72px;
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+        background: transparent; border-radius: 14px; padding: 10px 4px 9px; min-height: 72px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
         color: var(--text-secondary); box-shadow: none; cursor: pointer; font-family: 'Manrope', sans-serif;
     }
-    .home-cat-card__icon { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: #D8EDF2; }
-    .home-cat-card__icon svg { width: 24px; height: 24px; stroke-width: 1.4; }
+    .cat-icon {
+        width: 32px; height: 32px; object-fit: contain; margin-bottom: 8px;
+        display: block; flex-shrink: 0;
+    }
     .home-cat-card__label { font-size: 10px; font-weight: 600; line-height: 1.15; text-align: center; color: #D7E3E8; }
-    .home-cat-card.is-active { border-color: rgba(143, 227, 210, 0.75); box-shadow: inset 0 0 0 1px rgba(143,227,210,0.2); background: #1A2A33; }
-    .home-cat-card.is-active .home-cat-card__icon { color: var(--accent); }
+    .home-cat-card.is-active { border-color: rgba(143, 227, 210, 0.75); box-shadow: inset 0 0 0 1px rgba(143,227,210,0.2); background: transparent; }
     .home-cat-card.is-active .home-cat-card__label { color: #F2FBFA; }
 
     /* Иконки шапки: только SVG, без рамок/фона */
@@ -336,71 +337,79 @@
         padding: 0 5px;
     }
 
-    /* Карусель бонусов (широкая, стрелки внутри) */
-    .tickets-promo { display: block; padding: 8px 0 4px; }
+    /* Карусель бонусов (свайп, без стрелок) */
+    .tickets-promo { display: block; position: relative; padding: 8px 0 4px; }
     .tickets-promo__shell { position: relative; display: block; }
     .tickets-promo__viewport {
-        overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+        overflow-x: auto; overflow-y: hidden;
+        scroll-snap-type: x mandatory; scroll-snap-stop: always;
+        overscroll-behavior-x: contain;
         scroll-behavior: smooth; -webkit-overflow-scrolling: touch;
         scrollbar-width: none; width: 100%; border-radius: 16px;
     }
     .tickets-promo__viewport::-webkit-scrollbar { display: none; }
     .tickets-promo__track { display: flex; align-items: stretch; }
-    .tickets-promo__slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; display: flex; }
+    .tickets-promo__slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; display: flex; }
     .tickets-promo__slide > .tickets-promo__card { width: 100%; }
-    .tickets-promo__nav {
-        position: absolute; top: 50%; transform: translateY(-50%);
-        width: 24px; height: 24px; border-radius: 999px;
-        border: 1px solid rgba(143, 227, 210, 0.28);
-        background: rgba(21, 29, 36, 0.9); color: var(--accent);
-        display: inline-flex; align-items: center; justify-content: center;
-        cursor: pointer; padding: 0; box-shadow: none; z-index: 6;
+
+    .tickets-promo__swipe-hint {
+        position: absolute; top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        display: inline-flex; align-items: center; gap: 2px;
+        padding: 6px 9px; border-radius: 999px;
+        background: rgba(11, 15, 18, 0.62);
+        border: 1px solid rgba(143, 227, 210, 0.25);
+        color: #D8EDF2; z-index: 7; pointer-events: none;
+        animation: tickets-swipe-hint 3s ease forwards;
     }
-    .tickets-promo__nav--prev { left: 8px; }
-    .tickets-promo__nav--next { right: 8px; }
-    .tickets-promo__nav:active { transform: translateY(-50%) scale(0.96); }
-    .tickets-promo__nav svg { width: 14px; height: 14px; }
+    @keyframes tickets-swipe-hint {
+        0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+        12%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        28%  { opacity: 0.5; }
+        44%  { opacity: 1; }
+        60%  { opacity: 0.5; }
+        76%  { opacity: 1; }
+        100% { opacity: 0; transform: translate(-50%, -50%) scale(0.95); visibility: hidden; }
+    }
+
     .tickets-promo__dots {
         position: absolute; left: 0; right: 0; bottom: 10px;
-        display: flex; justify-content: center; gap: 6px; margin: 0; z-index: 5; pointer-events: none;
+        display: flex; justify-content: center; gap: 7px; margin: 0; z-index: 5; pointer-events: none;
     }
-    .tickets-promo__dot { width: 5px; height: 5px; border-radius: 999px; background: rgba(143,227,210,0.25); transition: all 0.25s ease; pointer-events: auto; }
-    .tickets-promo__dot.is-active { width: 14px; background: var(--accent); }
+    .tickets-promo__dot {
+        width: 6px; height: 6px; border-radius: 999px;
+        background: rgba(143, 227, 210, 0.32);
+        transition: width 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+        pointer-events: auto; cursor: pointer;
+    }
+    .tickets-promo__dot.is-active {
+        width: 18px; background: #8FE3D2;
+        box-shadow: 0 0 8px rgba(143, 227, 210, 0.85);
+    }
 
     .tickets-promo__card {
         position: relative; overflow: hidden;
-        display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        padding: 10px 36px 24px 36px;
+        display: flex; align-items: center; justify-content: flex-start;
+        padding: 14px 16px 28px;
         border-radius: 14px; border: 1px solid rgba(143, 227, 210, 0.14);
-        background: #151D24; box-shadow: none; min-height: 84px;
+        background-color: #141E26;
+        background-image: url('../assets/bonus-bg.jpg');
+        background-size: cover; background-position: center;
+        box-shadow: none; min-height: 96px;
     }
-    .tickets-promo__text { position: relative; z-index: 2; max-width: 68%; }
+    .tickets-promo__card::before {
+        content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+        background: linear-gradient(to right, rgba(11,15,18,0.95) 0%, rgba(11,15,18,0.6) 70%, rgba(11,15,18,0.2) 100%);
+    }
+    .tickets-promo__text { position: relative; z-index: 2; max-width: 72%; }
     .tickets-promo__eyebrow { font-size: 8px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
     .tickets-promo__title { font-family: var(--font-gta); font-size: 17px; line-height: 1.05; font-style: italic; font-weight: 900; color: #F4FAFC; margin: 0 0 4px; }
     .tickets-promo__desc { margin: 0; font-size: 10px; line-height: 1.35; color: #B9C7CE; }
-    .tickets-promo__art { position: relative; width: 92px; height: 60px; flex-shrink: 0; }
-    .tickets-promo__ticket { position: absolute; border-radius: 8px; border: 1px solid rgba(180, 240, 228, 0.24); background: #22323C; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-    .tickets-promo__ticket--back { width: 70px; height: 42px; right: 0; top: 6px; transform: rotate(10deg); background: #1A2A33; opacity: 0.95; }
-    .tickets-promo__ticket--front { width: 78px; height: 48px; right: 10px; top: 10px; transform: rotate(-7deg); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 6px 8px; background: linear-gradient(160deg, #2A4652 0%, #1B2F39 100%); }
-    .tickets-promo__ticket-label { font-size: 8px; font-weight: 800; letter-spacing: 1.4px; color: #CFEDEA; margin-bottom: 2px; }
-    .tickets-promo__ticket-value { font-family: var(--font-gta); font-size: 20px; line-height: 1; color: #F3FBFA; }
-    .tickets-promo__spark { position: absolute; right: 4px; bottom: 4px; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle, rgba(143,227,210,0.45) 0%, rgba(143,227,210,0.0) 72%); }
 
-    .tickets-promo__card--tg { background: #141E26; }
-    .tickets-promo__tg-btn {
-        margin-top: 6px; display: inline-flex; align-items: center; gap: 6px;
-        padding: 6px 10px; border-radius: 999px;
-        background: rgba(143, 227, 210, 0.12); border: 1px solid rgba(143, 227, 210, 0.28);
-        color: #EAF7F5; font-size: 9px; font-weight: 700; text-decoration: none; white-space: nowrap;
+    .tickets-promo__card--tg {
+        background-color: #141E26;
+        background-image: url('../assets/telegram-bg.jpg');
     }
-    .tickets-promo__art--tg { display: flex; align-items: center; justify-content: center; }
-    .tickets-promo__tg-orb {
-        width: 56px; height: 56px; border-radius: 18px;
-        background: linear-gradient(160deg, #2A4652 0%, #1B2F39 100%);
-        border: 1px solid rgba(143, 227, 210, 0.28); color: #8FE3D2;
-        display: flex; align-items: center; justify-content: center; box-shadow: none;
-    }
-    .tickets-promo__tg-orb svg { width: 28px; height: 28px; }
 
     /* Заголовок + товары (mobile) */
     .popular-head { display: block; padding: 18px 0 6px; }

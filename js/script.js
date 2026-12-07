@@ -2928,8 +2928,6 @@ function initBonusCarousel() {
   const track = viewport.querySelector('.tickets-promo__track');
   const slides = Array.from(viewport.querySelectorAll('.tickets-promo__slide'));
   const dots = Array.from(document.querySelectorAll('[data-bonus-dot]'));
-  const prev = document.querySelector('.tickets-promo__nav--prev');
-  const next = document.querySelector('.tickets-promo__nav--next');
   if (!track || slides.length === 0) return;
 
   const getIndex = () => {
@@ -2943,8 +2941,6 @@ function initBonusCarousel() {
     setDots(clamped);
   };
 
-  prev && prev.addEventListener('click', () => goTo(getIndex() - 1));
-  next && next.addEventListener('click', () => goTo(getIndex() + 1));
   dots.forEach((dot) => dot.addEventListener('click', () => goTo(parseInt(dot.dataset.bonusDot, 10) || 0)));
 
   let raf = 0;
