@@ -1,5 +1,5 @@
-п»ї// =============================================
-// ===== РљРћРќР¤РР“РЈР РђР¦РРЇ =====
+﻿// =============================================
+// ===== КОНФИГУРАЦИЯ =====
 // =============================================
 const WORKER_URL = 'https://torgovchik-bot.ernest-chanel.workers.dev/';
 const RECENTLY_VIEWED_KEY = 'torgovchik_recently_viewed';
@@ -8,7 +8,7 @@ const PROMO_KEY = 'torgovchik_promo';
 const USER_CACHE_KEY = 'torgovchik_user_cache';
 
 // =============================================
-// ===== Р”РћРЎРўРЈРџРќР«Р• РђР’РђРўРђР РљР =====
+// ===== ДОСТУПНЫЕ АВАТАРКИ =====
 // =============================================
 const AVATARS = [
     { id: 1,  image: 'assets/avatars/1.png' },
@@ -36,9 +36,9 @@ const AVATARS = [
 const DEFAULT_AVATAR_ID = 6;
 
 // =============================================
-// ===== РЁРђРџРљР РџР РћР¤РР›РЇ (С‡РёСЃС‚С‹Р№ CSS, Р±РµР· РєР°СЂС‚РёРЅРѕРє) =====
-// skin вЂ” РєР»Р°СЃСЃ РёР· modal.css (СЃРµРєС†РёСЏ В«CSS-РЁРђРџРљР РџР РћР¤РР›РЇВ»),
-// РІРµС€Р°РµС‚СЃСЏ Рё РЅР° С€Р°РїРєСѓ РїСЂРѕС„РёР»СЏ, Рё РЅР° РїСЂРµРІСЊСЋ РІ СЃРµС‚РєРµ РІС‹Р±РѕСЂР°
+// ===== ШАПКИ ПРОФИЛЯ (чистый CSS, без картинок) =====
+// skin — класс из modal.css (секция «CSS-ШАПКИ ПРОФИЛЯ»),
+// вешается и на шапку профиля, и на превью в сетке выбора
 // =============================================
 const BANNERS = [
     { id: 1, name: 'Amber Glow', skin: 'banner-skin-amber' },
@@ -53,34 +53,34 @@ const BANNERS = [
 const BANNER_SKINS = BANNERS.map(b => b.skin);
 
 // =============================================
-// ===== Р¤Р РђР—Р« РќРђ Р›РћР“РћРўРРџР• =====
+// ===== ФРАЗЫ НА ЛОГОТИПЕ =====
 // =============================================
 const LOGO_PHRASES = [
-    'РўРІРѕР№ РїРѕРґ СѓР¶Рµ СЃРєСѓС‡Р°РµС‚ рџ‘Ђ',
-    'Р–РёР¶Р° СЃР°РјР° СЃРµР±СЏ РЅРµ РєСѓРїРёС‚...',
-    'РџР°СЂР° Р·Р°С‚СЏР¶РµРє вЂ” Рё РјРёСЂ СЏСЂС‡Рµ',
-    'РўС‹ Р·Р°С€С‘Р» вЂ” СѓР¶Рµ РїРѕР±РµРґР°',
-    'РџСЃСЃ, РµСЃС‚СЊ РєРѕРµ-С‡С‚Рѕ РЅРѕРІРµРЅСЊРєРѕРµ',
-    'РЎРєСѓС‡Р°Р»? Рђ РјС‹ С‚СѓС‚',
-    'Р’РєСѓСЃ РґРЅСЏ РµС‰С‘ РЅРµ РїСЂРѕР±РѕРІР°Р»',
-    'РћРґРёРЅ РєР»РёРє вЂ” Рё Р±Р°Р·Р° РїРѕРїРѕР»РЅРµРЅР°',
-    'РњС‹ Р·РЅР°Р»Рё, С‡С‚Рѕ С‚С‹ РІРµСЂРЅС‘С€СЊСЃСЏ',
-    'РўСѓС‚ РїР°С…РЅРµС‚ С‡РµРј-С‚Рѕ РІРєСѓСЃРЅС‹Рј',
-    'РҐРѕС‡РµС€СЊ СЃР»Р°РґРєРёР№? РљРёСЃР»С‹Р№? Р•СЃС‚СЊ РѕР±Р°',
-    'РќРµ РєР°Р¶РґС‹Р№ РґРµРЅСЊ С‚Р°РєРѕР№ РІРєСѓСЃ',
-    'Р—РёРјРЅРёР№ РєРѕРєС‚РµР№Р»СЊ СѓР¶Рµ РІ РЅР°Р»РёС‡РёРё',
-    'Р›СѓС‡С€РёР№ РІРєСѓСЃ вЂ” С‚РѕС‚, С‡С‚Рѕ СѓР¶Рµ РІ РєРѕСЂР·РёРЅРµ',
-    'РўРІРѕСЏ Р¶РёР¶Р° РїРёС€РµС‚, С‡С‚Рѕ СЃРєСѓС‡Р°РµС‚',
-    'РћСЃС‚РѕСЂРѕР¶РЅРѕ: Р·Р°С…РѕС‡РµС‚СЃСЏ РµС‰С‘',
-    'Р”РµСЂР¶Рё СЂСѓРєСѓ РїРѕРґР°Р»СЊС€Рµ РѕС‚ РєРЅРѕРїРєРё рџЏ',
-    'РЎРІРµР¶РёР№ СЂР°Р·Р»РёРІ С‚РѕР»СЊРєРѕ С‡С‚Рѕ Р·Р°РІРµР·Р»Рё'
+    'Твой под уже скучает 👀',
+    'Жижа сама себя не купит...',
+    'Пара затяжек — и мир ярче',
+    'Ты зашёл — уже победа',
+    'Псс, есть кое-что новенькое',
+    'Скучал? А мы тут',
+    'Вкус дня ещё не пробовал',
+    'Один клик — и база пополнена',
+    'Мы знали, что ты вернёшься',
+    'Тут пахнет чем-то вкусным',
+    'Хочешь сладкий? Кислый? Есть оба',
+    'Не каждый день такой вкус',
+    'Зимний коктейль уже в наличии',
+    'Лучший вкус — тот, что уже в корзине',
+    'Твоя жижа пишет, что скучает',
+    'Осторожно: захочется ещё',
+    'Держи руку подальше от кнопки 😏',
+    'Свежий разлив только что завезли'
 ];
 
 // =============================================
-// ===== SVG-РРљРћРќРљР (Lucide, stroke=currentColor) =====
+// ===== SVG-ИКОНКИ (Lucide, stroke=currentColor) =====
 // =============================================
-// РСЃРїРѕР»СЊР·СѓСЋС‚СЃСЏ РІ С‚РѕСЃС‚Р°С…, РїРѕРґС‚РІРµСЂР¶РґРµРЅРёСЏС…, СЃС‚Р°С‚СѓСЃР°С… Р·Р°РєР°Р·РѕРІ Рё РїСѓСЃС‚С‹С… СЃРѕСЃС‚РѕСЏРЅРёСЏС….
-// РђС‚СЂРёР±СѓС‚С‹ Р±Р°Р·РѕРІС‹Рµ, aria-hidden РЅРµ РЅСѓР¶РµРЅ вЂ” РёРєРѕРЅРєРё РґРµРєРѕСЂР°С‚РёРІРЅС‹Рµ РІРЅСѓС‚СЂРё role="status" Рё С‚.Рї.
+// Используются в тостах, подтверждениях, статусах заказов и пустых состояниях.
+// Атрибуты базовые, aria-hidden не нужен — иконки декоративные внутри role="status" и т.п.
 const SVG_BASE = 'width="#SIZE#" height="#SIZE#" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px;" aria-hidden="true"';
 
 function svgIcon(paths, size) {
@@ -103,7 +103,7 @@ const UI_ICONS = {
 };
 
 // =============================================
-// ===== Р“Р›РћР‘РђР›Р¬РќР«Р• РџР•Р Р•РњР•РќРќР«Р• =====
+// ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ =====
 // =============================================
 let products = [];
 let productStats = {}; 
@@ -131,7 +131,7 @@ let retryAttempts = 0;
 let productsLoadPromise = null;
 
 // =============================================
-// ===== РЈРќРР’Р•Р РЎРђР›Р¬РќР«Р• Р¤РЈРќРљР¦РР Р”Р›РЇ РњРћР”РђР›РћРљ =====
+// ===== УНИВЕРСАЛЬНЫЕ ФУНКЦИИ ДЛЯ МОДАЛОК =====
 // =============================================
 function showModal(modal) {
   if (!modal) return;
@@ -155,7 +155,7 @@ function hideModal(modal) {
 }
 
 // =============================================
-// ===== 18+ Р’Р РђРўРђ =====
+// ===== 18+ ВРАТА =====
 // =============================================
 function initAgeGate() {
   const isVerified = localStorage.getItem('torgovchik_age_verified') === 'true';
@@ -184,7 +184,7 @@ function initAgeGate() {
 }
 
 // =============================================
-// ===== РљРќРћРџРљРђ "РќРђР’Р•Р РҐ" =====
+// ===== КНОПКА "НАВЕРХ" =====
 // =============================================
 function initScrollToTop() {
   const btn = document.getElementById('scrollToTop');
@@ -227,7 +227,7 @@ function initScrollToTop() {
 }
 
 // =============================================
-// ===== CONFIRM-РњРћР”РђР›РљРђ =====
+// ===== CONFIRM-МОДАЛКА =====
 // =============================================
 function showConfirm(options) {
   return new Promise((resolve) => {
@@ -239,10 +239,10 @@ function showConfirm(options) {
     const cancelBtn = document.getElementById('confirmCancelBtn');
 
     iconEl.innerHTML = options.icon || UI_ICONS.warning(40);
-    titleEl.textContent = options.title || 'РџРѕРґС‚РІРµСЂРґРёС‚Рµ РґРµР№СЃС‚РІРёРµ';
+    titleEl.textContent = options.title || 'Подтвердите действие';
     textEl.textContent = options.text || '';
-    okBtn.textContent = options.okText || 'РџРѕРґС‚РІРµСЂРґРёС‚СЊ';
-    cancelBtn.textContent = options.cancelText || 'РћС‚РјРµРЅР°';
+    okBtn.textContent = options.okText || 'Подтвердить';
+    cancelBtn.textContent = options.cancelText || 'Отмена';
     
     okBtn.className = 'confirm-modal__btn ' + (options.danger ? 'confirm-modal__btn--danger' : 'confirm-modal__btn--primary');
 
@@ -264,7 +264,7 @@ function showConfirm(options) {
     const onOverlay = (e) => {
       if (e.target === modal) closeAndResolve(false);
     };
-    // Esc Р·Р°РєСЂС‹РІР°РµС‚, Tab С†РёСЂРєСѓР»РёСЂСѓРµС‚ РІРЅСѓС‚СЂРё РјРѕРґР°Р»РєРё
+    // Esc закрывает, Tab циркулирует внутри модалки
     const onKeydown = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); closeAndResolve(false); return; }
       if (e.key === 'Tab') {
@@ -285,7 +285,7 @@ function showConfirm(options) {
 }
 
 // =============================================
-// ===== РЈРўРР›РРўР« РњРћР”РђР›РћРљ (РґР»СЏ setupModal) =====
+// ===== УТИЛИТЫ МОДАЛОК (для setupModal) =====
 // =============================================
 function updateBodyOverflow() {
   const anyOpen = document.querySelector(
@@ -294,7 +294,7 @@ function updateBodyOverflow() {
   document.body.style.overflow = anyOpen ? 'hidden' : '';
 }
 
-// РџРѕРёСЃРє С„РѕРєСѓСЃРёСЂСѓРµРјС‹С… СЌР»РµРјРµРЅС‚РѕРІ РІРЅСѓС‚СЂРё РјРѕРґР°Р»РєРё (РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ setupModal Рё showConfirm)
+// Поиск фокусируемых элементов внутри модалки (используется setupModal и showConfirm)
 function getModalFocusable(modal) {
   return Array.from(modal.querySelectorAll(
     'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -317,7 +317,7 @@ function setupModal(modalId, onClose, opts) {
 
   modal.addEventListener('keydown', (e) => {
     if (!modal.classList.contains('open') && !modal.classList.contains('show')) return;
-    // Р’РѕР·СЂР°СЃС‚РЅС‹Рµ РІРѕСЂРѕС‚Р° РЅРµР»СЊР·СЏ Р·Р°РєСЂС‹С‚СЊ РїРѕ Esc/РєР»РёРєСѓ РІРЅРµ РѕРєРЅР° (СЋСЂРёРґРёС‡РµСЃРєРѕРµ С‚СЂРµР±РѕРІР°РЅРёРµ)
+    // Возрастные ворота нельзя закрыть по Esc/клику вне окна (юридическое требование)
     if (dismissible && e.key === 'Escape') { e.preventDefault(); closeFn(); return; }
 
     if (e.key === 'Tab') {
@@ -359,7 +359,7 @@ function setupModal(modalId, onClose, opts) {
 }
 
 // =============================================
-// ===== РўРћРЎРўР« =====
+// ===== ТОСТЫ =====
 // =============================================
 const toastContainer = document.getElementById('toastContainer');
 
@@ -388,7 +388,7 @@ function showToast(message, type, action, image) {
   }
   const msgEl = document.createElement('span');
   msgEl.className = 'toast__message';
-  // textContent вЂ” message РјРѕР¶РµС‚ СЃРѕРґРµСЂР¶Р°С‚СЊ С‚РµРєСЃС‚ РѕС€РёР±РєРё СЃ СЃРµСЂРІРµСЂР°
+  // textContent — message может содержать текст ошибки с сервера
   msgEl.textContent = message;
   toast.appendChild(iconEl);
   toast.appendChild(msgEl);
@@ -430,7 +430,7 @@ function showToast(message, type, action, image) {
 }
 
 // =============================================
-// ===== Р—РђР“Р РЈР—РљРђ РўРћР’РђР РћР’ Р РџР РћРњРћРљРћР”РћР’ =====
+// ===== ЗАГРУЗКА ТОВАРОВ И ПРОМОКОДОВ =====
 // =============================================
 function renderSkeletonCatalog() {
   const content = document.getElementById('categoryContent');
@@ -455,11 +455,11 @@ function renderCatalogError() {
   if (!content) return;
   content.innerHTML = `
     <div class="placeholder">
-      <h3>РќРµ СѓРґР°Р»РѕСЃСЊ Р·Р°РіСЂСѓР·РёС‚СЊ РєР°С‚Р°Р»РѕРі</h3>
-      <p>РџСЂРѕРІРµСЂСЊС‚Рµ РёРЅС‚РµСЂРЅРµС‚-СЃРѕРµРґРёРЅРµРЅРёРµ</p>
-      <button class="btn btn-primary" onclick="manualRetry()" style="margin-top:20px;">РџРѕРІС‚РѕСЂРёС‚СЊ</button>
+      <h3>Не удалось загрузить каталог</h3>
+      <p>Проверьте интернет-соединение</p>
+      <button class="btn btn-primary" onclick="manualRetry()" style="margin-top:20px;">Повторить</button>
       <p class="catalog-retry-notice" id="retryNotice" style="display:none;">
-        РЎР»РµРґСѓСЋС‰Р°СЏ РїРѕРїС‹С‚РєР° С‡РµСЂРµР· <span class="catalog-retry-notice__count" id="retryCountdown">5</span> СЃРµРє...
+        Следующая попытка через <span class="catalog-retry-notice__count" id="retryCountdown">5</span> сек...
       </p>
     </div>`;
 }
@@ -491,7 +491,7 @@ function startAutoRetry() {
   if (notice) notice.style.display = 'block';
   if (counter) counter.textContent = retryCountdown;
 
-  // РРЅС‚РµСЂРІР°Р» С‚РѕР»СЊРєРѕ РґР»СЏ РѕС‚СЃС‡С‘С‚Р° РЅР° СЌРєСЂР°РЅРµ; РµРґРёРЅСЃС‚РІРµРЅРЅС‹Р№ СЂРµР°Р»СЊРЅС‹Р№ РІС‹Р·РѕРІ вЂ” РїРѕ С‚Р°Р№РјРµСЂСѓ РЅРёР¶Рµ
+  // Интервал только для отсчёта на экране; единственный реальный вызов — по таймеру ниже
   retryInterval = setInterval(() => {
     if (retryCountdown > 0) {
       retryCountdown--;
@@ -528,7 +528,7 @@ async function loadProductStats() {
       }
     }
   } catch (e) {
-    // РћСЃС‚Р°РІР»СЏРµРј Р·Р°РєСЌС€РёСЂРѕРІР°РЅРЅС‹Рµ РґР°РЅРЅС‹Рµ, РµСЃР»Рё СЃРµС‚СЊ РЅРµРґРѕСЃС‚СѓРїРЅР°
+    // Оставляем закэшированные данные, если сеть недоступна
   }
 }
 
@@ -580,17 +580,17 @@ async function loadProducts() {
     renderSkeletonCatalog();
   }
 
-  // РџСЂРѕРјРѕРєРѕРґС‹ Рё СЃС‚Р°С‚РёСЃС‚РёРєР° РЅРµ РґРѕР»Р¶РЅС‹ Р±Р»РѕРєРёСЂРѕРІР°С‚СЊ РїРѕРєР°Р· РєР°С‚Р°Р»РѕРіР°.
+  // Промокоды и статистика не должны блокировать показ каталога.
   loadPromocodes();
   loadProductStats();
 
   productsLoadPromise = (async () => {
     try {
       const response = await fetch(WORKER_URL + 'products');
-      if (!response.ok) throw new Error('РћС€РёР±РєР° Р·Р°РіСЂСѓР·РєРё С‚РѕРІР°СЂРѕРІ');
+      if (!response.ok) throw new Error('Ошибка загрузки товаров');
 
       const data = await response.json();
-      if (!Array.isArray(data)) throw new Error('РќРµРєРѕСЂСЂРµРєС‚РЅС‹Р№ РѕС‚РІРµС‚ СЃРµСЂРІРµСЂР°');
+      if (!Array.isArray(data)) throw new Error('Некорректный ответ сервера');
 
       products = data;
       retryAttempts = 0;
@@ -598,7 +598,7 @@ async function loadProducts() {
       renderCatalogFromProducts();
 
     } catch (error) {
-      console.error('РћС€РёР±РєР° Р·Р°РіСЂСѓР·РєРё С‚РѕРІР°СЂРѕРІ:', error);
+      console.error('Ошибка загрузки товаров:', error);
       if (!hasCached && products.length === 0) {
         products = [];
         renderCatalogError();
@@ -632,12 +632,12 @@ async function loadPromocodes() {
       }
     }
   } catch (error) {
-    console.error('РћС€РёР±РєР° Р·Р°РіСЂСѓР·РєРё РїСЂРѕРјРѕРєРѕРґРѕРІ:', error);
+    console.error('Ошибка загрузки промокодов:', error);
   }
 }
 
-// Р’РѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРёРµ РїСЂРѕРјРѕРєРѕРґР° РјРµР¶РґСѓ СЃРµСЃСЃРёСЏРјРё: РєРѕРґ С…СЂР°РЅРёС‚СЃСЏ РІ localStorage,
-// СЃРєРёРґРєР° Р·Р°РЅРѕРІРѕ СЃРІРµСЂСЏРµС‚СЃСЏ СЃРѕ СЃРїРёСЃРєРѕРј СЃ СЃРµСЂРІРµСЂР° (СѓРґР°Р»РёР»Рё/РёР·РјРµРЅРёР»Рё вЂ” СЃР±СЂРѕСЃРёС‚СЃСЏ)
+// Восстановление промокода между сессиями: код хранится в localStorage,
+// скидка заново сверяется со списком с сервера (удалили/изменили — сбросится)
 function restorePromo() {
   const saved = localStorage.getItem(PROMO_KEY);
   if (!saved) return;
@@ -649,7 +649,7 @@ function restorePromo() {
     if (promoInput) promoInput.disabled = true;
     if (applyPromoBtn) applyPromoBtn.disabled = true;
     if (promoMessage) {
-      promoMessage.textContent = `РџСЂРѕРјРѕРєРѕРґ "${promo.code}" РїСЂРёРјРµРЅС‘РЅ! РЎРєРёРґРєР° ${discountPercent}%`;
+      promoMessage.textContent = `Промокод "${promo.code}" применён! Скидка ${discountPercent}%`;
       promoMessage.style.color = '#2ecc71';
     }
   } else {
@@ -663,7 +663,7 @@ function persistPromo(code) {
 }
 
 // =============================================
-// ===== Р Р•Р¤Р•Р РђР›Р¬РќРђРЇ РЎРРЎРўР•РњРђ =====
+// ===== РЕФЕРАЛЬНАЯ СИСТЕМА =====
 // =============================================
 function checkReferral() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -675,7 +675,7 @@ function checkReferral() {
 }
 
 // =============================================
-// ===== РќР•Р”РђР’РќРћ РџР РћРЎРњРћРўР Р•РќРќР«Р• =====
+// ===== НЕДАВНО ПРОСМОТРЕННЫЕ =====
 // =============================================
 function loadRecentlyViewed() {
   try {
@@ -716,7 +716,7 @@ function renderRecentlyViewedOnIndex() {
 }
 
 // =============================================
-// ===== РР—Р‘Р РђРќРќРћР• =====
+// ===== ИЗБРАННОЕ =====
 // =============================================
 function loadFavoritesFromStorage() {
   try {
@@ -726,7 +726,7 @@ function loadFavoritesFromStorage() {
       if (!Array.isArray(favorites)) favorites = [];
     }
   } catch (e) {
-    console.error('РћС€РёР±РєР° Р·Р°РіСЂСѓР·РєРё РёР·Р±СЂР°РЅРЅРѕРіРѕ:', e);
+    console.error('Ошибка загрузки избранного:', e);
     favorites = [];
   }
   updateFavoritesUI();
@@ -745,9 +745,9 @@ function toggleFavorite(productId) {
   refreshFavoriteIcons();
 
   if (result.added) {
-    showToast(`${product ? product.name : 'РўРѕРІР°СЂ'} РґРѕР±Р°РІР»РµРЅ РІ РёР·Р±СЂР°РЅРЅРѕРµ`, 'success');
+    showToast(`${product ? product.name : 'Товар'} добавлен в избранное`, 'success');
   } else {
-    showToast(`${product ? product.name : 'РўРѕРІР°СЂ'} СѓР±СЂР°РЅ РёР· РёР·Р±СЂР°РЅРЅРѕРіРѕ`, 'info');
+    showToast(`${product ? product.name : 'Товар'} убран из избранного`, 'info');
   }
 }
 
@@ -773,7 +773,7 @@ function refreshFavoriteIcons() {
       const active = Utils.isFavorite(favorites, id);
       heart.classList.toggle('active', active);
       heart.innerHTML = active ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
-      heart.setAttribute('aria-label', active ? 'РЈР±СЂР°С‚СЊ РёР· РёР·Р±СЂР°РЅРЅРѕРіРѕ' : 'Р”РѕР±Р°РІРёС‚СЊ РІ РёР·Р±СЂР°РЅРЅРѕРµ');
+      heart.setAttribute('aria-label', active ? 'Убрать из избранного' : 'Добавить в избранное');
       heart.setAttribute('aria-pressed', active ? 'true' : 'false');
     }
   });
@@ -791,9 +791,9 @@ function renderFavoritesModal() {
     grid.innerHTML = `
       <div class="favorites-empty">
         <div class="favorites-empty__icon" style="color:var(--accent); margin-bottom:16px;">${UI_ICONS.heartCrack(48)}</div>
-        <div class="favorites-empty__title" style="font-family:'Bitter', serif; font-size:20px; margin-bottom:8px;">РџРѕРєР° РЅРёС‡РµРіРѕ РЅРµС‚</div>
-        <div class="favorites-empty__text" style="color:var(--text-secondary); margin-bottom:20px;">Р”РѕР±Р°РІР»СЏР№С‚Рµ С‚РѕРІР°СЂС‹ СЃРµСЂРґРµС‡РєРѕРј вЂ” РѕРЅРё РїРѕСЏРІСЏС‚СЃСЏ Р·РґРµСЃСЊ</div>
-        <button class="btn btn-primary favorites-empty__btn" id="favoritesGoCatalog">Р’ РєР°С‚Р°Р»РѕРі</button>
+        <div class="favorites-empty__title" style="font-family:'Bitter', serif; font-size:20px; margin-bottom:8px;">Пока ничего нет</div>
+        <div class="favorites-empty__text" style="color:var(--text-secondary); margin-bottom:20px;">Добавляйте товары сердечком — они появятся здесь</div>
+        <button class="btn btn-primary favorites-empty__btn" id="favoritesGoCatalog">В каталог</button>
       </div>
     `;
     const goBtn = document.getElementById('favoritesGoCatalog');
@@ -808,14 +808,14 @@ function renderFavoritesModal() {
 
   grid.innerHTML = favProducts.map(p => `
     <div class="favorites-card" data-id="${Utils.escapeHtml(p.id)}">
-      <button class="favorites-card__fav" data-id="${Utils.escapeHtml(p.id)}" aria-label="РЈР±СЂР°С‚СЊ РёР· РёР·Р±СЂР°РЅРЅРѕРіРѕ" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+      <button class="favorites-card__fav" data-id="${Utils.escapeHtml(p.id)}" aria-label="Убрать из избранного" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
       <a href="product.html?id=${encodeURIComponent(String(p.id))}" class="favorites-card__link" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; flex:1;">
         <img src="${Utils.escapeHtml(p.image)}" alt="${Utils.escapeHtml(p.name)}" class="favorites-card__image" loading="lazy" decoding="async" onerror="this.src='assets/placeholder.svg'">
         <div class="favorites-card__name">${Utils.escapeHtml(p.name)}</div>
         <div class="favorites-card__brand">${Utils.escapeHtml(p.brand)}</div>
         <div class="favorites-card__price">${Utils.escapeHtml(p.price)} BYN</div>
       </a>
-      <button class="favorites-card__btn" data-id="${Utils.escapeHtml(p.id)}">Р’ РєРѕСЂР·РёРЅСѓ</button>
+      <button class="favorites-card__btn" data-id="${Utils.escapeHtml(p.id)}">В корзину</button>
     </div>
   `).join('');
 
@@ -840,7 +840,7 @@ function openFavoritesModal() {
 }
 
 // =============================================
-// ===== РћР‘РЄРЇР’Р›Р•РќРР• =====
+// ===== ОБЪЯВЛЕНИЕ =====
 // =============================================
 async function checkAnnouncement() {
   try {
@@ -882,12 +882,12 @@ function showAnnouncement(data, seenKey) {
 }
 
 // =============================================
-// ===== РџР РћР¤РР›Р¬ =====
+// ===== ПРОФИЛЬ =====
 // =============================================
-// ===== РЎРќРђРџРЁРћРў РџРћР›Р¬Р—РћР’РђРўР•Р›РЇ (Р°РЅС‚Рё-FOUC) =====
-// РњРёРЅРё-РєСЌС€ РґР»СЏ РјРіРЅРѕРІРµРЅРЅРѕР№ РѕС‚СЂРёСЃРѕРІРєРё РєРЅРѕРїРєРё РїСЂРѕС„РёР»СЏ РґРѕ РїРµСЂРІРѕРіРѕ РєР°РґСЂР°:
-// РµРіРѕ С‡РёС‚Р°РµС‚ inline-СЃРєСЂРёРїС‚ РІ <head> Рё СЃСЂР°Р·Сѓ РїРѕСЃР»Рµ С…РµРґРµСЂР° (index/product).
-// РћР±РЅРѕРІР»СЏРµС‚СЃСЏ РїСЂРё РєР°Р¶РґРѕРј updateProfileUI, С‡РёСЃС‚РёС‚СЃСЏ РїСЂРё РІС‹С…РѕРґРµ.
+// ===== СНАПШОТ ПОЛЬЗОВАТЕЛЯ (анти-FOUC) =====
+// Мини-кэш для мгновенной отрисовки кнопки профиля до первого кадра:
+// его читает inline-скрипт в <head> и сразу после хедера (index/product).
+// Обновляется при каждом updateProfileUI, чистится при выходе.
 // =============================================
 function saveUserSnapshot(user) {
   try {
@@ -898,7 +898,7 @@ function saveUserSnapshot(user) {
       bannerId: user.banner || null,
       tickets: user.totalTickets || 0
     }));
-  } catch (e) { /* РїСЂРёРІР°С‚РЅС‹Р№ СЂРµР¶РёРј / РїРµСЂРµРїРѕР»РЅРµРЅРёРµ вЂ” РЅРµ РєСЂРёС‚РёС‡РЅРѕ */ }
+  } catch (e) { /* приватный режим / переполнение — не критично */ }
 }
 
 function hydrateProfileFromCache() {
@@ -915,7 +915,7 @@ function hydrateProfileFromCache() {
       _partial: true
     };
     updateProfileUI();
-  } catch (e) { /* Р±РёС‚С‹Р№ РєСЌС€ вЂ” РїСЂРѕС„РёР»СЊ Р·Р°РіСЂСѓР·РёС‚СЃСЏ СЃ СЃРµСЂРІРµСЂР° */ }
+  } catch (e) { /* битый кэш — профиль загрузится с сервера */ }
 }
 
 async function loadUserProfile(telegram, options) {
@@ -926,15 +926,15 @@ async function loadUserProfile(telegram, options) {
   profileLoadPromise = (async () => {
     try {
       const response = await fetch(WORKER_URL + 'user/' + encodeURIComponent(telegram));
-      if (!response.ok) throw new Error('РћС€РёР±РєР° Р·Р°РіСЂСѓР·РєРё РїСЂРѕС„РёР»СЏ');
+      if (!response.ok) throw new Error('Ошибка загрузки профиля');
       const data = await response.json();
       currentUser = data;
       profileLoadedAt = Date.now();
       updateProfileUI();
       return data;
     } catch (error) {
-      console.error('РћС€РёР±РєР° Р·Р°РіСЂСѓР·РєРё РїСЂРѕС„РёР»СЏ:', error);
-      if (!silent) showToast('РќРµ СѓРґР°Р»РѕСЃСЊ Р·Р°РіСЂСѓР·РёС‚СЊ РїСЂРѕС„РёР»СЊ', 'error');
+      console.error('Ошибка загрузки профиля:', error);
+      if (!silent) showToast('Не удалось загрузить профиль', 'error');
       return null;
     } finally {
       profileLoadPromise = null;
@@ -974,29 +974,29 @@ const USER_BADGES = {
     id: 'creator',
     tone: 'gold',
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 7.5 11 12 4l4.5 7L21 7.5 19 18H5L3 7.5Z"/><path d="M5 21h14"/></svg>',
-    title: 'РЎРѕР·РґР°С‚РµР»СЊ СЃР°Р№С‚Р°',
-    description: 'Р­С‚РѕС‚ Р·РЅР°С‡РѕРє РІСЂСѓС‡С‘РЅ Р·Р° СЂР°Р·СЂР°Р±РѕС‚РєСѓ Рё РїРѕРґРґРµСЂР¶РєСѓ СЃР°Р№С‚Р° Torgovchik.'
+    title: 'Создатель сайта',
+    description: 'Этот значок вручён за разработку и поддержку сайта Torgovchik.'
   },
   'donitssa': {
     id: 'pepsi',
     tone: 'blue',
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v3l1 2v12a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V7l1-2V2Z"/><path d="M10 2h4"/><path d="M9 11h6"/><path d="M9 15h6"/></svg>',
-    title: 'Р›СЋР±РёС‚РµР»СЊ Pepsi',
-    description: 'РћС„РёС†РёР°Р»СЊРЅС‹Р№ С„Р°РЅР°С‚ Pepsi РЅР° СЌС‚РѕРј СЃР°Р№С‚Рµ. Р’СЃРµРіРґР° РІС‹Р±РёСЂР°РµС‚ С‚РѕР»СЊРєРѕ РµС‘!'
+    title: 'Любитель Pepsi',
+    description: 'Официальный фанат Pepsi на этом сайте. Всегда выбирает только её!'
   },
   'Txqqle': {
     id: 'boss',
     tone: 'silver',
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/><path d="M10 12v2h4v-2"/></svg>',
-    title: 'Р‘РѕСЃСЃ',
-    description: 'Р“Р»Р°РІРЅС‹Р№ РїРѕ С‚РѕРІР°СЂР°Рј Рё РїСЂРѕРґР°Р¶Р°Рј. РЈРїСЂР°РІР»СЏРµС‚ РІСЃРµРј Р°СЃСЃРѕСЂС‚РёРјРµРЅС‚РѕРј РјР°РіР°Р·РёРЅР°.'
+    title: 'Босс',
+    description: 'Главный по товарам и продажам. Управляет всем ассортиментом магазина.'
   },
   'gamer': {
     id: 'gamer',
     tone: 'ice',
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h4m-2-2v4m8-4h.01M16 16h.01"/><rect x="2" y="6" width="20" height="12" rx="2"/></svg>',
-    title: 'РРіСЂРѕРјР°РЅ',
-    description: 'РќР°Р±СЂР°Р» 50 РѕС‡РєРѕРІ РІ РёРіСЂРµ Flappy Slush!'
+    title: 'Игроман',
+    description: 'Набрал 50 очков в игре Flappy Slush!'
   }
 };
 
@@ -1072,7 +1072,7 @@ function openBadgeModal(badge, trigger) {
   icon.innerHTML = badge.icon;
   title.textContent = badge.title;
   description.textContent = badge.description;
-  // Р—Р°РїРѕРјРёРЅР°РµРј РєРЅРѕРїРєСѓ-Р·РЅР°С‡РѕРє РєР°Рє С‚РѕС‡РєСѓ РІРѕР·РІСЂР°С‚Р° С„РѕРєСѓСЃР° РїРѕСЃР»Рµ Р·Р°РєСЂС‹С‚РёСЏ
+  // Запоминаем кнопку-значок как точку возврата фокуса после закрытия
   const focusTarget = trigger || document.querySelector('.profile-badge');
   lastBadgeTrigger = focusTarget;
   if (focusTarget && typeof focusTarget.focus === 'function') focusTarget.focus();
@@ -1165,11 +1165,11 @@ function renderProfileOrdersSummary(orders) {
 
   if (!list.length) {
     summary.innerHTML = '';
-    summary.setAttribute('aria-label', 'Р—Р°РєР°Р·РѕРІ РїРѕРєР° РЅРµС‚');
+    summary.setAttribute('aria-label', 'Заказов пока нет');
     return;
   }
 
-  const labels = { approved: 'РћРґРѕР±СЂРµРЅРѕ', pending: 'РћР¶РёРґР°РµС‚', rejected: 'РћС‚РєР»РѕРЅРµРЅРѕ' };
+  const labels = { approved: 'Одобрено', pending: 'Ожидает', rejected: 'Отклонено' };
   summary.innerHTML = ['approved', 'pending', 'rejected'].map(key => `
     <span class="orders-summary__item orders-summary__item--${key}">
       <span class="orders-summary__led" aria-hidden="true"></span>
@@ -1177,7 +1177,7 @@ function renderProfileOrdersSummary(orders) {
       <strong>${counts[key]}</strong>
     </span>
   `).join('');
-  summary.setAttribute('aria-label', `Р—Р°РєР°Р·РѕРІ: ${list.length}. РћРґРѕР±СЂРµРЅРѕ: ${counts.approved}, РѕР¶РёРґР°РµС‚: ${counts.pending}, РѕС‚РєР»РѕРЅРµРЅРѕ: ${counts.rejected}`);
+  summary.setAttribute('aria-label', `Заказов: ${list.length}. Одобрено: ${counts.approved}, ожидает: ${counts.pending}, отклонено: ${counts.rejected}`);
 }
 
 function renderProfileOrders(orders) {
@@ -1188,7 +1188,7 @@ function renderProfileOrders(orders) {
   const list = Array.isArray(orders) ? orders : [];
 
   if (currentUser && currentUser._partial && list.length === 0) {
-    ordersDiv.innerHTML = `<div class="orders-empty" style="text-align:center; padding:20px; color:var(--text-muted);"><div class="orders-empty__title">Р—Р°РіСЂСѓР¶Р°РµРј Р·Р°РєР°Р·С‹вЂ¦</div></div>`;
+    ordersDiv.innerHTML = `<div class="orders-empty" style="text-align:center; padding:20px; color:var(--text-muted);"><div class="orders-empty__title">Загружаем заказы…</div></div>`;
     return;
   }
 
@@ -1196,20 +1196,20 @@ function renderProfileOrders(orders) {
     let html = '';
     list.slice().reverse().forEach(order => {
       const status = getOrderStatus(order);
-      const statusLabel = status === 'approved' ? 'РћРґРѕР±СЂРµРЅ' : (status === 'rejected' ? 'РћС‚РєР»РѕРЅС‘РЅ' : 'РћР¶РёРґР°РµС‚');
+      const statusLabel = status === 'approved' ? 'Одобрен' : (status === 'rejected' ? 'Отклонён' : 'Ожидает');
       const orderDate = new Date(order.date);
       const date = isNaN(orderDate.getTime())
-        ? 'вЂ”'
+        ? '—'
         : orderDate.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
       const total = Number(order.total) || 0;
       const orderTickets = Number(order.tickets) || 0;
       html += `
         <div class="profile-order-row profile-order-row--${status}">
           <div class="profile-order-row__main">
-            <span class="profile-order-row__id">Р—Р°РєР°Р· #${order.id ? Utils.escapeHtml(String(order.id).slice(-6)) : 'вЂ”'}</span>
+            <span class="profile-order-row__id">Заказ #${order.id ? Utils.escapeHtml(String(order.id).slice(-6)) : '—'}</span>
             <span class="profile-order-row__meta">
               <span>${date}</span>
-              ${orderTickets ? `<span class="profile-order-row__tickets">${UI_ICONS.ticket(11)} ${orderTickets} Р±РёР».</span>` : ''}
+              ${orderTickets ? `<span class="profile-order-row__tickets">${UI_ICONS.ticket(11)} ${orderTickets} бил.</span>` : ''}
             </span>
           </div>
           <div class="profile-order-row__aside">
@@ -1223,7 +1223,7 @@ function renderProfileOrders(orders) {
     });
     ordersDiv.innerHTML = html;
   } else {
-    ordersDiv.innerHTML = `<div class="orders-empty" style="text-align:center; padding:20px; color:var(--text-muted);"><div class="orders-empty__icon" style="color:var(--text-muted); margin-bottom:10px;">${UI_ICONS.package(32)}</div><div class="orders-empty__title">РџРѕРєР° Р·РґРµСЃСЊ РїСѓСЃС‚Рѕ</div></div>`;
+    ordersDiv.innerHTML = `<div class="orders-empty" style="text-align:center; padding:20px; color:var(--text-muted);"><div class="orders-empty__icon" style="color:var(--text-muted); margin-bottom:10px;">${UI_ICONS.package(32)}</div><div class="orders-empty__title">Пока здесь пусто</div></div>`;
   }
 }
 
@@ -1271,17 +1271,17 @@ function updateProfileUI() {
           </div>
           <div class="profile-ticket__body">
             <div class="profile-ticket__head">
-              <span class="profile-ticket__title">РџСЂРёРіР»Р°СЃРёС‚РµР»СЊРЅС‹Р№ Р±РёР»РµС‚</span>
+              <span class="profile-ticket__title">Пригласительный билет</span>
               <span class="profile-ticket__count">${UI_ICONS.users(12)} ${referralCount}</span>
             </div>
             <div class="profile-ticket__link-row">
               <span class="profile-ticket__link" title="${Utils.escapeHtml(referralLink)}">${Utils.escapeHtml(referralLink)}</span>
               <button class="profile-ticket__copy" id="copyReferralBtn" type="button">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                <span class="profile-ticket__copy-text">РљРѕРїРёСЂРѕРІР°С‚СЊ</span>
+                <span class="profile-ticket__copy-text">Копировать</span>
               </button>
             </div>
-            <p class="profile-ticket__hint">РџСЂРёРіР»Р°С€РµРЅРѕ: <strong>${referralCount}</strong> С‡РµР»РѕРІРµРє</p>
+            <p class="profile-ticket__hint">Приглашено: <strong>${referralCount}</strong> человек</p>
           </div>
         </div>
       `;
@@ -1291,14 +1291,14 @@ function updateProfileUI() {
         copyBtn.addEventListener('click', function() {
           navigator.clipboard.writeText(referralLink).then(() => {
             const copyText = this.querySelector('.profile-ticket__copy-text');
-            if (copyText) copyText.textContent = 'РЎРєРѕРїРёСЂРѕРІР°РЅРѕ';
+            if (copyText) copyText.textContent = 'Скопировано';
             this.classList.add('copied');
-            showToast('Р РµС„РµСЂР°Р»СЊРЅР°СЏ СЃСЃС‹Р»РєР° СЃРєРѕРїРёСЂРѕРІР°РЅР°!', 'success');
+            showToast('Реферальная ссылка скопирована!', 'success');
             setTimeout(() => {
-              if (copyText) copyText.textContent = 'РљРѕРїРёСЂРѕРІР°С‚СЊ';
+              if (copyText) copyText.textContent = 'Копировать';
               this.classList.remove('copied');
             }, 2000);
-          }).catch(() => showToast('РќРµ СѓРґР°Р»РѕСЃСЊ СЃРєРѕРїРёСЂРѕРІР°С‚СЊ', 'error'));
+          }).catch(() => showToast('Не удалось скопировать', 'error'));
         });
       }
     }
@@ -1309,8 +1309,8 @@ function updateProfileUI() {
       renderProfileOrders(orders);
     }
   } else {
-    userBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 6px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Р’РѕР№С‚Рё`;
-    document.getElementById('profileName').textContent = 'РџРѕР»СЊР·РѕРІР°С‚РµР»СЊ';
+    userBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 6px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Войти`;
+    document.getElementById('profileName').textContent = 'Пользователь';
     document.getElementById('profileTickets').textContent = '0';
     document.getElementById('profileOrdersCount').textContent = '0';
     profileOrdersDirty = false;
@@ -1319,14 +1319,14 @@ function updateProfileUI() {
     const profileBanner = document.getElementById('profileHeader');
     if (profileBanner) profileBanner.classList.remove(...BANNER_SKINS);
     const ordersDiv = document.getElementById('profileOrders');
-    if (ordersDiv) ordersDiv.innerHTML = `<div class="orders-empty" style="text-align:center; padding:20px; color:var(--text-muted);"><div class="orders-empty__icon" style="color:var(--text-muted); margin-bottom:10px;">${UI_ICONS.package(32)}</div><div class="orders-empty__title">РџРѕРєР° Р·РґРµСЃСЊ РїСѓСЃС‚Рѕ</div></div>`;
+    if (ordersDiv) ordersDiv.innerHTML = `<div class="orders-empty" style="text-align:center; padding:20px; color:var(--text-muted);"><div class="orders-empty__icon" style="color:var(--text-muted); margin-bottom:10px;">${UI_ICONS.package(32)}</div><div class="orders-empty__title">Пока здесь пусто</div></div>`;
     const referralDiv = document.getElementById('profileReferral');
     if (referralDiv) referralDiv.innerHTML = '';
   }
 }
 
 // =============================================
-// ===== РђР’РђРўРђР РљРђ =====
+// ===== АВАТАРКА =====
 // =============================================
 function openAvatarModal() {
   pendingAvatarId = (currentUser && currentUser.avatar) ? currentUser.avatar : DEFAULT_AVATAR_ID;
@@ -1337,8 +1337,8 @@ function openAvatarModal() {
 function renderAvatarGrid() {
   const grid = document.getElementById('avatarGrid');
   grid.innerHTML = AVATARS.map(a => `
-    <div class="avatar-item ${pendingAvatarId === a.id ? 'active' : ''}" data-avatar-id="${a.id}" title="РђРІР°С‚Р°СЂРєР° ${a.id}" role="button" tabindex="0" aria-label="РђРІР°С‚Р°СЂРєР° ${a.id}" aria-pressed="${pendingAvatarId === a.id ? 'true' : 'false'}">
-      <img src="${a.image}" alt="РђРІР°С‚Р°СЂРєР° ${a.id}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" loading="lazy">
+    <div class="avatar-item ${pendingAvatarId === a.id ? 'active' : ''}" data-avatar-id="${a.id}" title="Аватарка ${a.id}" role="button" tabindex="0" aria-label="Аватарка ${a.id}" aria-pressed="${pendingAvatarId === a.id ? 'true' : 'false'}">
+      <img src="${a.image}" alt="Аватарка ${a.id}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" loading="lazy">
     </div>
   `).join('');
 
@@ -1355,29 +1355,29 @@ function renderAvatarGrid() {
 }
 
 async function saveAvatar() {
-  if (!currentUser || !currentUser.telegram) return showToast('Р’РѕР№РґРёС‚Рµ РІ РїСЂРѕС„РёР»СЊ', 'error');
-  if (!pendingAvatarId) return showToast('Р’С‹Р±РµСЂРёС‚Рµ Р°РІР°С‚Р°СЂРєСѓ', 'error');
+  if (!currentUser || !currentUser.telegram) return showToast('Войдите в профиль', 'error');
+  if (!pendingAvatarId) return showToast('Выберите аватарку', 'error');
   const saveBtn = document.getElementById('avatarSaveBtn');
-  saveBtn.disabled = true; saveBtn.textContent = 'РЎРѕС…СЂР°РЅРµРЅРёРµ...';
+  saveBtn.disabled = true; saveBtn.textContent = 'Сохранение...';
   try {
     const response = await fetch(WORKER_URL + 'update-avatar', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ telegram: currentUser.telegram, avatar: pendingAvatarId })
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'РћС€РёР±РєР° СЃРѕС…СЂР°РЅРµРЅРёСЏ');
+    if (!response.ok) throw new Error(data.error || 'Ошибка сохранения');
     currentUser.avatar = pendingAvatarId;
     updateProfileUI(); avatarModalCtrl.closeFn();
-    showToast('РђРІР°С‚Р°СЂРєР° РѕР±РЅРѕРІР»РµРЅР°!', 'success');
+    showToast('Аватарка обновлена!', 'success');
   } catch (err) {
     showToast(`${err.message}`, 'error');
   } finally {
-    saveBtn.disabled = false; saveBtn.textContent = 'РЎРѕС…СЂР°РЅРёС‚СЊ';
+    saveBtn.disabled = false; saveBtn.textContent = 'Сохранить';
   }
 }
 
 // =============================================
-// ===== РЁРђРџРљРђ =====
+// ===== ШАПКА =====
 // =============================================
 function openBannerModal() {
   pendingBannerId = (currentUser && currentUser.banner) ? currentUser.banner : null;
@@ -1388,7 +1388,7 @@ function openBannerModal() {
 function renderBannerGrid() {
   const grid = document.getElementById('bannerGrid');
   grid.innerHTML = BANNERS.map(b => `
-    <div class="banner-item ${b.skin} ${pendingBannerId === b.id ? 'active' : ''}" data-banner-id="${b.id}" title="РЁР°РїРєР° В«${b.name}В»" role="button" tabindex="0" aria-label="РЁР°РїРєР° В«${b.name}В»" aria-pressed="${pendingBannerId === b.id ? 'true' : 'false'}">
+    <div class="banner-item ${b.skin} ${pendingBannerId === b.id ? 'active' : ''}" data-banner-id="${b.id}" title="Шапка «${b.name}»" role="button" tabindex="0" aria-label="Шапка «${b.name}»" aria-pressed="${pendingBannerId === b.id ? 'true' : 'false'}">
       <span class="banner-item__label">${Utils.escapeHtml(b.name)}</span>
     </div>
   `).join('');
@@ -1405,23 +1405,23 @@ function renderBannerGrid() {
 }
 
 async function saveBanner() {
-  if (!currentUser || !currentUser.telegram) return showToast('Р’РѕР№РґРёС‚Рµ РІ РїСЂРѕС„РёР»СЊ', 'error');
+  if (!currentUser || !currentUser.telegram) return showToast('Войдите в профиль', 'error');
   const saveBtn = document.getElementById('bannerSaveBtn');
-  saveBtn.disabled = true; saveBtn.textContent = 'РЎРѕС…СЂР°РЅРµРЅРёРµ...';
+  saveBtn.disabled = true; saveBtn.textContent = 'Сохранение...';
   try {
     const response = await fetch(WORKER_URL + 'update-banner', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ telegram: currentUser.telegram, banner: pendingBannerId })
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'РћС€РёР±РєР° СЃРѕС…СЂР°РЅРµРЅРёСЏ');
+    if (!response.ok) throw new Error(data.error || 'Ошибка сохранения');
     currentUser.banner = pendingBannerId;
     updateProfileUI(); bannerModalCtrl.closeFn();
-    showToast(pendingBannerId ? 'РЁР°РїРєР° РѕР±РЅРѕРІР»РµРЅР°!' : 'РЁР°РїРєР° СѓР±СЂР°РЅР°', 'success');
+    showToast(pendingBannerId ? 'Шапка обновлена!' : 'Шапка убрана', 'success');
   } catch (err) {
     showToast(`${err.message}`, 'error');
   } finally {
-    saveBtn.disabled = false; saveBtn.textContent = 'РЎРѕС…СЂР°РЅРёС‚СЊ';
+    saveBtn.disabled = false; saveBtn.textContent = 'Сохранить';
   }
 }
 
@@ -1431,7 +1431,7 @@ function removeBanner() {
 }
 
 // =============================================
-// ===== РђР’РўРћР РР—РђР¦РРЇ =====
+// ===== АВТОРИЗАЦИЯ =====
 // =============================================
 function switchAuthTab(tab) {
   currentAuthTab = tab;
@@ -1448,16 +1448,16 @@ function switchAuthTab(tab) {
   const consentWrap = document.getElementById('authConsentWrap');
 
   if (tab === 'register') {
-    title.textContent = 'РЎРѕР·РґР°С‚СЊ Р°РєРєР°СѓРЅС‚';
-    subtitle.textContent = 'Р—Р°СЂРµРіРёСЃС‚СЂРёСЂСѓР№С‚РµСЃСЊ, С‡С‚РѕР±С‹ РїРѕР»СѓС‡Р°С‚СЊ Р±РёР»РµС‚РёРєРё';
-    submitText.textContent = 'Р—Р°СЂРµРіРёСЃС‚СЂРёСЂРѕРІР°С‚СЊСЃСЏ';
+    title.textContent = 'Создать аккаунт';
+    subtitle.textContent = 'Зарегистрируйтесь, чтобы получать билетики';
+    submitText.textContent = 'Зарегистрироваться';
     if (forgot) forgot.style.display = 'none';
     passwordInput.setAttribute('autocomplete', 'new-password');
     if (consentWrap) consentWrap.style.display = 'block';
   } else {
-    title.textContent = 'РЎ РІРѕР·РІСЂР°С‰РµРЅРёРµРј';
-    subtitle.textContent = 'Р’РѕР№РґРёС‚Рµ, С‡С‚РѕР±С‹ РїСЂРѕРґРѕР»Р¶РёС‚СЊ РїРѕРєСѓРїРєРё';
-    submitText.textContent = 'Р’РѕР№С‚Рё';
+    title.textContent = 'С возвращением';
+    subtitle.textContent = 'Войдите, чтобы продолжить покупки';
+    submitText.textContent = 'Войти';
     if (forgot) forgot.style.display = 'block';
     passwordInput.setAttribute('autocomplete', 'current-password');
     if (consentWrap) consentWrap.style.display = 'none';
@@ -1493,7 +1493,7 @@ async function login() {
   const userErr = Utils.validateTelegramUsername(username);
   
   if (userErr) return showFieldError('loginInput', 'usernameError', userErr);
-  if (!password) return showFieldError('loginPassword', 'passwordError', 'Р’РІРµРґРёС‚Рµ РїР°СЂРѕР»СЊ');
+  if (!password) return showFieldError('loginPassword', 'passwordError', 'Введите пароль');
 
   const submitBtn = document.getElementById('authSubmitBtn');
   submitBtn.disabled = true;
@@ -1506,9 +1506,9 @@ async function login() {
     const data = await response.json();
 
     if (!response.ok) {
-      const errMsg = data.error || 'РћС€РёР±РєР° РІС…РѕРґР°';
-      if (errMsg.toLowerCase().includes('РЅРµ РЅР°Р№РґРµРЅ')) showFieldError('loginInput', 'usernameError', 'РџРѕР»СЊР·РѕРІР°С‚РµР»СЊ РЅРµ РЅР°Р№РґРµРЅ');
-      else if (errMsg.toLowerCase().includes('РїР°СЂРѕР»СЊ')) showFieldError('loginPassword', 'passwordError', 'РќРµРІРµСЂРЅС‹Р№ РїР°СЂРѕР»СЊ');
+      const errMsg = data.error || 'Ошибка входа';
+      if (errMsg.toLowerCase().includes('не найден')) showFieldError('loginInput', 'usernameError', 'Пользователь не найден');
+      else if (errMsg.toLowerCase().includes('пароль')) showFieldError('loginPassword', 'passwordError', 'Неверный пароль');
       else showFieldError('loginPassword', 'passwordError', errMsg);
       return;
     }
@@ -1518,10 +1518,10 @@ async function login() {
     profileLoadedAt = Date.now();
     updateProfileUI();
     loginModalCtrl.closeFn();
-    showToast(`Р”РѕР±СЂРѕ РїРѕР¶Р°Р»РѕРІР°С‚СЊ, ${username}!`, 'success');
+    showToast(`Добро пожаловать, ${username}!`, 'success');
     resetAuthForm();
   } catch (err) {
-    showFieldError('loginPassword', 'passwordError', err.message || 'РћС€РёР±РєР° СЃРµС‚Рё');
+    showFieldError('loginPassword', 'passwordError', err.message || 'Ошибка сети');
   } finally {
     submitBtn.disabled = false;
   }
@@ -1534,7 +1534,7 @@ async function register() {
   if (consentCheckbox && !consentCheckbox.checked) {
     const err = document.getElementById('consentError');
     if (err) {
-      err.textContent = 'РќРµРѕР±С…РѕРґРёРјРѕ СЃРѕРіР»Р°СЃРёРµ РЅР° РѕР±СЂР°Р±РѕС‚РєСѓ РґР°РЅРЅС‹С…';
+      err.textContent = 'Необходимо согласие на обработку данных';
       err.classList.add('visible');
     }
     return;
@@ -1546,8 +1546,8 @@ async function register() {
   const userErr = Utils.validateTelegramUsername(username);
 
   if (userErr) return showFieldError('loginInput', 'usernameError', userErr);
-  if (!password) return showFieldError('loginPassword', 'passwordError', 'Р’РІРµРґРёС‚Рµ РїР°СЂРѕР»СЊ');
-  if (password.length < 4) return showFieldError('loginPassword', 'passwordError', 'РџР°СЂРѕР»СЊ РґРѕР»Р¶РµРЅ СЃРѕРґРµСЂР¶Р°С‚СЊ РјРёРЅРёРјСѓРј 4 СЃРёРјРІРѕР»Р°');
+  if (!password) return showFieldError('loginPassword', 'passwordError', 'Введите пароль');
+  if (password.length < 4) return showFieldError('loginPassword', 'passwordError', 'Пароль должен содержать минимум 4 символа');
 
   const submitBtn = document.getElementById('authSubmitBtn');
   submitBtn.disabled = true;
@@ -1560,17 +1560,17 @@ async function register() {
     const data = await response.json();
 
     if (!response.ok) {
-      const errMsg = data.error || 'РћС€РёР±РєР° СЂРµРіРёСЃС‚СЂР°С†РёРё';
-      if (errMsg.toLowerCase().includes('СЃСѓС‰РµСЃС‚РІСѓРµС‚')) showFieldError('loginInput', 'usernameError', 'РўР°РєРѕР№ РїРѕР»СЊР·РѕРІР°С‚РµР»СЊ СѓР¶Рµ СЃСѓС‰РµСЃС‚РІСѓРµС‚');
+      const errMsg = data.error || 'Ошибка регистрации';
+      if (errMsg.toLowerCase().includes('существует')) showFieldError('loginInput', 'usernameError', 'Такой пользователь уже существует');
       else showFieldError('loginInput', 'usernameError', errMsg);
       return;
     }
 
-    showToast('Р РµРіРёСЃС‚СЂР°С†РёСЏ СѓСЃРїРµС€РЅР°! РўРµРїРµСЂСЊ РІРѕР№РґРёС‚Рµ.', 'success');
+    showToast('Регистрация успешна! Теперь войдите.', 'success');
     localStorage.removeItem('referralCode');
     await login();
   } catch (err) {
-    showFieldError('loginPassword', 'passwordError', err.message || 'РћС€РёР±РєР° СЃРµС‚Рё');
+    showFieldError('loginPassword', 'passwordError', err.message || 'Ошибка сети');
   } finally {
     submitBtn.disabled = false;
   }
@@ -1583,7 +1583,7 @@ function initProfile() {
 }
 
 // =============================================
-// ===== РљРћР Р—РРќРђ =====
+// ===== КОРЗИНА =====
 // =============================================
 const cartCount = document.getElementById('cartCount');
 const cartPanel = document.getElementById('cartPanel');
@@ -1591,8 +1591,8 @@ const cartItems = document.getElementById('cartItems');
 const cartTotal = document.getElementById('cartTotal');
 const overlay = document.getElementById('overlay');
 
-// syncWithProducts=true: РїРѕРґРјРµРЅРёС‚СЊ С†РµРЅС‹ С‚РѕРІР°СЂРѕРІ СЃРІРµР¶РёРјРё РґР°РЅРЅС‹РјРё РєР°С‚Р°Р»РѕРіР°
-// (РІС‹Р·С‹РІР°РµС‚СЃСЏ РїРѕСЃР»Рµ Р·Р°РіСЂСѓР·РєРё products). false: С‚РѕР»СЊРєРѕ РІРѕСЃСЃС‚Р°РЅРѕРІРёС‚СЊ РєРѕСЂР·РёРЅСѓ РґР»СЏ Р±РµР№РґР¶Р°.
+// syncWithProducts=true: подменить цены товаров свежими данными каталога
+// (вызывается после загрузки products). false: только восстановить корзину для бейджа.
 function loadCartFromStorage(syncWithProducts) {
   try {
     const saved = localStorage.getItem('torgovchik_cart');
@@ -1610,7 +1610,7 @@ function loadCartFromStorage(syncWithProducts) {
       }
     }
   } catch (e) {
-    console.error('РћС€РёР±РєР° Р·Р°РіСЂСѓР·РєРё РєРѕСЂР·РёРЅС‹:', e);
+    console.error('Ошибка загрузки корзины:', e);
     cart = [];
   }
   updateCartUI();
@@ -1674,7 +1674,7 @@ function addToCart(productId, event) {
 
     if (btn && btn.tagName === 'BUTTON') {
       if (!btn.dataset.originalCartText) btn.dataset.originalCartText = btn.textContent;
-      btn.textContent = 'Р”РѕР±Р°РІР»РµРЅРѕ вњ“';
+      btn.textContent = 'Добавлено ✓';
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) btn.classList.add('btn-added');
       clearTimeout(btn._cartAddedTimer);
       btn._cartAddedTimer = setTimeout(() => {
@@ -1685,8 +1685,8 @@ function addToCart(productId, event) {
     }
   }
 
-  showToast(`${product.name} РґРѕР±Р°РІР»РµРЅ`, 'success', {
-    text: 'РћС‚РєСЂС‹С‚СЊ РєРѕСЂР·РёРЅСѓ',
+  showToast(`${product.name} добавлен`, 'success', {
+    text: 'Открыть корзину',
     onClick: () => {
       openCart();
       document.querySelectorAll('.toast').forEach(t => t.classList.add('hiding'));
@@ -1712,10 +1712,10 @@ async function clearCart() {
   
   const confirmed = await showConfirm({
     icon: UI_ICONS.trash(40),
-    title: 'РћС‡РёСЃС‚РёС‚СЊ РєРѕСЂР·РёРЅСѓ?',
-    text: 'Р’СЃРµ С‚РѕРІР°СЂС‹ Р±СѓРґСѓС‚ СѓРґР°Р»РµРЅС‹. Р­С‚Рѕ РґРµР№СЃС‚РІРёРµ РЅРµР»СЊР·СЏ РѕС‚РјРµРЅРёС‚СЊ.',
-    okText: 'РћС‡РёСЃС‚РёС‚СЊ',
-    cancelText: 'РћС‚РјРµРЅР°',
+    title: 'Очистить корзину?',
+    text: 'Все товары будут удалены. Это действие нельзя отменить.',
+    okText: 'Очистить',
+    cancelText: 'Отмена',
     danger: true
   });
 
@@ -1727,7 +1727,7 @@ async function clearCart() {
   persistPromo(null);
   saveCartToStorage();
   updateCartUI();
-  showToast('РљРѕСЂР·РёРЅР° РѕС‡РёС‰РµРЅР°', 'info');
+  showToast('Корзина очищена', 'info');
 }
 
 function getCartTotal() {
@@ -1745,8 +1745,8 @@ function updateCartUI() {
     if (cartItems) cartItems.innerHTML = `
       <div class="cart-empty">
           <svg class="cart-empty__icon" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-          <p>РљРѕСЂР·РёРЅР° РїСѓСЃС‚Р°</p>
-          <span>Р”РѕР±Р°РІСЊС‚Рµ С‚РѕРІР°СЂС‹ РёР· РєР°С‚Р°Р»РѕРіР°</span>
+          <p>Корзина пуста</p>
+          <span>Добавьте товары из каталога</span>
       </div>
     `;
     if (cartTotal) cartTotal.textContent = Utils.formatPrice(0);
@@ -1755,7 +1755,7 @@ function updateCartUI() {
 
   if (cartItems) {
     cartItems.innerHTML = cart.map(item => {
-      // id С‚РѕР»СЊРєРѕ С‡РёСЃР»Рѕ: onclick-Р°С‚СЂРёР±СѓС‚ РЅРµ РґРѕР»Р¶РµРЅ РёРЅС‚РµСЂРїРѕР»РёСЂРѕРІР°С‚СЊ РїСЂРѕРёР·РІРѕР»СЊРЅС‹Рµ РґР°РЅРЅС‹Рµ
+      // id только число: onclick-атрибут не должен интерполировать произвольные данные
       const iid = parseInt(item.id, 10);
       if (isNaN(iid)) return '';
       return `
@@ -1768,10 +1768,10 @@ function updateCartUI() {
           <span class="cart-item__price">${Utils.escapeHtml(item.price)} BYN</span>
         </div>
         <div class="cart-item__controls">
-          <button class="cart-qty-btn" onclick="changeQuantity(${iid}, -1)" aria-label="РЈРјРµРЅСЊС€РёС‚СЊ РєРѕР»РёС‡РµСЃС‚РІРѕ">в€’</button>
+          <button class="cart-qty-btn" onclick="changeQuantity(${iid}, -1)" aria-label="Уменьшить количество">−</button>
           <span class="cart-qty-val">${item.quantity}</span>
-          <button class="cart-qty-btn" onclick="changeQuantity(${iid}, 1)" aria-label="РЈРІРµР»РёС‡РёС‚СЊ РєРѕР»РёС‡РµСЃС‚РІРѕ">+</button>
-          <button class="cart-item__remove" onclick="removeFromCart(${iid})" aria-label="РЈРґР°Р»РёС‚СЊ С‚РѕРІР°СЂ"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+          <button class="cart-qty-btn" onclick="changeQuantity(${iid}, 1)" aria-label="Увеличить количество">+</button>
+          <button class="cart-item__remove" onclick="removeFromCart(${iid})" aria-label="Удалить товар"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
       </div>
     `;
@@ -1794,7 +1794,7 @@ function closeCart() {
 }
 
 // =============================================
-// ===== РџР РћРњРћРљРћР”Р« =====
+// ===== ПРОМОКОДЫ =====
 // =============================================
 const promoInput = document.getElementById('promoCode');
 const applyPromoBtn = document.getElementById('applyPromoBtn');
@@ -1802,25 +1802,25 @@ const promoMessage = document.getElementById('promoMessage');
 
 function applyPromo() {
   const code = promoInput.value.trim().toUpperCase();
-  if (!code) { promoMessage.textContent = 'Р’РІРµРґРёС‚Рµ РїСЂРѕРјРѕРєРѕРґ'; promoMessage.style.color = '#e74c3c'; return; }
-  if (appliedPromo === code) { promoMessage.textContent = 'Р­С‚РѕС‚ РїСЂРѕРјРѕРєРѕРґ СѓР¶Рµ РїСЂРёРјРµРЅС‘РЅ'; promoMessage.style.color = 'var(--text-secondary)'; return; }
+  if (!code) { promoMessage.textContent = 'Введите промокод'; promoMessage.style.color = '#e74c3c'; return; }
+  if (appliedPromo === code) { promoMessage.textContent = 'Этот промокод уже применён'; promoMessage.style.color = 'var(--text-secondary)'; return; }
   const promo = promocodes.find(p => p.code === code);
   if (promo) {
     discountPercent = promo.discount;
     appliedPromo = code;
     persistPromo(code);
-    promoMessage.textContent = `РџСЂРѕРјРѕРєРѕРґ "${code}" РїСЂРёРјРµРЅС‘РЅ! РЎРєРёРґРєР° ${discountPercent}%`;
+    promoMessage.textContent = `Промокод "${code}" применён! Скидка ${discountPercent}%`;
     promoMessage.style.color = '#2ecc71';
     promoInput.disabled = true; applyPromoBtn.disabled = true;
-    updateCartUI(); showToast(`РџСЂРѕРјРѕРєРѕРґ "${code}" РїСЂРёРјРµРЅС‘РЅ!`, 'success');
+    updateCartUI(); showToast(`Промокод "${code}" применён!`, 'success');
   } else {
-    promoMessage.textContent = `РџСЂРѕРјРѕРєРѕРґ "${code}" РЅРµ РЅР°Р№РґРµРЅ`;
+    promoMessage.textContent = `Промокод "${code}" не найден`;
     promoMessage.style.color = '#e74c3c';
   }
 }
 
 // =============================================
-// ===== Р¤РР›Р¬РўР Р« =====
+// ===== ФИЛЬТРЫ =====
 // =============================================
 function initFilters(category) {
   const container = document.getElementById('filterContainer');
@@ -1841,7 +1841,7 @@ function initFilters(category) {
     firstBtn.classList.add('active'); firstBtn.setAttribute('aria-pressed', 'true');
     renderProducts(category, firstBtn.dataset.filter);
   } else {
-    renderProducts(category, 'Р’СЃРµ');
+    renderProducts(category, 'Все');
   }
 
   container.querySelectorAll('.filter-btn').forEach(btn => {
@@ -1854,7 +1854,7 @@ function initFilters(category) {
 }
 
 // =============================================
-// ===== РћРўР РРЎРћР’РљРђ РўРћР’РђР РћР’ =====
+// ===== ОТРИСОВКА ТОВАРОВ =====
 // =============================================
 function updateProductPopularity() {
   const grid = document.getElementById('productGrid');
@@ -1874,22 +1874,22 @@ function updateProductPopularity() {
         const name = link.querySelector('.product-card__name');
         if (name) link.insertBefore(popularity, name); else link.appendChild(popularity);
       }
-      popularity.textContent = 'РљСѓРїРёР»Рё ' + count + ' СЂР°Р·';
+      popularity.textContent = 'Купили ' + count + ' раз';
     } else if (popularity) {
       popularity.remove();
     }
   });
 }
 
-function renderProducts(category, filter = 'Р’СЃРµ') {
+function renderProducts(category, filter = 'Все') {
   const grid = document.getElementById('productGrid');
   if (!grid) return;
 
   let filtered = products.filter(p => p.category === category);
-  if (filter !== 'Р’СЃРµ') filtered = filtered.filter(p => p.brand === filter);
+  if (filter !== 'Все') filtered = filtered.filter(p => p.brand === filter);
 
   if (filtered.length === 0) {
-    grid.innerHTML = `<div class="placeholder"><p>Р’ СЌС‚РѕР№ РєР°С‚РµРіРѕСЂРёРё РїРѕРєР° РЅРµС‚ С‚РѕРІР°СЂРѕРІ</p></div>`;
+    grid.innerHTML = `<div class="placeholder"><p>В этой категории пока нет товаров</p></div>`;
     return;
   }
 
@@ -1913,19 +1913,19 @@ function renderProducts(category, filter = 'Р’СЃРµ') {
   grid.innerHTML = filtered.map((p) => {
     const fav = Utils.isFavorite(favorites, p.id);
     const count = productStats[p.id] || 0;
-    const popularity = count > 0 ? `<div class="product-card__popularity">РљСѓРїРёР»Рё ${count} СЂР°Р·</div>` : '';
-    // id С‚РѕР»СЊРєРѕ С‡РёСЃР»Рѕ: Р·Р°С‰РёС‚Р° РѕС‚ onclick/href РїСЂРё РѕР±СЉРµРєС‚Р°С… С‡РµСЂРµР· API
+    const popularity = count > 0 ? `<div class="product-card__popularity">Купили ${count} раз</div>` : '';
+    // id только число: защита от onclick/href при объектах через API
     const pid = parseInt(p.id, 10);
     if (isNaN(pid)) return '';
     const nameEsc = Utils.escapeHtml(p.name);
     const showNew = isNewProduct(p);
-    const badges = showNew ? `<div class="product-card__badges"><span class="product-card__badge">РќРѕРІРёРЅРєР°</span></div>` : '';
+    const badges = showNew ? `<div class="product-card__badges"><span class="product-card__badge">Новинка</span></div>` : '';
 
     return `
       <div class="product-card reveal" data-id="${pid}">
         ${badges}
-        <button class="product-card__fav ${fav ? 'active' : ''}" data-id="${pid}" aria-label="${fav ? 'РЈР±СЂР°С‚СЊ РёР· РёР·Р±СЂР°РЅРЅРѕРіРѕ' : 'Р”РѕР±Р°РІРёС‚СЊ РІ РёР·Р±СЂР°РЅРЅРѕРµ'}" aria-pressed="${fav ? 'true' : 'false'}">${fav ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'}</button>
-        <a href="product.html?id=${pid}" class="product-card__link" aria-label="РћС‚РєСЂС‹С‚СЊ ${nameEsc}">
+        <button class="product-card__fav ${fav ? 'active' : ''}" data-id="${pid}" aria-label="${fav ? 'Убрать из избранного' : 'Добавить в избранное'}" aria-pressed="${fav ? 'true' : 'false'}">${fav ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'}</button>
+        <a href="product.html?id=${pid}" class="product-card__link" aria-label="Открыть ${nameEsc}">
           <img src="${Utils.escapeHtml(p.image)}" alt="${nameEsc}" class="product-card__image" loading="lazy" decoding="async" onerror="this.src='assets/placeholder.svg'">
           ${popularity}
           <div class="product-card__name">${nameEsc}</div>
@@ -1933,7 +1933,7 @@ function renderProducts(category, filter = 'Р’СЃРµ') {
         </a>
         <div class="product-card__meta">
           <div class="product-card__price">${Utils.escapeHtml(p.price)} BYN</div>
-          <button class="product-card__btn" onclick="addToCart(${pid}, event)" aria-label="Р”РѕР±Р°РІРёС‚СЊ ${nameEsc} РІ РєРѕСЂР·РёРЅСѓ">Р’ РєРѕСЂР·РёРЅСѓ</button>
+          <button class="product-card__btn" onclick="addToCart(${pid}, event)" aria-label="Добавить ${nameEsc} в корзину">В корзину</button>
         </div>
       </div>
     `;
@@ -1946,12 +1946,12 @@ function renderProducts(category, filter = 'Р’СЃРµ') {
     });
   });
 
-  // РџРѕСЏРІР»РµРЅРёРµ РєР°СЂС‚РѕС‡РµРє РїСЂРё СЃРєСЂРѕР»Р»Рµ (СЃРєРµР»РµС‚РѕРЅС‹ РЅРµ С‚СЂРѕРіР°РµРј вЂ” РёС… РїРµСЂРµСЂРёСЃРѕРІРєР°)
+  // Появление карточек при скролле (скелетоны не трогаем — их перерисовка)
   observeReveals(grid);
 }
 
 // =============================================
-// ===== РљРђРўР•Р“РћР РР =====
+// ===== КАТЕГОРИИ =====
 // =============================================
 const categoryBtns = document.querySelectorAll('.category-btn');
 const categoryBtnsMobile = document.querySelectorAll('.category-btn-mobile');
@@ -1976,16 +1976,16 @@ function switchCategory(category) {
     initFilters(category);
   } else if (category === 'coils' || category === 'disposables') {
     categoryContent.innerHTML = `<div class="category-content active"><div class="catalog__grid" id="productGrid"></div></div>`;
-    renderProducts(category, 'Р’СЃРµ');
+    renderProducts(category, 'Все');
   } else {
-    categoryContent.innerHTML = `<div class="category-content active"><div class="placeholder"><h3>РЎРєРѕСЂРѕ РїРѕСЏРІРёС‚СЃСЏ!</h3></div></div>`;
+    categoryContent.innerHTML = `<div class="category-content active"><div class="placeholder"><h3>Скоро появится!</h3></div></div>`;
   }
 }
 
 // =============================================
-// ===== РРќРР¦РРђР›РР—РђР¦РРЇ РњРћР”РђР›РћРљ =====
+// ===== ИНИЦИАЛИЗАЦИЯ МОДАЛОК =====
 // =============================================
-// Р’РѕР·СЂР°СЃС‚РЅС‹Рµ РІРѕСЂРѕС‚Р°: Р·Р°РєСЂС‹С‚РёРµ С‚РѕР»СЊРєРѕ РїРѕ РєРЅРѕРїРєР°Рј РІРЅСѓС‚СЂРё, Р±РµР· Esc Рё Р±СЌРєРґСЂРѕРїР°
+// Возрастные ворота: закрытие только по кнопкам внутри, без Esc и бэкдропа
 const ageGateCtrl = setupModal('ageGateModal', null, { dismissible: false });
 const loginModalCtrl = setupModal('loginModal');
 const profileModalCtrl = setupModal('profileModal', resetProfileTilt);
@@ -2023,55 +2023,43 @@ document.getElementById('ticketsModalAction').addEventListener('click', () => {
 document.getElementById('changelogModalClose').addEventListener('click', () => changelogCtrl.closeFn());
 
 // =============================================
-// ===== пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (CHANGELOG) =====
+// ===== ИСТОРИЯ ОБНОВЛЕНИЙ (CHANGELOG) =====
 // =============================================
 const CHANGELOG = [
   {
-    version: 'v1.9.1',
-    title: 'QA-дЁЄпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ',
-    date: '2026-12-09',
-    items: [
-      'пїЅпїЅпїЅа ўпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅв­®пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅб­®пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ',
-      'пїЅпїЅпїЅпїЅбЄ  бў пїЅпїЅпїЅ вҐЇпїЅпїЅпїЅ пїЅпїЅзЁ§пїЅпїЅпїЅ пїЅаҐ§ 3 бҐЄпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅжЁЁ',
-      'пїЅпїЅпїЅпїЅ бЁ­пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ в®­пїЅпїЅ пїЅпїЅпїЅпїЅбҐ«пїЅ',
-      'пїЅпїЅпїЅа ўпїЅпїЅпїЅпїЅ пїЅв®Ўа ¦пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅаҐ®пїЅпїЅв ­пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅвҐЈпїЅаЁ© пїЅ в®ўпїЅа®ў',
-      'пїЅв®­зҐ­пїЅ пїЅпїЅпїЅг¦ҐпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅв ­пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ'
-    ]
-  },
-  {
     version: 'v1.9.0',
-    title: 'пїЅпїЅпїЅпїЅпїЅпїЅм­®пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ',
+    title: 'Глобальное обновление главной',
     date: '2026-12-06',
     items: [
-      'пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ аҐ¤пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅа ­пїЅпїЅпїЅ',
-      'пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅзЄЁ пїЅпїЅвҐЈпїЅаЁ© пїЅпїЅпїЅ пїЅпїЅпїЅпїЅа®ЈпїЅ пїЅпїЅпїЅе®¤пїЅ',
-      'пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅвЁЄпїЅпїЅпїЅ пїЅ Telegram-б®®пїЅпїЅпїЅвў®пїЅ',
-      'пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅвЄЁ в®ўпїЅа®ў пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ',
-      'пїЅа®§пїЅз­ пїЅ и ЇпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ'
+      'Глобальный редизайн главной страницы',
+      'Новые карточки категорий для быстрого перехода',
+      'Блок с билетиками и Telegram-сообществом',
+      'Обновление сетки товаров на главной',
+      'Прозрачная шапка на главной'
     ]
   },
   {
     version: 'v1.8.1',
-    title: 'Р—РёРјРЅРёР№ РїР°С‚С‡ Рё Р·РЅР°С‡РєРё',
+    title: 'Зимний патч и значки',
     date: '2026-12-02',
     items: [
-      'Р’ РїСЂРѕС„РёР»СЏС… РїРѕСЏРІРёР»РёСЃСЊ РїРµСЂСЃРѕРЅР°Р»СЊРЅС‹Рµ Р·РЅР°С‡РєРё РґР»СЏ РѕСЃРѕР±С‹С… РїРѕР»СЊР·РѕРІР°С‚РµР»РµР№',
-      'РџСЂРѕРІРµРґС‘РЅ РїРѕР»РЅС‹Р№ Р°СѓРґРёС‚ Рё РёСЃРїСЂР°РІР»РµРЅС‹ РІРёР·СѓР°Р»СЊРЅС‹Рµ Р±Р°РіРё РЅР° РјРѕР±РёР»СЊРЅС‹С… Рё РєРѕРјРїСЊСЋС‚РµСЂР°С…',
-      'Р’СЃРµ РєРЅРѕРїРєРё СЃС‚Р°Р»Рё СѓРґРѕР±РЅРµРµ РґР»СЏ РЅР°Р¶Р°С‚РёСЏ РїР°Р»СЊС†РµРј',
-      'РЈР»СѓС‡С€РµРЅР° СЂР°Р±РѕС‚Р° РјРѕРґР°Р»СЊРЅС‹С… РѕРєРѕРЅ Рё РїРѕСЂСЏРґРѕРє РЅР°Р»РѕР¶РµРЅРёСЏ СЃР»РѕС‘РІ',
-      'РџРѕР»РЅРѕСЃС‚СЊСЋ Р·Р°РІРµСЂС€С‘РЅ РїРµСЂРµС…РѕРґ РЅР° Р·РёРјРЅСЋСЋ РїР°Р»РёС‚СЂСѓ вЂ” СЃС‚Р°СЂС‹Рµ РЅРµРѕРЅРѕРІС‹Рµ С†РІРµС‚Р° СѓР±СЂР°РЅС‹',
-      'РџРѕРІС‹С€РµРЅС‹ РїСЂРѕРёР·РІРѕРґРёС‚РµР»СЊРЅРѕСЃС‚СЊ Рё СЃС‚Р°Р±РёР»СЊРЅРѕСЃС‚СЊ СЃР°Р№С‚Р°'
+      'В профилях появились персональные значки для особых пользователей',
+      'Проведён полный аудит и исправлены визуальные баги на мобильных и компьютерах',
+      'Все кнопки стали удобнее для нажатия пальцем',
+      'Улучшена работа модальных окон и порядок наложения слоёв',
+      'Полностью завершён переход на зимнюю палитру — старые неоновые цвета убраны',
+      'Повышены производительность и стабильность сайта'
     ]
   },
   {
     version: 'v1.8.0',
-    title: 'Р—РёРјРЅСЏСЏ РєРѕР»Р»РµРєС†РёСЏ',
+    title: 'Зимняя коллекция',
     date: '2026-11-30',
     items: [
-      'Р—РёРјРЅРёР№ СЂРµРґРёР·Р°Р№РЅ: Р»РµРґСЏРЅР°СЏ РїР°Р»РёС‚СЂР°, СЃРЅРµР¶РЅС‹Рµ С„РѕРЅС‹ Рё С‡Р°СЃС‚РёС†С‹',
-      'РќРѕРІР°СЏ РјРѕР±РёР»СЊРЅР°СЏ РЅР°РІРёРіР°С†РёСЏ РІРЅРёР·Сѓ СЌРєСЂР°РЅР°',
-      'РћР±РЅРѕРІР»РµРЅС‹ СЃРІРµС‡РµРЅРёСЏ Рё Р°РєС†РµРЅС‚С‹ РІРѕ РІСЃРµС… РєРѕРјРїРѕРЅРµРЅС‚Р°С…',
-      'РЈР±СЂР°РЅС‹ РѕС‚РґРµР»СЊРЅС‹Рµ РїСЂРѕРјРѕ-СЂР°Р·РґРµР»С‹ Рё Р»РёС€РЅРёРµ СЌР»РµРјРµРЅС‚С‹'
+      'Зимний редизайн: ледяная палитра, снежные фоны и частицы',
+      'Новая мобильная навигация внизу экрана',
+      'Обновлены свечения и акценты во всех компонентах',
+      'Убраны отдельные промо-разделы и лишние элементы'
     ]
   },
   {
@@ -2079,146 +2067,146 @@ const CHANGELOG = [
     title: 'GTA 6 Edition',
     date: '2026-11-17',
     items: [
-      'РџРѕР»РЅС‹Р№ СЂРµРґРёР·Р°Р№РЅ РІ СЃС‚РёР»Рµ Vice City (GTA 6)',
-      'РќРµРѕРЅРѕРІС‹Рµ С†РІРµС‚Р° Рё СЃРІРµС‡РµРЅРёСЏ',
-      'РќРѕРІС‹Рµ С„РѕРЅС‹ Рё С‡Р°СЃС‚РёС†С‹',
-      'РџРµСЂРµРєСЂР°С€РµРЅР° РёРіСЂР° Flappy Slush',
-      'РћР±РЅРѕРІР»РµРЅ С€СЂРёС„С‚ Р·Р°РіРѕР»РѕРІРєРѕРІ'
+      'Полный редизайн в стиле Vice City (GTA 6)',
+      'Неоновые цвета и свечения',
+      'Новые фоны и частицы',
+      'Перекрашена игра Flappy Slush',
+      'Обновлен шрифт заголовков'
     ]
   },
   {
     version: 'v1.6.0',
-    title: 'РћСЃРµРЅСЊ: РЅРѕРІС‹Рµ С„РёС€РєРё',
+    title: 'Осень: новые фишки',
     date: '2026-11-14',
     items: [
-      'Р“РµРЅРµСЂР°С‚РѕСЂ РєР°СЂС‚РѕС‡РµРє С‚РѕРІР°СЂРѕРІ РґР»СЏ Telegram вЂ” РєСЂР°СЃРёРІС‹Рµ РїРѕСЃС‚С‹ Рѕ РЅРѕРІРёРЅРєР°С…',
-      'Р‘РѕС‚-СѓРІРµРґРѕРјР»РµРЅРёСЏ Рѕ СЃС‚Р°С‚СѓСЃР°С… Р·Р°РєР°Р·РѕРІ РІ Telegram',
-      'РЈР±СЂР°РЅ РєРІРёР· РїРѕ РІРєСѓСЃР°Рј вЂ” РєР°С‚Р°Р»РѕРі СЃС‚Р°Р» Р±С‹СЃС‚СЂРµРµ Рё РїРѕРЅСЏС‚РЅРµРµ',
-      'РќРѕРІС‹Р№ С„СѓС‚РµСЂ: РєРЅРѕРїРєР° РјРёРЅРё-РёРіСЂС‹ Рё СЋСЂРёРґРёС‡РµСЃРєРёРµ СЃСЃС‹Р»РєРё',
-      'РњРµР»РєРёРµ РїСЂР°РІРєРё РІС‘СЂСЃС‚РєРё Рё РѕС‚СЃС‚СѓРїРѕРІ',
-      'РЈР»СѓС‡С€РµРЅС‹ С‚РµРєСЃС‚С‹ Рё РїРѕРґСЃРєР°Р·РєРё РІ РёРЅС‚РµСЂС„РµР№СЃРµ',
-      'РџРѕРІС‹С€РµРЅР° СЃС‚Р°Р±РёР»СЊРЅРѕСЃС‚СЊ СЂР°Р±РѕС‚С‹ СЃР°Р№С‚Р°'
+      'Генератор карточек товаров для Telegram — красивые посты о новинках',
+      'Бот-уведомления о статусах заказов в Telegram',
+      'Убран квиз по вкусам — каталог стал быстрее и понятнее',
+      'Новый футер: кнопка мини-игры и юридические ссылки',
+      'Мелкие правки вёрстки и отступов',
+      'Улучшены тексты и подсказки в интерфейсе',
+      'Повышена стабильность работы сайта'
     ]
   },
   {
     version: 'v1.5.0',
-    title: 'РџСЂРµРјРёСѓРј-РїРѕР»РёСЂРѕРІРєР°',
+    title: 'Премиум-полировка',
     date: '2026-11-12',
     items: [
-      'Р¤РёРЅР°Р»СЊРЅС‹Рµ РїСЂРµРјРёСѓРј-РѕР±РЅРѕРІР»РµРЅРёСЏ РёРЅС‚РµСЂС„РµР№СЃР°',
-      'РњРѕР±РёР»СЊРЅР°СЏ С€Р°РїРєР° Рё Р°РЅРёРјРёСЂРѕРІР°РЅРЅС‹Р№ Р±СѓСЂРіРµСЂ-РјРµРЅСЋ',
-      'Р¦РµРЅС‚СЂРёСЂРѕРІР°РЅРЅС‹Р№ hero-Р±Р°РЅРЅРµСЂ',
-      'РџРѕРґСЃРІРµС‚РєР° РєРЅРѕРїРєРё РїРѕРєСѓРїРєРё РїСЂРё РЅР°РІРµРґРµРЅРёРё РЅР° РєР°СЂС‚РѕС‡РєСѓ',
-      'РЎРµСЂРёСЏ РґРѕСЂР°Р±РѕС‚РѕРє РєР°СЂС‚РѕС‡РµРє Рё РІРёС‚СЂРёРЅС‹ РєР°С‚Р°Р»РѕРіР°',
-      'РћР±РЅРѕРІР»РµРЅС‹ С€Р°РїРєР° РїСЂРѕС„РёР»СЏ Рё Р»РёС‡РЅС‹Р№ РєР°Р±РёРЅРµС‚',
-      'РњРµР»РєРёРµ РёСЃРїСЂР°РІР»РµРЅРёСЏ РІС‘СЂСЃС‚РєРё РЅР° РјРѕР±РёР»СЊРЅС‹С…'
+      'Финальные премиум-обновления интерфейса',
+      'Мобильная шапка и анимированный бургер-меню',
+      'Центрированный hero-баннер',
+      'Подсветка кнопки покупки при наведении на карточку',
+      'Серия доработок карточек и витрины каталога',
+      'Обновлены шапка профиля и личный кабинет',
+      'Мелкие исправления вёрстки на мобильных'
     ]
   },
   {
     version: 'v1.4.1',
-    title: 'РўРѕС‡РµС‡РЅС‹Рµ СѓР»СѓС‡С€РµРЅРёСЏ',
+    title: 'Точечные улучшения',
     date: '2026-11-10',
     items: [
-      'РћР±РЅРѕРІР»РµРЅС‹ РєР°СЂС‚РѕС‡РєРё С‚РѕРІР°СЂРѕРІ Рё РІРёС‚СЂРёРЅР° РєР°С‚Р°Р»РѕРіР°',
-      'РћРїС‚РёРјРёР·РёСЂРѕРІР°РЅР° Р·Р°РіСЂСѓР·РєР° РёР·РѕР±СЂР°Р¶РµРЅРёР№ С‚РѕРІР°СЂРѕРІ',
-      'РЈР»СѓС‡С€РµРЅС‹ РѕС‚СЃС‚СѓРїС‹ Рё РІС‹СЂР°РІРЅРёРІР°РЅРёРµ РІ РІС‘СЂСЃС‚РєРµ',
-      'РЎРіР»Р°Р¶РµРЅС‹ Р°РЅРёРјР°С†РёРё РЅР°РІРµРґРµРЅРёСЏ РЅР° СЌР»РµРјРµРЅС‚С‹',
-      'РСЃРїСЂР°РІР»РµРЅС‹ РјРµР»РєРёРµ Р±Р°РіРё РѕС‚РѕР±СЂР°Р¶РµРЅРёСЏ РЅР° РјРѕР±РёР»СЊРЅС‹С…'
+      'Обновлены карточки товаров и витрина каталога',
+      'Оптимизирована загрузка изображений товаров',
+      'Улучшены отступы и выравнивание в вёрстке',
+      'Сглажены анимации наведения на элементы',
+      'Исправлены мелкие баги отображения на мобильных'
     ]
   },
   {
     version: 'v1.4.0',
-    title: 'Р РµРґРёР·Р°Р№РЅ Glass Noir В«РџРµСЂРІС‹Р№ РёРЅРµР№В»',
+    title: 'Редизайн Glass Noir «Первый иней»',
     date: '2026-11-05',
     items: [
-      'РќРѕРІР°СЏ С‚РµРјР°: СЃС‚РµРєР»СЏРЅРЅС‹Рµ РїРѕРІРµСЂС…РЅРѕСЃС‚Рё, СЏРЅС‚Р°СЂРЅС‹Р№ Р°РєС†РµРЅС‚, cold-blue',
-      'РђС‚РјРѕСЃС„РµСЂР°: РёСЃРєСЂС‹ Рё СЃРЅРµР¶РёРЅРєРё РЅР° Canvas',
-      'РџРѕР»РЅРѕСЃС‚СЊСЋ РѕР±РЅРѕРІР»РµРЅС‹ РІСЃРµ СЃС‚РёР»Рё РєРѕРјРїРѕРЅРµРЅС‚РѕРІ (base, header, catalog, cart, modal, toast, responsive)',
-      'Р Р°Р·РґРµР»СЊРЅС‹Рµ СЃС‚РёР»Рё РїРѕ РєРѕРјРїРѕРЅРµРЅС‚Р°Рј (css/ РїРѕ Р±Р»РѕРєР°Рј)',
-      'РЎС‚СЂР°РЅРёС†С‹ РґРѕРєСѓРјРµРЅС‚РѕРІ: СЃРѕРіР»Р°С€РµРЅРёРµ, РїРѕР»РёС‚РёРєР°, СЃРѕРіР»Р°СЃРёРµ',
-      'РџРµСЂРµСЂР°Р±РѕС‚Р°РЅР° С€Р°РїРєР° СЃР°Р№С‚Р° Рё РЅР°РІРёРіР°С†РёСЏ',
-      'РћР±РЅРѕРІР»РµРЅС‹ РјРѕРґР°Р»СЊРЅС‹Рµ РѕРєРЅР°: Р°РЅРёРјР°С†РёРё Рё Р·Р°С‚РµРјРЅРµРЅРёСЏ'
+      'Новая тема: стеклянные поверхности, янтарный акцент, cold-blue',
+      'Атмосфера: искры и снежинки на Canvas',
+      'Полностью обновлены все стили компонентов (base, header, catalog, cart, modal, toast, responsive)',
+      'Раздельные стили по компонентам (css/ по блокам)',
+      'Страницы документов: соглашение, политика, согласие',
+      'Переработана шапка сайта и навигация',
+      'Обновлены модальные окна: анимации и затемнения'
     ]
   },
   {
     version: 'v1.3.0',
-    title: 'РРіСЂР° Рё РїР°СЃС…Р°Р»РєРё',
+    title: 'Игра и пасхалки',
     date: '2026-10-27',
     items: [
-      'РњРёРЅРё-РёРіСЂР° Flappy Slush (canvas, СЃР°РјРѕРґРѕСЃС‚Р°С‚РѕС‡РЅР°СЏ СЃС‚СЂР°РЅРёС†Р°)',
-      'РЎРµРєСЂРµС‚РЅР°СЏ РєРЅРѕРїРєР° РІ С„СѓС‚РµСЂРµ: С‚СЂРё РєР»РёРєР° вЂ” Рё С‚С‹ РІ РёРіСЂРµ',
-      'РўРёР·РµСЂС‹ Р°РЅРѕРЅСЃРѕРІ С‡РµСЂРµР· РјРѕРґР°Р»СЊРЅРѕРµ РѕРєРЅРѕ',
-      'РЎС‚СЂР°РЅРёС†Р° С‚РѕРІР°СЂР° РІС‹РґРµР»РµРЅР° РІ РѕС‚РґРµР»СЊРЅС‹Р№ С„Р°Р№Р» вЂ” Р±С‹СЃС‚СЂРµРµ РѕС‚РєСЂС‹С‚РёРµ',
-      'РћРїС‚РёРјРёР·Р°С†РёСЏ Р·Р°РіСЂСѓР·РєРё РєР°С‚Р°Р»РѕРіР°'
+      'Мини-игра Flappy Slush (canvas, самодостаточная страница)',
+      'Секретная кнопка в футере: три клика — и ты в игре',
+      'Тизеры анонсов через модальное окно',
+      'Страница товара выделена в отдельный файл — быстрее открытие',
+      'Оптимизация загрузки каталога'
     ]
   },
   {
     version: 'v1.2.0',
-    title: 'РџРѕР»РёСЂРѕРІРєР° РєР°С‚Р°Р»РѕРіР°',
+    title: 'Полировка каталога',
     date: '2026-10-05',
     items: [
-      'РћР±РЅРѕРІР»РµРЅС‹ СЃС‚РёР»Рё РІСЃРµС… Р±Р»РѕРєРѕРІ: РєР°С‚Р°Р»РѕРі, РєРѕСЂР·РёРЅР°, РјРѕРґР°Р»РєРё, С‚РѕСЃС‚С‹',
-      'Р РµС„Р°РєС‚РѕСЂ С‚СѓР»С‚РёРїР° Р»РѕРіРѕС‚РёРїР°: СЃС‚РёР»Рё Рё РїРѕР·РёС†РёРѕРЅРёСЂРѕРІР°РЅРёРµ',
-      'РЈР»СѓС‡С€РµРЅС‹ С„РёР»СЊС‚СЂС‹ Рё СЃРѕСЂС‚РёСЂРѕРІРєР° РІ РєР°С‚Р°Р»РѕРіРµ',
-      'РСЃРїСЂР°РІР»РµРЅС‹ Р±Р°РіРё РѕС‚РѕР±СЂР°Р¶РµРЅРёСЏ С†РµРЅ РІ РєРѕСЂР·РёРЅРµ',
-      'Р”РѕСЂР°Р±РѕС‚Р°РЅР° С€Р°РїРєР° СЃР°Р№С‚Р° Рё РЅР°РІРёРіР°С†РёСЏ',
-      'РџР»Р°РІРЅС‹Рµ РїРѕСЏРІР»РµРЅРёСЏ РјРѕРґР°Р»СЊРЅС‹С… РѕРєРѕРЅ',
-      'РџСЂР°РІРєРё Р°РґР°РїС‚РёРІР° РґР»СЏ РїР»Р°РЅС€РµС‚РѕРІ',
-      'РЈСЃРєРѕСЂРµРЅР° РѕС‚СЂРёСЃРѕРІРєР° СЃРїРёСЃРєР° С‚РѕРІР°СЂРѕРІ'
+      'Обновлены стили всех блоков: каталог, корзина, модалки, тосты',
+      'Рефактор тултипа логотипа: стили и позиционирование',
+      'Улучшены фильтры и сортировка в каталоге',
+      'Исправлены баги отображения цен в корзине',
+      'Доработана шапка сайта и навигация',
+      'Плавные появления модальных окон',
+      'Правки адаптива для планшетов',
+      'Ускорена отрисовка списка товаров'
     ]
   },
   {
     version: 'v1.1.0',
-    title: 'РџСЂРѕС„РёР»СЊ Рё РґРѕРєСѓРјРµРЅС‚С‹',
+    title: 'Профиль и документы',
     date: '2026-08-03',
     items: [
-      'РџСЂРѕС„РёР»СЊ РїРѕРєСѓРїР°С‚РµР»СЏ: Р°РІР°С‚Р°СЂРєРё, С€Р°РїРєР° РїСЂРѕС„РёР»СЏ, РІС‹Р±РѕСЂ Р±Р°РЅРЅРµСЂР°',
-      'Р РµС„РµСЂР°Р»СЊРЅР°СЏ СЃРёСЃС‚РµРјР°',
-      'РљР°С‚Р°Р»РѕРі С‚РѕРІР°СЂРѕРІ СЃ СЃРµСЂРІРµСЂР°: РєР°С‚РµРіРѕСЂРёРё Рё С„РёР»СЊС‚СЂС‹',
-      'РР·Р±СЂР°РЅРЅРѕРµ Рё РЅРµРґР°РІРЅРёРµ РїСЂРѕСЃРјРѕС‚СЂС‹',
-      'Р”РѕСЂР°Р±РѕС‚РєР° РјРѕРґР°Р»СЊРЅС‹С… РѕРєРѕРЅ Рё С€Р°РїРєРё СЃР°Р№С‚Р°',
-      'РЈР»СѓС‡С€РµРЅРёСЏ РІС…РѕРґР° РїРѕ Telegram Рё С…СЂР°РЅРµРЅРёСЏ РїСЂРѕС„РёР»СЏ',
-      'РџСЂР°РІРєРё С‚РµРєСЃС‚РѕРІ Рё РѕРїРёСЃР°РЅРёР№ РІ РёРЅС‚РµСЂС„РµР№СЃРµ'
+      'Профиль покупателя: аватарки, шапка профиля, выбор баннера',
+      'Реферальная система',
+      'Каталог товаров с сервера: категории и фильтры',
+      'Избранное и недавние просмотры',
+      'Доработка модальных окон и шапки сайта',
+      'Улучшения входа по Telegram и хранения профиля',
+      'Правки текстов и описаний в интерфейсе'
     ]
   },
   {
     version: 'v1.0.2',
-    title: 'РџСѓР±Р»РёРєР°С†РёСЏ РЅР° РґРѕРјРµРЅРµ',
+    title: 'Публикация на домене',
     date: '2026-07-15',
     items: [
-      'РќР°СЃС‚СЂРѕР№РєР° РїСѓР±Р»РёРєР°С†РёРё РЅР° GitHub Pages',
-      'РџРѕРґРєР»СЋС‡РµРЅРёРµ РґРѕРјРµРЅР° СЃР°Р№С‚Р°',
-      'Р¤РёРЅР°Р»СЊРЅС‹Рµ РїСЂР°РІРєРё СЃС‚РёР»РµР№ Рё СЃРєСЂРёРїС‚РѕРІ',
-      'РџСЂРѕРІРµСЂРєР° РєРѕСЂР·РёРЅС‹ Рё Р·Р°РєР°Р·Р° РїРѕСЃР»Рµ СЂРµР»РёР·Р°',
-      'РћР±РЅРѕРІР»РµРЅРёРµ С‚РµРєСЃС‚РѕРІ Рё РѕРїРёСЃР°РЅРёР№'
+      'Настройка публикации на GitHub Pages',
+      'Подключение домена сайта',
+      'Финальные правки стилей и скриптов',
+      'Проверка корзины и заказа после релиза',
+      'Обновление текстов и описаний'
     ]
   },
   {
     version: 'v1.0.1',
-    title: 'РЎС‚Р°Р±РёР»РёР·Р°С†РёСЏ СЂРµР»РёР·Р°',
+    title: 'Стабилизация релиза',
     date: '2026-07-14',
     items: [
-      'РСЃРїСЂР°РІР»РµРЅРёСЏ РІ РєРѕСЂР·РёРЅРµ Рё РѕС„РѕСЂРјР»РµРЅРёРё Р·Р°РєР°Р·Р°',
-      'РџРѕР»РёСЂРѕРІРєР° Р°РЅРёРјР°С†РёР№ Рё РїРµСЂРµС…РѕРґРѕРІ',
-      'РџСЂР°РІРєРё Р°РґР°РїС‚РёРІР° РЅР° РјРѕР±РёР»СЊРЅС‹С…',
-      'РСЃРїСЂР°РІР»РµРЅС‹ Р±Р°РіРё РєР°С‚Р°Р»РѕРіР° Рё РєР°СЂС‚РѕС‡РµРє',
-      'РЈСЃРєРѕСЂРµРЅРёРµ Р·Р°РіСЂСѓР·РєРё СЃС‚СЂР°РЅРёС†С‹',
-      'РЈР»СѓС‡С€РµРЅРёРµ С‚РµРєСЃС‚РѕРІ РёРЅС‚РµСЂС„РµР№СЃР°'
+      'Исправления в корзине и оформлении заказа',
+      'Полировка анимаций и переходов',
+      'Правки адаптива на мобильных',
+      'Исправлены баги каталога и карточек',
+      'Ускорение загрузки страницы',
+      'Улучшение текстов интерфейса'
     ]
   },
   {
     version: 'v1.0.0',
-    title: 'Р—Р°РїСѓСЃРє РјР°РіР°Р·РёРЅР°',
+    title: 'Запуск магазина',
     date: '2026-07-13',
     items: [
-      'РџРµСЂРІС‹Р№ СЂРµР»РёР· РІРёС‚СЂРёРЅС‹: РєР°С‚Р°Р»РѕРі, РєР°СЂС‚РѕС‡РєРё С‚РѕРІР°СЂРѕРІ, РєРѕСЂР·РёРЅР°',
-      'РћС„РѕСЂРјР»РµРЅРёРµ Р·Р°РєР°Р·Р° РѕРЅР»Р°Р№РЅ РІ РїР°СЂСѓ РєР»РёРєРѕРІ',
-      'Р’РѕР·СЂР°СЃС‚РЅС‹Рµ РІРѕСЂРѕС‚Р° 18+ РЅР° РІСЃРµС… СЃС‚СЂР°РЅРёС†Р°С…',
-      'РџСЂРѕРјРѕРєРѕРґС‹ Рё С‚РѕСЃС‚С‹-СѓРІРµРґРѕРјР»РµРЅРёСЏ',
-      'CSS-Р°СЂС…РёС‚РµРєС‚СѓСЂР°: СЃС‚РёР»Рё СЂР°Р·Р±РёС‚С‹ РїРѕ РєРѕРјРїРѕРЅРµРЅС‚Р°Рј (base, header, catalog, cart, modal, toast, responsive)',
-      'РђРґР°РїС‚РёРІРЅР°СЏ РІС‘СЂСЃС‚РєР° Рё РјРѕР±РёР»СЊРЅРѕРµ Р±СѓСЂРіРµСЂ-РјРµРЅСЋ',
-      'РЎС‚СЂР°РЅРёС†Р° РїРѕР»СЊР·РѕРІР°С‚РµР»СЊСЃРєРѕРіРѕ СЃРѕРіР»Р°С€РµРЅРёСЏ',
-      'Р—Р°РіСЂСѓР·РєР° С‚РѕРІР°СЂРѕРІ Рё С†РµРЅ РЅР°РїСЂСЏРјСѓСЋ СЃ СЃРµСЂРІРµСЂР°'
+      'Первый релиз витрины: каталог, карточки товаров, корзина',
+      'Оформление заказа онлайн в пару кликов',
+      'Возрастные ворота 18+ на всех страницах',
+      'Промокоды и тосты-уведомления',
+      'CSS-архитектура: стили разбиты по компонентам (base, header, catalog, cart, modal, toast, responsive)',
+      'Адаптивная вёрстка и мобильное бургер-меню',
+      'Страница пользовательского соглашения',
+      'Загрузка товаров и цен напрямую с сервера'
     ]
   }
 ];
@@ -2231,13 +2219,13 @@ function renderChangelog() {
   const currentVersion = CHANGELOG[0].version;
   changelogTimeline.innerHTML = CHANGELOG.map(function (entry, i) {
     const isCurrent = entry.version === currentVersion;
-    const badge = isCurrent ? '<span class="changelog-item__badge">С‚РµРєСѓС‰Р°СЏ РІРµСЂСЃРёСЏ</span>' : '';
+    const badge = isCurrent ? '<span class="changelog-item__badge">текущая версия</span>' : '';
     const items = entry.items.map(function (it) { return '<li>' + it + '</li>'; }).join('');
     return (
       '<article class="changelog-item' + (isCurrent ? ' changelog-item--current' : '') + '" style="--reveal-delay:' + (i * 90) + 'ms">' +
         '<span class="changelog-item__dot" aria-hidden="true"></span>' +
         '<div class="changelog-item__body">' +
-          '<h3 class="changelog-item__version">' + entry.version + ' вЂ” ' + entry.title + badge + '</h3>' +
+          '<h3 class="changelog-item__version">' + entry.version + ' — ' + entry.title + badge + '</h3>' +
           '<time class="changelog-item__date" datetime="' + entry.date + '">' + entry.date + '</time>' +
           '<ul class="changelog-item__list">' + items + '</ul>' +
         '</div>' +
@@ -2246,7 +2234,7 @@ function renderChangelog() {
   }).join('');
 }
 
-// РџР»Р°РІРЅРѕРµ РїРѕСЏРІР»РµРЅРёРµ Р·Р°РїРёСЃРµР№ РїСЂРё РїСЂРѕРєСЂСѓС‚РєРµ РІРЅСѓС‚СЂРё РјРѕРґР°Р»РєРё
+// Плавное появление записей при прокрутке внутри модалки
 function initChangelogReveal() {
   if (changelogObserver) changelogObserver.disconnect();
   const items = changelogTimeline.querySelectorAll('.changelog-item');
@@ -2265,7 +2253,7 @@ function initChangelogReveal() {
   items.forEach(function (el) { changelogObserver.observe(el); });
 }
 
-// РџСЂРё РєР°Р¶РґРѕРј РѕС‚РєСЂС‹С‚РёРё вЂ” РїСЂРѕРёРіСЂС‹РІР°РµРј Р°РЅРёРјР°С†РёРё Р·Р°РЅРѕРІРѕ
+// При каждом открытии — проигрываем анимации заново
 function resetChangelogReveal() {
   changelogTimeline.querySelectorAll('.changelog-item').forEach(function (el) {
     el.classList.remove('is-visible');
@@ -2274,7 +2262,7 @@ function resetChangelogReveal() {
 
 const footerVersionLabel = document.getElementById('footerVersionLabel');
 if (footerVersionLabel) {
-  footerVersionLabel.textContent = 'Р’РµСЂСЃРёСЏ ' + CHANGELOG[0].version.replace(/^v/, '') + ' В· РСЃС‚РѕСЂРёСЏ РѕР±РЅРѕРІР»РµРЅРёР№';
+  footerVersionLabel.textContent = 'Версия ' + CHANGELOG[0].version.replace(/^v/, '') + ' · История обновлений';
 }
 
 document.getElementById('changelogBtn').addEventListener('click', function () {
@@ -2313,7 +2301,7 @@ document.getElementById('togglePassword').addEventListener('click', function() {
   const isPassword = input.type === 'password';
   input.type = isPassword ? 'text' : 'password';
   this.innerHTML = isPassword ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
-  this.setAttribute('aria-label', isPassword ? 'РЎРєСЂС‹С‚СЊ РїР°СЂРѕР»СЊ' : 'РџРѕРєР°Р·Р°С‚СЊ РїР°СЂРѕР»СЊ');
+  this.setAttribute('aria-label', isPassword ? 'Скрыть пароль' : 'Показать пароль');
 });
 
 document.querySelectorAll('.auth-field input').forEach(input => {
@@ -2322,7 +2310,7 @@ document.querySelectorAll('.auth-field input').forEach(input => {
   input.addEventListener('input', () => { input.closest('.auth-field').classList.remove('error'); input.removeAttribute('aria-invalid'); });
 });
 
-document.getElementById('forgotPasswordLink').addEventListener('click', (e) => { e.preventDefault(); showToast('РќР°РїРёС€РёС‚Рµ РІ РЅР°С€ Telegram вЂ” РїРѕРјРѕР¶РµРј РІРѕСЃСЃС‚Р°РЅРѕРІРёС‚СЊ РїР°СЂРѕР»СЊ', 'info'); });
+document.getElementById('forgotPasswordLink').addEventListener('click', (e) => { e.preventDefault(); showToast('Напишите в наш Telegram — поможем восстановить пароль', 'info'); });
 
 document.getElementById('profileLogout').addEventListener('click', () => {
   localStorage.removeItem('user_telegram'); localStorage.removeItem(USER_CACHE_KEY);
@@ -2330,7 +2318,7 @@ document.getElementById('profileLogout').addEventListener('click', () => {
   profileLoadedAt = 0;
   profileOrdersDirty = false;
   updateProfileUI();
-  profileModalCtrl.closeFn(); showToast('Р’С‹ РІС‹С€Р»Рё РёР· РїСЂРѕС„РёР»СЏ', 'info');
+  profileModalCtrl.closeFn(); showToast('Вы вышли из профиля', 'info');
 });
 
 document.getElementById('avatarEditBtn').addEventListener('click', openAvatarModal);
@@ -2346,13 +2334,13 @@ document.getElementById('favoritesToggle').addEventListener('click', openFavorit
 document.getElementById('clearCartBtn').addEventListener('click', clearCart);
 
 // =============================================
-// ===== Р¤РћР РњРђ Р—РђРљРђР—Рђ =====
+// ===== ФОРМА ЗАКАЗА =====
 // =============================================
 const orderForm = document.getElementById('orderForm');
 const orderMessage = document.getElementById('orderMessage');
 
 document.getElementById('checkoutBtn').addEventListener('click', () => {
-  if (cart.length === 0) return showToast('РљРѕСЂР·РёРЅР° РїСѓСЃС‚Р°. Р”РѕР±Р°РІСЊС‚Рµ С‚РѕРІР°СЂС‹.', 'error');
+  if (cart.length === 0) return showToast('Корзина пуста. Добавьте товары.', 'error');
   if (currentUser && currentUser.telegram) document.getElementById('orderTelegram').value = '@' + currentUser.telegram;
   orderIdempotencyKey = null;
   showModal(document.getElementById('orderModal'));
@@ -2365,7 +2353,7 @@ orderForm.addEventListener('submit', async (e) => {
   const orderConsent = document.getElementById('orderConsent');
   if (orderConsent && !orderConsent.checked) {
     orderMessage.style.display = 'block';
-    orderMessage.textContent = 'РќРµРѕР±С…РѕРґРёРјРѕ СЃРѕРіР»Р°СЃРёРµ РЅР° РѕР±СЂР°Р±РѕС‚РєСѓ РїРµСЂСЃРѕРЅР°Р»СЊРЅС‹С… РґР°РЅРЅС‹С….';
+    orderMessage.textContent = 'Необходимо согласие на обработку персональных данных.';
     orderMessage.style.color = '#e74c3c';
     return;
   }
@@ -2374,7 +2362,7 @@ orderForm.addEventListener('submit', async (e) => {
   const telegramRaw = document.getElementById('orderTelegram').value.trim();
   const comment = document.getElementById('orderComment').value.trim();
 
-  if (!name) { orderMessage.style.display = 'block'; orderMessage.textContent = 'РџРѕР¶Р°Р»СѓР№СЃС‚Р°, СѓРєР°Р¶РёС‚Рµ РёРјСЏ.'; orderMessage.style.color = '#e74c3c'; return; }
+  if (!name) { orderMessage.style.display = 'block'; orderMessage.textContent = 'Пожалуйста, укажите имя.'; orderMessage.style.color = '#e74c3c'; return; }
   
   const telegramClean = Utils.normalizeTelegramUsername(telegramRaw);
   const telegramErr = Utils.validateTelegramUsername(telegramClean);
@@ -2382,7 +2370,7 @@ orderForm.addEventListener('submit', async (e) => {
   
   const telegramForServer = '@' + telegramClean;
   const submitBtn = document.getElementById('orderSubmit');
-  submitBtn.disabled = true; submitBtn.textContent = 'РћС‚РїСЂР°РІРєР°...';
+  submitBtn.disabled = true; submitBtn.textContent = 'Отправка...';
 
   if (!orderIdempotencyKey) orderIdempotencyKey = Utils.generateUUID();
 
@@ -2394,9 +2382,9 @@ orderForm.addEventListener('submit', async (e) => {
 
   try {
     const response = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: orderData }) });
-    if (!response.ok) { const errData = await response.json(); throw new Error(errData.error || 'РћС€РёР±РєР° РѕС‚РїСЂР°РІРєРё Р·Р°РєР°Р·Р°'); }
+    if (!response.ok) { const errData = await response.json(); throw new Error(errData.error || 'Ошибка отправки заказа'); }
 
-    orderMessage.style.display = 'block'; orderMessage.textContent = 'Р—Р°РєР°Р· СѓСЃРїРµС€РЅРѕ РѕС‚РїСЂР°РІР»РµРЅ! РњС‹ СЃРІСЏР¶РµРјСЃСЏ СЃ РІР°РјРё РІ Telegram.'; orderMessage.style.color = '#2ecc71';
+    orderMessage.style.display = 'block'; orderMessage.textContent = 'Заказ успешно отправлен! Мы свяжемся с вами в Telegram.'; orderMessage.style.color = '#2ecc71';
 
     setTimeout(() => {
       cart = []; appliedPromo = null; discountPercent = 0; orderIdempotencyKey = null;
@@ -2404,13 +2392,13 @@ orderForm.addEventListener('submit', async (e) => {
       saveCartToStorage(); updateCartUI(); closeCart(); orderModalCtrl.closeFn(); orderForm.reset();
       orderMessage.style.display = 'none'; promoInput.value = ''; promoInput.disabled = false;
       applyPromoBtn.disabled = false; promoMessage.textContent = '';
-      showToast('Р—Р°РєР°Р· РѕС„РѕСЂРјР»РµРЅ! РЎРїР°СЃРёР±Рѕ!', 'success');
+      showToast('Заказ оформлен! Спасибо!', 'success');
       if (currentUser && currentUser.telegram) loadUserProfile(currentUser.telegram);
     }, 2000);
   } catch (error) {
-    orderMessage.style.display = 'block'; orderMessage.textContent = `РћС€РёР±РєР°: ${error.message || 'РќРµРёР·РІРµСЃС‚РЅР°СЏ РѕС€РёР±РєР°'}. РџРѕРїСЂРѕР±СѓР№С‚Рµ РїРѕР·Р¶Рµ.`; orderMessage.style.color = '#e74c3c';
+    orderMessage.style.display = 'block'; orderMessage.textContent = `Ошибка: ${error.message || 'Неизвестная ошибка'}. Попробуйте позже.`; orderMessage.style.color = '#e74c3c';
   } finally {
-    submitBtn.disabled = false; submitBtn.textContent = 'РћС‚РїСЂР°РІРёС‚СЊ Р·Р°РєР°Р·';
+    submitBtn.disabled = false; submitBtn.textContent = 'Отправить заказ';
   }
 });
 
@@ -2418,7 +2406,7 @@ applyPromoBtn.addEventListener('click', applyPromo);
 promoInput.addEventListener('keypress', e => { if (e.key === 'Enter') applyPromo(); });
 
 // =============================================
-// ===== Р‘РЈР Р“Р•Р  =====
+// ===== БУРГЕР =====
 // =============================================
 const burger = document.getElementById('burgerBtn');
 const mobileMenu = document.getElementById('mobileMenu');
@@ -2465,7 +2453,7 @@ document.querySelectorAll('.faq__question').forEach(question => {
 });
 
 // =============================================
-// ===== РџРђРЎРҐРђР›РљРђ РќРђ Р›РћР“РћРўРРџР• =====
+// ===== ПАСХАЛКА НА ЛОГОТИПЕ =====
 // =============================================
 document.addEventListener('DOMContentLoaded', function() {
   const logo = document.querySelector('.logo'); if (!logo) return;
@@ -2482,11 +2470,11 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // =============================================
-// ===== РђРўРњРћРЎР¤Р•Р Рђ: Р—РРњРќРР• Р§РђРЎРўРР¦Р« =====
+// ===== АТМОСФЕРА: ЗИМНИЕ ЧАСТИЦЫ =====
 // =============================================
-// В«Р—РёРјРЅСЏСЏ РєРѕР»Р»РµРєС†РёСЏВ»: СЃРІРµС‚Р»С‹Рµ Р»РµРґСЏРЅС‹Рµ РёСЃРєСЂС‹ РїРѕРґРЅРёРјР°СЋС‚СЃСЏ,
-// СЃРЅРµР¶РёРЅРєРё РѕСЃРµРґР°СЋС‚. РџСЂРµРєРѕРјРїРёР»РёСЂРѕРІР°РЅРЅС‹Рµ СЃРїСЂР°Р№С‚С‹
-// (РіСЂР°РґРёРµРЅС‚ СЂРёСЃСѓРµС‚СЃСЏ РѕРґРёРЅ СЂР°Р·), DPR <= 2, РїР°СѓР·Р° РЅР° СЃРєСЂС‹С‚РѕР№ РІРєР»Р°РґРєРµ.
+// «Зимняя коллекция»: светлые ледяные искры поднимаются,
+// снежинки оседают. Прекомпилированные спрайты
+// (градиент рисуется один раз), DPR <= 2, пауза на скрытой вкладке.
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -2499,7 +2487,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
   var dpr = 1, w = 0, h = 0, particles = [], rafId = null, lastT = 0, sizeDirty = true;
 
-  // РЎРїСЂР°Р№С‚: СЂР°РґРёР°Р»СЊРЅС‹Р№ РіСЂР°РґРёРµРЅС‚ РѕРґРЅРѕРіРѕ С†РІРµС‚Р° (С‚С‘РїР»Р°СЏ РёСЃРєСЂР° / С…РѕР»РѕРґРЅР°СЏ СЃРЅРµР¶РёРЅРєР°)
+  // Спрайт: радиальный градиент одного цвета (тёплая искра / холодная снежинка)
   function makeSprite(r, g, b) {
     var s = document.createElement('canvas');
     s.width = s.height = 28;
@@ -2512,7 +2500,7 @@ document.addEventListener('DOMContentLoaded', function() {
     c.fillRect(0, 0, 28, 28);
     return s;
   }
-  // Р—РёРјРЅСЏСЏ РјРµС‚РµР»СЊ: Р»РµРґСЏРЅС‹Рµ РёСЃРєСЂС‹ вЂ” РІРІРµСЂС…, СЃРЅРµР¶РёРЅРєРё вЂ” РІРЅРёР·
+  // Зимняя метель: ледяные искры — вверх, снежинки — вниз
   var sparkSprite = makeSprite(199, 232, 245);
   var snowSprite = makeSprite(240, 250, 255);
 
@@ -2526,7 +2514,7 @@ document.addEventListener('DOMContentLoaded', function() {
       baseAlpha: 0.14 + Math.random() * 0.3,
       phase: Math.random() * Math.PI * 2,
       twinkle: 0.5 + Math.random() * 1.4,
-      // СЃРєРѕСЂРѕСЃС‚СЊ px/c; СЃРЅРµРі РїР°РґР°РµС‚, РёСЃРєСЂС‹ РїРѕРґРЅРёРјР°СЋС‚СЃСЏ
+      // скорость px/c; снег падает, искры поднимаются
       vy: isSnow ? 10 + Math.random() * 16 : -(7 + Math.random() * 12),
       vx: isSnow ? (Math.random() - 0.5) * 7 : (Math.random() - 0.5) * 5
     };
@@ -2539,7 +2527,7 @@ document.addEventListener('DOMContentLoaded', function() {
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var target = Math.min(Math.round((w * h) / 30000), 36); // СЂРµРґРєРѕ вЂ” С‚РѕР»СЊРєРѕ Р°С‚РјРѕСЃС„РµСЂР°
+    var target = Math.min(Math.round((w * h) / 30000), 36); // редко — только атмосфера
     particles.length = 0;
     for (var i = 0; i < target; i++) particles.push(spawn(true));
   }
@@ -2548,7 +2536,7 @@ document.addEventListener('DOMContentLoaded', function() {
     rafId = null;
     if (sizeDirty) { resize(); sizeDirty = false; }
     if (!lastT) lastT = t;
-    var dt = Math.min((t - lastT) / 1000, 0.05); // РїСЂС‹Р¶РєРё С„РѕРєСѓСЃР° РІРєР»Р°РґРєРё РЅРµ СЃРЅРѕСЃРёС‚ С‡Р°СЃС‚РёС†С‹ РІ РѕС‚СЂС‹РІ
+    var dt = Math.min((t - lastT) / 1000, 0.05); // прыжки фокуса вкладки не сносит частицы в отрыв
     lastT = t;
 
     ctx.clearRect(0, 0, w, h);
@@ -2556,7 +2544,7 @@ document.addEventListener('DOMContentLoaded', function() {
       var p = particles[i];
       p.y += p.vy * dt;
       p.x += p.vx * dt + Math.sin(p.phase += p.twinkle * dt) * 6 * dt;
-      // РїРµСЂРµСЂРѕР¶РґРµРЅРёРµ Р·Р° РєР°РґСЂРѕРј СЌРєСЂР°РЅР°
+      // перерождение за кадром экрана
       if (p.y < -20 || p.y > h + 20) {
         particles[i] = spawn(false);
         continue;
@@ -2593,13 +2581,13 @@ document.addEventListener('DOMContentLoaded', function() {
 })();
 
 // =============================================
-// ===== РЎРџOTLIGHT + 3D-TILT РљРђР РўРћР§Р•Рљ (Glass Noir) =====
+// ===== СПOTLIGHT + 3D-TILT КАРТОЧЕК (Glass Noir) =====
 // =============================================
-// РћР±РЅРѕРІР»СЏРµС‚ --mx/--my РґР»СЏ РїРѕРґСЃРІРµС‚РєРё, СЃР»РµРґСѓСЋС‰РµР№ Р·Р° РєСѓСЂСЃРѕСЂРѕРј,
-// Рё --tilt-x/--tilt-y РґР»СЏ Р»С‘РіРєРѕРіРѕ 3D-РЅР°РєР»РѕРЅР° РєР°СЂС‚РѕС‡РєРё.
-// Р”РµР»РµРіРёСЂРѕРІР°РЅРёРµ вЂ” СЂР°Р±РѕС‚Р°РµС‚ Рё РґР»СЏ РґРёРЅР°РјРёС‡РµСЃРєРё СЃРѕР·РґР°РЅРЅС‹С… РєР°СЂС‚РѕС‡РµРє.
-// РќР°РєР»РѕРЅ РІРєР»СЋС‡Р°РµС‚СЃСЏ С‚РѕР»СЊРєРѕ РґР»СЏ С‚РѕС‡РЅРѕРіРѕ СѓРєР°Р·Р°С‚РµР»СЏ (РјС‹С€СЊ/С‚СЂРµРєРїР°Рґ)
-// Рё РѕС‚РєР»СЋС‡Р°РµС‚СЃСЏ РїСЂРё prefers-reduced-motion: reduce.
+// Обновляет --mx/--my для подсветки, следующей за курсором,
+// и --tilt-x/--tilt-y для лёгкого 3D-наклона карточки.
+// Делегирование — работает и для динамически созданных карточек.
+// Наклон включается только для точного указателя (мышь/трекпад)
+// и отключается при prefers-reduced-motion: reduce.
 const TILT_MAX_DEG = 7;
 const tiltAllowed = window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
   !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2622,15 +2610,15 @@ document.addEventListener('pointermove', function (e) {
     if (!tiltAllowed) return;
     if (tiltActiveCard && tiltActiveCard !== card) resetCardTilt(tiltActiveCard);
     tiltActiveCard = card;
-    // РљСѓСЂСЃРѕСЂ РІ С†РµРЅС‚СЂРµ в†’ 0deg, Сѓ РєСЂР°С‘РІ в†’ РґРѕ В±TILT_MAX_DEG.
-    // Р—РЅР°РєРё РїРѕРґРѕР±СЂР°РЅС‹ С‚Р°Рє, С‡С‚Рѕ РєР°СЂС‚РѕС‡РєР° РЅР°РєР»РѕРЅСЏРµС‚СЃСЏ В«РїРѕРґВ» РєСѓСЂСЃРѕСЂ.
+    // Курсор в центре → 0deg, у краёв → до ±TILT_MAX_DEG.
+    // Знаки подобраны так, что карточка наклоняется «под» курсор.
     var nx = (px / rect.width) - 0.5;
     var ny = (py / rect.height) - 0.5;
     card.style.setProperty('--tilt-x', (-ny * TILT_MAX_DEG * 2).toFixed(2) + 'deg');
     card.style.setProperty('--tilt-y', (nx * TILT_MAX_DEG * 2).toFixed(2) + 'deg');
 }, { passive: true });
 
-// РЈС…РѕРґ РєСѓСЂСЃРѕСЂР° СЃ РєР°СЂС‚РѕС‡РєРё вЂ” РїР»Р°РІРЅРѕ РІРѕР·РІСЂР°С‰Р°РµРј СЂРѕРІРЅСѓСЋ РїР»РѕСЃРєРѕСЃС‚СЊ
+// Уход курсора с карточки — плавно возвращаем ровную плоскость
 document.addEventListener('pointerout', function (e) {
     var card = e.target.closest ? e.target.closest('.product-card') : null;
     if (!card || (e.relatedTarget && card.contains(e.relatedTarget))) return;
@@ -2639,7 +2627,7 @@ document.addEventListener('pointerout', function (e) {
 });
 
 // =============================================
-// ===== 3D-TILT РџР РћР¤РР›Р¬РќРћР“Рћ РџРђРЎРџРћР РўРђ =====
+// ===== 3D-TILT ПРОФИЛЬНОГО ПАСПОРТА =====
 // =============================================
 const PROFILE_TILT_MAX_DEG = 2.5;
 const profileTiltAllowed = window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
@@ -2669,11 +2657,11 @@ if (profileModalEl && profileContentEl && profileTiltAllowed) {
 }
 
 // =============================================
-// ===== SCROLL REVEAL (РїРѕСЏРІР»РµРЅРёРµ РїСЂРё СЃРєСЂРѕР»Р»Рµ) =====
+// ===== SCROLL REVEAL (появление при скролле) =====
 // =============================================
-// РљР°СЂС‚РѕС‡РєРё С‚РѕРІР°СЂРѕРІ, Р±Р»РѕРєРё В«Рћ РЅР°СЃВ» Рё Р·Р°РіРѕР»РѕРІРєРё СЃРµРєС†РёР№ РїР»Р°РІРЅРѕ РїСЂРѕСЏРІР»СЏСЋС‚СЃСЏ,
-// РєРѕРіРґР° РїРѕРїР°РґР°СЋС‚ РІ СЌРєСЂР°РЅ (IntersectionObserver), СЃ РєР°СЃРєР°РґРЅРѕР№ Р·Р°РґРµСЂР¶РєРѕР№
-// РІРЅСѓС‚СЂРё СЂСЏРґР°. РџСЂРё prefers-reduced-motion РІСЃС‘ РѕСЃС‚Р°С‘С‚СЃСЏ РІРёРґРёРјС‹Рј Р±РµР· Р°РЅРёРјР°С†РёР№.
+// Карточки товаров, блоки «О нас» и заголовки секций плавно проявляются,
+// когда попадают в экран (IntersectionObserver), с каскадной задержкой
+// внутри ряда. При prefers-reduced-motion всё остаётся видимым без анимаций.
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const revealObserver = ('IntersectionObserver' in window) && !prefersReducedMotion
@@ -2687,15 +2675,15 @@ const revealObserver = ('IntersectionObserver' in window) && !prefersReducedMoti
   : null;
 
 function revealElement(el) {
-  // РљР°СЃРєР°Рґ: РёРЅРґРµРєСЃ СЃСЂРµРґРё .reveal-СЃРѕСЃРµРґРµР№ РґР°С‘С‚ Р·Р°РґРµСЂР¶РєСѓ РїРѕСЏРІР»РµРЅРёСЏ
+  // Каскад: индекс среди .reveal-соседей даёт задержку появления
   const siblings = el.parentElement
     ? Array.prototype.filter.call(el.parentElement.children, c => c.classList && c.classList.contains('reveal'))
     : [];
   const idx = siblings.indexOf(el);
   if (idx > 0) el.style.transitionDelay = Math.min(idx * 70, 350) + 'ms';
   el.classList.add('reveal--visible');
-  // РџРѕСЃР»Рµ Р°РЅРёРјР°С†РёРё СЃРЅРёРјР°РµРј reveal-РєР»Р°СЃСЃС‹: РІРѕР·РІСЂР°С‰Р°РµРј СЌР»РµРјРµРЅС‚Сѓ РµРіРѕ
-  // СЃРѕР±СЃС‚РІРµРЅРЅС‹Рµ transition (С…РѕРІРµСЂС‹ РєР°СЂС‚РѕС‡РµРє Рё С‚.Рї.)
+  // После анимации снимаем reveal-классы: возвращаем элементу его
+  // собственные transition (ховеры карточек и т.п.)
   let done = false;
   const finish = () => {
     if (done) return; done = true;
@@ -2703,11 +2691,11 @@ function revealElement(el) {
     el.style.transitionDelay = '';
   };
   el.addEventListener('transitionend', finish, { once: true });
-  setTimeout(finish, 900); // С„РѕР»Р±СЌРє, РµСЃР»Рё transitionend РЅРµ СЃСЂР°Р±РѕС‚Р°Р»
+  setTimeout(finish, 900); // фолбэк, если transitionend не сработал
 }
 
-// РќР°РІРµС€РёРІР°РµС‚ РЅР°Р±Р»СЋРґРµРЅРёРµ РЅР° РІСЃРµ СЃРєСЂС‹С‚С‹Рµ .reveal РІ РѕР±Р»Р°СЃС‚Рё (РёР»Рё РІ РґРѕРєСѓРјРµРЅС‚Рµ).
-// Р’С‹Р·С‹РІР°РµС‚СЃСЏ РЅР° СЃС‚Р°СЂС‚Рµ Рё РїРѕСЃР»Рµ РєР°Р¶РґРѕР№ РїРµСЂРµСЂРёСЃРѕРІРєРё РєР°С‚Р°Р»РѕРіР°.
+// Навешивает наблюдение на все скрытые .reveal в области (или в документе).
+// Вызывается на старте и после каждой перерисовки каталога.
 function observeReveals(root) {
   const scope = root || document;
   if (!revealObserver) {
@@ -2718,13 +2706,13 @@ function observeReveals(root) {
 }
 
 function initScrollReveal() {
-  if (prefersReducedMotion) return; // Р±РµР· РґРІРёР¶РµРЅРёСЏ вЂ” РЅРёС‡РµРіРѕ РЅРµ РїСЂСЏС‡РµРј
+  if (prefersReducedMotion) return; // без движения — ничего не прячем
   document.querySelectorAll('.about__card, .section-title').forEach(el => el.classList.add('reveal'));
   observeReveals();
 }
 
 // =============================================
-// ===== РћР¦Р•РќРљРђ РњРђР“РђР—РРќРђ =====
+// ===== ОЦЕНКА МАГАЗИНА =====
 // =============================================
 const RATING_KEY = 'torgovchik_rated';
 const ratingStarsWrap = document.getElementById('ratingStars');
@@ -2735,12 +2723,12 @@ let ratingLocked = false;
 
 function ratingVotesWord(n) {
   const mod10 = n % 10, mod100 = n % 100;
-  if (mod10 === 1 && mod100 !== 11) return 'РіРѕР»РѕСЃ';
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'РіРѕР»РѕСЃР°';
-  return 'РіРѕР»РѕСЃРѕРІ';
+  if (mod10 === 1 && mod100 !== 11) return 'голос';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'голоса';
+  return 'голосов';
 }
 
-// РћС‚РІРµС‚ РІРѕСЂРєРµСЂР° РїР°СЂСЃРёРј С‚РµСЂРїРµР»РёРІРѕ: average/avg/score Рё count/votes/total
+// Ответ воркера парсим терпеливо: average/avg/score и count/votes/total
 function parseRatingData(data) {
   if (!data || typeof data !== 'object') return null;
   const rawAvg = data.average !== undefined ? data.average : (data.avg !== undefined ? data.avg : (data.rating !== undefined ? data.rating : data.score));
@@ -2755,13 +2743,13 @@ function parseRatingData(data) {
 function renderRatingAverage(data) {
   if (!data) return;
   if (data.count === 0) {
-    ratingValueEl.textContent = 'вЂ”';
-    ratingVotesEl.textContent = 'РЎС‚Р°РЅСЊС‚Рµ РїРµСЂРІС‹Рј!';
+    ratingValueEl.textContent = '—';
+    ratingVotesEl.textContent = 'Станьте первым!';
   } else {
     if (data.average != null) {
       ratingValueEl.textContent = data.average;
       ratingValueEl.classList.remove('rating__score--pulse');
-      void ratingValueEl.offsetWidth; // РїРµСЂРµР·Р°РїСѓСЃРє Р°РЅРёРјР°С†РёРё РїСЂРё РёР·РјРµРЅРµРЅРёРё
+      void ratingValueEl.offsetWidth; // перезапуск анимации при изменении
       ratingValueEl.classList.add('rating__score--pulse');
     }
     ratingVotesEl.textContent = '(' + data.count + ' ' + ratingVotesWord(data.count) + ')';
@@ -2792,9 +2780,9 @@ function showRatingThanks(value) {
     ratingThanksEl.classList.add('is-visible');
   });
   if (value && value >= 1 && value <= 10) {
-    ratingThanksEl.textContent = 'РЎРїР°СЃРёР±Рѕ Р·Р° РІР°С€Сѓ РѕС†РµРЅРєСѓ! Р’С‹ РїРѕСЃС‚Р°РІРёР»Рё ' + value + ' РёР· 10';
+    ratingThanksEl.textContent = 'Спасибо за вашу оценку! Вы поставили ' + value + ' из 10';
   } else {
-    ratingThanksEl.textContent = 'РЎРїР°СЃРёР±Рѕ Р·Р° РІР°С€Сѓ РѕС†РµРЅРєСѓ!';
+    ratingThanksEl.textContent = 'Спасибо за вашу оценку!';
   }
 }
 
@@ -2823,7 +2811,7 @@ function buildRatingStars() {
   const starPath = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.83 5.9 6.17.83-4.53 4.3 1.15 6.47L12 16.9l-5.62 3.1 1.15-6.47L3 9.23l6.17-.83L12 2.5z"/></svg>';
   let html = '';
   for (let i = 1; i <= 10; i++) {
-    html += '<button class="rating__star" type="button" data-value="' + i + '" aria-label="РћС†РµРЅРёС‚СЊ РЅР° ' + i + ' РёР· 10">' + starPath + '</button>';
+    html += '<button class="rating__star" type="button" data-value="' + i + '" aria-label="Оценить на ' + i + ' из 10">' + starPath + '</button>';
   }
   ratingStarsWrap.innerHTML = html;
 
@@ -2863,7 +2851,7 @@ function buildRatingStars() {
       ratingStarsWrap.querySelectorAll('.rating__star').forEach(function (btn) {
         btn.classList.remove('is-selected', 'rating__star--broken');
       });
-      showToast('РќРµ СѓРґР°Р»РѕСЃСЊ РѕС‚РїСЂР°РІРёС‚СЊ РѕС†РµРЅРєСѓ. РџРѕРїСЂРѕР±СѓР№С‚Рµ РµС‰С‘ СЂР°Р·.', 'error');
+      showToast('Не удалось отправить оценку. Попробуйте ещё раз.', 'error');
     }
   });
 }
@@ -2872,7 +2860,7 @@ function initShopRating() {
   if (!ratingStarsWrap) return;
   buildRatingStars();
 
-  // РЈР¶Рµ РіРѕР»РѕСЃРѕРІР°Р» вЂ” Р·РІС‘Р·РґС‹ РЅРµ РїРѕРєР°Р·С‹РІР°РµРј, СЃСЂР°Р·Сѓ Р±Р»Р°РіРѕРґР°СЂРЅРѕСЃС‚СЊ
+  // Уже голосовал — звёзды не показываем, сразу благодарность
   const rated = localStorage.getItem(RATING_KEY);
   if (rated) {
     const value = parseInt(rated, 10);
@@ -2881,12 +2869,12 @@ function initShopRating() {
   }
 
   fetchShopRating().then(function (data) {
-    if (data) renderRatingAverage(data); else ratingValueEl.textContent = 'вЂ”';
+    if (data) renderRatingAverage(data); else ratingValueEl.textContent = '—';
   });
 }
 
 // =============================================
-// ===== РњРћР‘РР›Р¬РќРђРЇ РџРђРќР•Р›Р¬ Р’РљР›РђР”РћРљ =====
+// ===== МОБИЛЬНАЯ ПАНЕЛЬ ВКЛАДОК =====
 // =============================================
 function initMobileTabbar() {
   const tabbar = document.querySelector('.mobile-tabbar');
@@ -2925,10 +2913,10 @@ function openTicketsModal() {
   if (countEl) countEl.textContent = String(tickets);
   if (noteEl) {
     noteEl.textContent = loggedIn
-      ? '1 РїРѕРєСѓРїРєР° = 1 Р±РёР»РµС‚. Р§РµРј Р±РѕР»СЊС€Рµ Р±РёР»РµС‚РѕРІ, С‚РµРј РІС‹С€Рµ С€Р°РЅСЃ РІ СЂРѕР·С‹РіСЂС‹С€Рµ.'
-      : 'Р’РѕР№РґРё РІ РїСЂРѕС„РёР»СЊ, С‡С‚РѕР±С‹ РІРёРґРµС‚СЊ СЃРІРѕР№ Р±Р°Р»Р°РЅСЃ Р±РёР»РµС‚РёРєРѕРІ.';
+      ? '1 покупка = 1 билет. Чем больше билетов, тем выше шанс в розыгрыше.'
+      : 'Войди в профиль, чтобы видеть свой баланс билетиков.';
   }
-  if (actionEl) actionEl.textContent = loggedIn ? 'РћС‚РєСЂС‹С‚СЊ РїСЂРѕС„РёР»СЊ' : 'Р’РѕР№С‚Рё РІ РїСЂРѕС„РёР»СЊ';
+  if (actionEl) actionEl.textContent = loggedIn ? 'Открыть профиль' : 'Войти в профиль';
 
   ticketsModalCtrl.openFn();
 }
@@ -2940,7 +2928,8 @@ function initBonusCarousel() {
   const track = viewport.querySelector('.tickets-promo__track');
   const slides = Array.from(viewport.querySelectorAll('.tickets-promo__slide'));
   const dots = Array.from(document.querySelectorAll('[data-bonus-dot]'));
-  const hint = viewport.closest('.tickets-promo__shell')?.querySelector('.tickets-promo__swipe-hint');
+  const prev = document.querySelector('.tickets-promo__nav--prev');
+  const next = document.querySelector('.tickets-promo__nav--next');
   if (!track || slides.length === 0) return;
 
   const getIndex = () => {
@@ -2954,6 +2943,8 @@ function initBonusCarousel() {
     setDots(clamped);
   };
 
+  prev && prev.addEventListener('click', () => goTo(getIndex() - 1));
+  next && next.addEventListener('click', () => goTo(getIndex() + 1));
   dots.forEach((dot) => dot.addEventListener('click', () => goTo(parseInt(dot.dataset.bonusDot, 10) || 0)));
 
   let raf = 0;
@@ -2966,14 +2957,6 @@ function initBonusCarousel() {
     viewport.scrollLeft = i * viewport.clientWidth;
     setDots(i);
   });
-
-  if (hint) {
-    const hideHint = () => hint.classList.add('is-hidden');
-    window.setTimeout(hideHint, 3000);
-    viewport.addEventListener('scroll', hideHint, { passive: true, once: true });
-    viewport.addEventListener('pointerdown', hideHint, { once: true });
-    viewport.addEventListener('touchstart', hideHint, { passive: true, once: true });
-  }
 
   setDots(0);
 }
@@ -3003,7 +2986,7 @@ function initHomeCategoryCards() {
 }
 
 // =============================================
-// ===== Р—РђРџРЈРЎРљ =====
+// ===== ЗАПУСК =====
 // =============================================
 function scheduleIdle(callback, timeout) {
   if ('requestIdleCallback' in window) {
