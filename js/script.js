@@ -2023,19 +2023,31 @@ document.getElementById('ticketsModalAction').addEventListener('click', () => {
 document.getElementById('changelogModalClose').addEventListener('click', () => changelogCtrl.closeFn());
 
 // =============================================
-// ===== ИСТОРИЯ ОБНОВЛЕНИЙ (CHANGELOG) =====
+// ===== ������� ���������� (CHANGELOG) =====
 // =============================================
 const CHANGELOG = [
   {
+    version: 'v1.9.1',
+    title: 'QA-䨪�� ���������� �������',
+    date: '2026-12-09',
+    items: [
+      '���ࠢ���� �����⭮��� ���� � ����᭮� ������',
+      '����᪠ ᢠ��� ⥯��� ��稧��� �१ 3 ᥪ���� � �� ������ ���樨',
+      '���� ᨭ��� ����� �������� � ⮭�� ����ᥫ�',
+      '���ࠢ���� �⮡ࠦ���� ����� �������� � ��८��⠭�� ������� ��⥣�਩ � ⮢�஢',
+      '�⮭祭� ���㦥��� �� ����⠭�� ������ ������ � ������ ������'
+    ]
+  },
+  {
     version: 'v1.9.0',
-    title: 'Глобальное обновление главной',
+    title: '������쭮� ���������� �������',
     date: '2026-12-06',
     items: [
-      'Глобальный редизайн главной страницы',
-      'Новые карточки категорий для быстрого перехода',
-      'Блок с билетиками и Telegram-сообществом',
-      'Обновление сетки товаров на главной',
-      'Прозрачная шапка на главной'
+      '�������� ।����� ������� ��࠭���',
+      '���� ����窨 ��⥣�਩ ��� ����ண� ���室�',
+      '���� � ����⨪��� � Telegram-ᮮ���⢮�',
+      '���������� �⪨ ⮢�஢ �� �������',
+      '�஧�筠� 蠯�� �� �������'
     ]
   },
   {
@@ -2928,6 +2940,7 @@ function initBonusCarousel() {
   const track = viewport.querySelector('.tickets-promo__track');
   const slides = Array.from(viewport.querySelectorAll('.tickets-promo__slide'));
   const dots = Array.from(document.querySelectorAll('[data-bonus-dot]'));
+  const hint = viewport.closest('.tickets-promo__shell')?.querySelector('.tickets-promo__swipe-hint');
   if (!track || slides.length === 0) return;
 
   const getIndex = () => {
@@ -2953,6 +2966,14 @@ function initBonusCarousel() {
     viewport.scrollLeft = i * viewport.clientWidth;
     setDots(i);
   });
+
+  if (hint) {
+    const hideHint = () => hint.classList.add('is-hidden');
+    window.setTimeout(hideHint, 3000);
+    viewport.addEventListener('scroll', hideHint, { passive: true, once: true });
+    viewport.addEventListener('pointerdown', hideHint, { once: true });
+    viewport.addEventListener('touchstart', hideHint, { passive: true, once: true });
+  }
 
   setDots(0);
 }
