@@ -232,8 +232,10 @@
 .popular-head { display: none; }
 
 @media (max-width: 768px) {
-    /* Прозрачная шапка поверх hero (только мобилка) */
-    .header {
+    /* Прозрачная шапка поверх hero (только главная с нижним таббаром).
+       На страницах товара и соглашений шапка остаётся sticky из header.css,
+       иначе логотип наезжает на контент, а навигации не видно. */
+    body.has-mobile-tabbar .header {
         position: absolute;
         top: 0; left: 0; width: 100%;
         background: transparent;
@@ -244,7 +246,7 @@
         z-index: 100;
         padding-top: max(10px, env(safe-area-inset-top));
     }
-    .header::before { display: none; }
+    body.has-mobile-tabbar .header::before { display: none; }
     .mobile-menu { top: calc(100% + 4px); }
 
     /* Hero: от самого верха, компактный */
@@ -352,22 +354,6 @@
     .tickets-promo__track { display: flex; align-items: stretch; }
     .tickets-promo__slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; display: flex; }
     .tickets-promo__slide > .tickets-promo__card { width: 100%; }
-
-    .tickets-promo__swipe-hint {
-        position: absolute; top: 50%; left: 50%;
-        transform: translate(-50%, -50%);
-        display: inline-flex; align-items: center; gap: 2px;
-        padding: 6px 9px; border-radius: 999px;
-        background: rgba(11, 15, 18, 0.62);
-        border: 1px solid rgba(143, 227, 210, 0.25);
-        color: #D8EDF2; z-index: 7; pointer-events: none;
-        opacity: 1;
-        transition: opacity 0.35s ease, visibility 0.35s ease;
-    }
-    .tickets-promo__swipe-hint.is-hidden {
-        opacity: 0;
-        visibility: hidden;
-    }
 
     .tickets-promo__dots {
         position: absolute; left: 0; right: 0; bottom: 8px;

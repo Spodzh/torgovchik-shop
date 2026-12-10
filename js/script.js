@@ -1,4 +1,4 @@
-﻿// =============================================
+// =============================================
 // ===== КОНФИГУРАЦИЯ =====
 // =============================================
 const WORKER_URL = 'https://torgovchik-bot.ernest-chanel.workers.dev/';
@@ -146,7 +146,7 @@ function hideModal(modal) {
   modal.classList.remove('open', 'show');
   modal.setAttribute('aria-hidden', 'true');
   const anyOpen = document.querySelector(
-    '.login-modal.open, .profile-modal.open, .avatar-modal.open, .banner-modal.open, .order-modal.open, .announcement-modal.open, .favorites-modal.open, .confirm-modal.open, .changelog-modal.open, .age-gate-modal.open, .badge-modal.open'
+    '.login-modal.open, .profile-modal.open, .avatar-modal.open, .banner-modal.open, .order-modal.open, .announcement-modal.open, .favorites-modal.open, .confirm-modal.open, .changelog-modal.open, .age-gate-modal.open, .badge-modal.open, .settings-modal.open'
   );
   if (!anyOpen) {
     document.body.style.overflow = '';
@@ -289,7 +289,7 @@ function showConfirm(options) {
 // =============================================
 function updateBodyOverflow() {
   const anyOpen = document.querySelector(
-    '.login-modal.open, .profile-modal.open, .avatar-modal.open, .banner-modal.open, .order-modal.open, .announcement-modal.open, .favorites-modal.open, .confirm-modal.open, .changelog-modal.open, .age-gate-modal.open, .badge-modal.open'
+    '.login-modal.open, .profile-modal.open, .avatar-modal.open, .banner-modal.open, .order-modal.open, .announcement-modal.open, .favorites-modal.open, .confirm-modal.open, .changelog-modal.open, .age-gate-modal.open, .badge-modal.open, .settings-modal.open'
   );
   document.body.style.overflow = anyOpen ? 'hidden' : '';
 }
@@ -1155,6 +1155,25 @@ function getOrderStatus(order) {
   return order && order.approved === true ? 'approved' : (order && order.approved === false ? 'rejected' : 'pending');
 }
 
+function getProfileRegYear(user, orders) {
+  if (user) {
+    const raw = user.createdAt || user.created_at || user.registeredAt || user.registered_at ||
+      user.registrationDate || user.registered || user.joinedAt || user.created;
+    if (raw != null && raw !== '') {
+      if (typeof raw === 'number' && raw >= 1900 && raw <= 3000) return raw;
+      const parsed = new Date(raw);
+      if (!isNaN(parsed.getTime())) return parsed.getFullYear();
+    }
+  }
+  const list = Array.isArray(orders) ? orders : [];
+  const dates = list
+    .map(order => new Date(order && order.date))
+    .filter(date => !isNaN(date.getTime()))
+    .sort((a, b) => a - b);
+  if (dates.length) return dates[0].getFullYear();
+  return new Date().getFullYear();
+}
+
 function renderProfileOrdersSummary(orders) {
   const summary = document.getElementById('profileOrdersSummary');
   if (!summary) return;
@@ -1246,6 +1265,10 @@ function updateProfileUI() {
     document.getElementById('profileTickets').textContent = tickets;
     const orders = currentUser.orders || [];
     document.getElementById('profileOrdersCount').textContent = orders.length;
+    const totalSpentEl = document.getElementById('profileTotalSpent');
+    if (totalSpentEl) totalSpentEl.textContent = Utils.formatPrice(orders.filter(order => order && order.approved === true).reduce((sum, order) => sum + (Number(order.total) || 0), 0));
+    const regYearEl = document.getElementById('profileRegYear');
+    if (regYearEl) regYearEl.textContent = String(getProfileRegYear(currentUser, orders));
     renderProfileOrdersSummary(orders);
 
     applyAvatar(document.getElementById('profileAvatar'), avatarId, currentUser.telegram);
@@ -1313,6 +1336,10 @@ function updateProfileUI() {
     document.getElementById('profileName').textContent = 'Пользователь';
     document.getElementById('profileTickets').textContent = '0';
     document.getElementById('profileOrdersCount').textContent = '0';
+    const totalSpentEl = document.getElementById('profileTotalSpent');
+    if (totalSpentEl) totalSpentEl.textContent = Utils.formatPrice(0);
+    const regYearEl = document.getElementById('profileRegYear');
+    if (regYearEl) regYearEl.textContent = String(new Date().getFullYear());
     profileOrdersDirty = false;
     renderProfileOrdersSummary([]);
     applyAvatar(document.getElementById('profileAvatar'), null, null);
@@ -1995,6 +2022,7 @@ const orderModalCtrl = setupModal('orderModal');
 const announcementCtrl = setupModal('announcementModal');
 const favoritesModalCtrl = setupModal('favoritesModal');
 const ticketsModalCtrl = setupModal('ticketsModal');
+const settingsModalCtrl = setupModal('settingsModal');
 const changelogCtrl = setupModal('changelogModal', () => resetChangelogReveal());
 const badgeModalCtrl = setupModal('badgeModal', () => {
   const trigger = lastBadgeTrigger || document.querySelector('.profile-badge');
@@ -2015,6 +2043,7 @@ document.getElementById('announcementClose').addEventListener('click', () => ann
 document.getElementById('announcementOk').addEventListener('click', () => announcementCtrl.closeFn());
 document.getElementById('favoritesModalClose').addEventListener('click', () => favoritesModalCtrl.closeFn());
 document.getElementById('ticketsModalClose').addEventListener('click', () => ticketsModalCtrl.closeFn());
+document.getElementById('settingsModalClose').addEventListener('click', () => settingsModalCtrl.closeFn());
 document.getElementById('ticketsModalAction').addEventListener('click', () => {
   ticketsModalCtrl.closeFn();
   const userBtn = document.getElementById('userBtn');
@@ -2026,6 +2055,19 @@ document.getElementById('changelogModalClose').addEventListener('click', () => c
 // ===== ИСТОРИЯ ОБНОВЛЕНИЙ (CHANGELOG) =====
 // =============================================
 const CHANGELOG = [
+  {
+    version: 'v1.9.1',
+    current: true,
+    title: 'Профиль и настройки',
+    date: '2026-12-10',
+    items: [
+      'Глобальный редизайн профиля (Cyber Underground)',
+      'Добавлены настройки: снег, кэш, поддержка',
+      'Карусель шапок теперь листается свайпом',
+      'Исправлены баги с шапкой на страницах товара и соглашений',
+      'Расчёт суммы в профиле теперь учитывает только одобренные заказы'
+    ]
+  },
   {
     version: 'v1.9.0',
     title: 'Глобальное обновление главной',
@@ -2485,6 +2527,9 @@ document.addEventListener('DOMContentLoaded', function() {
   var ctx = canvas.getContext('2d');
   if (!ctx) return;
 
+  var enabled = true;
+  try { enabled = localStorage.getItem('torgovchik_snow_disabled') !== '1'; } catch (e) {}
+
   var dpr = 1, w = 0, h = 0, particles = [], rafId = null, lastT = 0, sizeDirty = true;
 
   // Спрайт: радиальный градиент одного цвета (тёплая искра / холодная снежинка)
@@ -2562,12 +2607,29 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   function startAnimation() {
-    if (rafId || document.hidden) return;
+    if (!enabled || rafId || document.hidden) return;
     lastT = 0;
     rafId = requestAnimationFrame(tick);
   }
 
-  window.__torgovchikSnow = { pause: stopAnimation, resume: startAnimation };
+  function applyEnabled() {
+    canvas.style.display = enabled ? '' : 'none';
+    if (enabled) startAnimation(); else stopAnimation();
+  }
+
+  window.__torgovchikSnow = {
+    pause: stopAnimation,
+    resume: startAnimation,
+    setEnabled: function (value) {
+      enabled = !!value;
+      try {
+        if (enabled) localStorage.removeItem('torgovchik_snow_disabled');
+        else localStorage.setItem('torgovchik_snow_disabled', '1');
+      } catch (e) {}
+      applyEnabled();
+    },
+    isEnabled: function () { return enabled; }
+  };
 
   window.addEventListener('resize', function () { sizeDirty = true; }, { passive: true });
 
@@ -2577,7 +2639,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   resize();
-  startAnimation();
+  applyEnabled();
 })();
 
 // =============================================
@@ -2919,6 +2981,83 @@ function openTicketsModal() {
   if (actionEl) actionEl.textContent = loggedIn ? 'Открыть профиль' : 'Войти в профиль';
 
   ticketsModalCtrl.openFn();
+}
+
+function openSettingsModal() {
+  syncSnowToggle();
+  settingsModalCtrl.openFn();
+}
+
+function syncSnowToggle() {
+  const btn = document.getElementById('snowToggle');
+  if (!btn) return;
+  let enabled = true;
+  if (window.__torgovchikSnow) {
+    enabled = window.__torgovchikSnow.isEnabled();
+  } else {
+    try { enabled = localStorage.getItem('torgovchik_snow_disabled') !== '1'; } catch (e) {}
+  }
+  btn.classList.toggle('is-on', enabled);
+  btn.setAttribute('aria-checked', enabled ? 'true' : 'false');
+}
+
+function toggleSnowAnimation() {
+  if (!window.__torgovchikSnow) return;
+  window.__torgovchikSnow.setEnabled(!window.__torgovchikSnow.isEnabled());
+  syncSnowToggle();
+}
+
+function clearSiteCache() {
+  try { localStorage.clear(); } catch (e) {}
+  window.location.reload();
+}
+
+function shareSite() {
+  const url = window.location.origin + window.location.pathname;
+  if (navigator.share) {
+    navigator.share({
+      title: 'Torgovchik',
+      text: 'Загляни в Torgovchik — магазин POD-жидкостей',
+      url: url
+    }).catch(function () {});
+    return;
+  }
+  copySiteLink(url);
+}
+
+function copySiteLink(url) {
+  const done = function () {
+    if (typeof showToast === 'function') showToast('Ссылка скопирована', 'success');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done).catch(function () { legacyCopy(url, done); });
+  } else {
+    legacyCopy(url, done);
+  }
+}
+
+function legacyCopy(text, done) {
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(area);
+    if (ok && typeof done === 'function') done();
+  } catch (e) {}
+}
+
+function resetAllSettings() {
+  try {
+    const cart = localStorage.getItem('torgovchik_cart');
+    localStorage.clear();
+    if (cart !== null) localStorage.setItem('torgovchik_cart', cart);
+  } catch (e) {}
+  window.location.reload();
 }
 
 

@@ -641,14 +641,19 @@ h1, h2 {
 .footer a { color: var(--text-secondary); text-decoration: none; border-bottom: 1px dashed rgba(167,170,168,0.3); transition: color 0.2s, border-color 0.2s; }
 
 .footer__legal {
-    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
     font-size: 14px;
     opacity: 0.85;
     line-height: 1.8;
 }
 
 .footer__divider {
-    margin: 0 10px;
+    margin: 0;
     color: var(--text-muted);
 }
 

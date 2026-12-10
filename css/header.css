@@ -251,6 +251,26 @@
 }
 .favorites-badge { background: var(--cold-blue); box-shadow: 0 0 8px rgba(143, 227, 210, 0.3); color: #0B0F12; }
 
+/* ===== КНОПКА «НА ГЛАВНУЮ» (страницы товара и соглашений) ===== */
+.home-btn {
+    gap: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.home-btn .home-icon {
+    color: var(--accent);
+    filter: drop-shadow(0 0 5px var(--accent));
+    flex-shrink: 0;
+}
+
+.home-btn span { font-weight: 700; }
+
+@media (max-width: 600px) {
+    .home-btn { padding: 8px 10px; border-radius: 10px; }
+    .home-btn span { display: none; }
+}
+
 /* ===== ЛЕДЯНЫЕ ИКОНКИ (Зимняя коллекция) =====
    Иконки шапки — как ледяные кристаллы: чуть толще и геометричнее
    линии (stroke-width 2.4 вместо 2) + ледяное drop-shadow-свечение.
