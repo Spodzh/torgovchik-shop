@@ -707,7 +707,7 @@ function renderRecentlyViewedOnIndex() {
   section.style.display = 'block';
   grid.innerHTML = items.map(p => `
     <a href="product.html?id=${encodeURIComponent(String(p.id))}" class="recently-viewed__card">
-      <img src="${Utils.escapeHtml(p.image)}" alt="${Utils.escapeHtml(p.name)}" class="recently-viewed__image" loading="lazy" decoding="async" onerror="this.src='assets/placeholder.svg'">
+      ${Utils.createProductImage(p.image, p.name, 'recently-viewed__image', { loading: 'lazy', decoding: 'async' })}
       <div class="recently-viewed__name">${Utils.escapeHtml(p.name)}</div>
       <div class="recently-viewed__brand">${Utils.escapeHtml(p.brand)}</div>
       <div class="recently-viewed__price">${Utils.escapeHtml(p.price)} BYN</div>
@@ -810,7 +810,7 @@ function renderFavoritesModal() {
     <div class="favorites-card" data-id="${Utils.escapeHtml(p.id)}">
       <button class="favorites-card__fav" data-id="${Utils.escapeHtml(p.id)}" aria-label="Убрать из избранного" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
       <a href="product.html?id=${encodeURIComponent(String(p.id))}" class="favorites-card__link" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; flex:1;">
-        <img src="${Utils.escapeHtml(p.image)}" alt="${Utils.escapeHtml(p.name)}" class="favorites-card__image" loading="lazy" decoding="async" onerror="this.src='assets/placeholder.svg'">
+        ${Utils.createProductImage(p.image, p.name, 'favorites-card__image', { loading: 'lazy', decoding: 'async' })}
         <div class="favorites-card__name">${Utils.escapeHtml(p.name)}</div>
         <div class="favorites-card__brand">${Utils.escapeHtml(p.brand)}</div>
         <div class="favorites-card__price">${Utils.escapeHtml(p.price)} BYN</div>
@@ -1658,6 +1658,8 @@ function flyToCart(sourceEl, imageSrc) {
   const endRect = cartBtn.getBoundingClientRect();
 
   const img = document.createElement('img');
+  img.referrerPolicy = 'no-referrer';
+  img.crossOrigin = 'anonymous';
   img.src = imageSrc;
   img.className = 'fly-to-cart';
   img.style.left = startRect.left + 'px';
@@ -1953,7 +1955,7 @@ function renderProducts(category, filter = 'Все') {
         ${badges}
         <button class="product-card__fav ${fav ? 'active' : ''}" data-id="${pid}" aria-label="${fav ? 'Убрать из избранного' : 'Добавить в избранное'}" aria-pressed="${fav ? 'true' : 'false'}">${fav ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'}</button>
         <a href="product.html?id=${pid}" class="product-card__link" aria-label="Открыть ${nameEsc}">
-          <img src="${Utils.escapeHtml(p.image)}" alt="${nameEsc}" class="product-card__image" loading="lazy" decoding="async" onerror="this.src='assets/placeholder.svg'">
+          ${Utils.createProductImage(p.image, p.name, 'product-card__image', { loading: 'lazy', decoding: 'async' })}
           ${popularity}
           <div class="product-card__name">${nameEsc}</div>
           <div class="product-card__brand">${Utils.escapeHtml(p.brand)}</div>
@@ -2056,8 +2058,21 @@ document.getElementById('changelogModalClose').addEventListener('click', () => c
 // =============================================
 const CHANGELOG = [
   {
-    version: 'v1.9.1',
+    version: 'v1.9.2',
     current: true,
+    title: 'Оптимизация и стабильность',
+    date: '2026-12-12',
+    items: [
+      'Удалены неиспользуемые файлы и старый мёртвый код (оптимизация проекта)',
+      'Исправлена иерархия модальных окон (Билетики и Настройки теперь открываются поверх профиля)',
+      'Добавлена система повторной загрузки изображений (если картинка товара не загрузилась — показывается заглушка и происходит 2 повторные попытки)',
+      'Устранены баги с перекрытием шапки на страницах товара и юридических соглашений',
+      'Добавлены dns-prefetch и preconnect для более быстрой загрузки API',
+      'Мелкие визуальные правки футера и юридических ссылок'
+    ]
+  },
+  {
+    version: 'v1.9.1',
     title: 'Профиль и настройки',
     date: '2026-12-10',
     items: [

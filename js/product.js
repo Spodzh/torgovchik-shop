@@ -204,6 +204,8 @@ function flyToCart(sourceEl, imageSrc) {
   const endRect = cartBtn.getBoundingClientRect();
 
   const img = document.createElement('img');
+  img.referrerPolicy = 'no-referrer';
+  img.crossOrigin = 'anonymous';
   img.src = imageSrc;
   img.className = 'fly-to-cart';
   img.style.left = startRect.left + 'px';
@@ -619,7 +621,7 @@ function renderRecentlyViewed(currentProductId) {
   section.style.display = 'block';
   grid.innerHTML = items.map(p => `
     <a href="product.html?id=${encodeURIComponent(String(p.id))}" class="recently-viewed__card">
-      <img src="${Utils.escapeHtml(p.image)}" alt="${Utils.escapeHtml(p.name)}" class="recently-viewed__image" loading="lazy" decoding="async" onerror="this.src='assets/placeholder.svg'">
+      ${Utils.createProductImage(p.image, p.name, 'recently-viewed__image', { loading: 'lazy', decoding: 'async' })}
       <div class="recently-viewed__name">${Utils.escapeHtml(p.name)}</div>
       <div class="recently-viewed__brand">${Utils.escapeHtml(p.brand)}</div>
       <div class="recently-viewed__price">${Utils.escapeHtml(p.price)} BYN</div>
@@ -700,12 +702,7 @@ function renderProduct(p) {
                 id="productFavBtn"
                 aria-label="${isFav ? 'Убрать из избранного' : 'Добавить в избранное'}"
                 aria-pressed="${isFav ? 'true' : 'false'}">${isFav ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'}</button>
-        <img src="${Utils.escapeHtml(p.image)}"
-             alt="${nameEsc}"
-             loading="eager"
-             fetchpriority="high"
-             decoding="async"
-             onerror="this.src='assets/placeholder.svg'">
+        ${Utils.createProductImage(p.image, p.name, '', { loading: 'eager', fetchpriority: 'high', decoding: 'async' })}
       </div>
 
       <div class="product-info">

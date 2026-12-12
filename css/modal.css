@@ -27,6 +27,22 @@
     transition: opacity 0.3s ease;
 }
 
+/* Модалки, открываемые поверх профиля, должны быть выше него */
+.avatar-modal,
+.banner-modal,
+.badge-modal {
+    z-index: calc(var(--z-modal) + 10);
+}
+
+.tickets-modal,
+.settings-modal {
+    z-index: calc(var(--z-modal) + 20);
+}
+
+.confirm-modal {
+    z-index: calc(var(--z-modal) + 30);
+}
+
 .age-gate-modal.show,
 .login-modal.show,
 .profile-modal.show,
@@ -1526,7 +1542,7 @@
 
 /* Модалка для мобилок */
 .badge-modal {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: var(--z-modal); opacity: 0; transition: opacity 0.3s;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: calc(var(--z-modal) + 10); opacity: 0; transition: opacity 0.3s;
 }
 .badge-modal.open { display: flex; opacity: 1; }
 .badge-modal__content {
@@ -2497,7 +2513,7 @@
 .settings-modal {
     position: fixed;
     inset: 0;
-    z-index: var(--z-modal);
+    z-index: calc(var(--z-modal) + 20);
     display: none;
     align-items: center;
     justify-content: center;
@@ -2506,7 +2522,7 @@
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     opacity: 0;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.25s ease;
 }
 
 .settings-modal.show {

@@ -139,7 +139,85 @@
     }
   }
 
+  // =============================================
+  // ===== КАРТИНКИ ТОВАРОВ (ImgBB + fallback) =====
+  // =============================================
+  const PRODUCT_IMG_PLACEHOLDER = 'assets/placeholder.svg';
+  const PRODUCT_IMG_MAX_RETRIES = 2;
+  const PRODUCT_IMG_RETRY_DELAY = 3000;
+
+  function addRetryParam(src, retryIndex) {
+    try {
+      const url = new URL(src, window.location.href);
+      url.searchParams.set('retry', String(retryIndex));
+      return url.href;
+    } catch (e) {
+      const separator = String(src).indexOf('?') === -1 ? '?' : '&';
+      return src + separator + 'retry=' + retryIndex;
+    }
+  }
+
+  // Вызывается из inline onerror у <img> товара (см. createProductImage).
+  // Сначала показывает placeholder, затем до 2 раз повторяет загрузку
+  // оригинала с cache-busting параметром ?retry=N (пауза 3 секунды).
+  function retryProductImage(img) {
+    if (!img || img.tagName !== 'IMG') return;
+
+    // Ошибка самого placeholder'а не должна запускать новый цикл
+    const currentSrc = img.getAttribute('src') || '';
+    if (currentSrc.indexOf(PRODUCT_IMG_PLACEHOLDER) !== -1) return;
+
+    const originalSrc = img.getAttribute('data-product-img-original') || currentSrc;
+    if (!originalSrc) {
+      img.setAttribute('src', PRODUCT_IMG_PLACEHOLDER);
+      return;
+    }
+
+    let attempts = parseInt(img.getAttribute('data-product-img-attempts'), 10);
+    if (!isFinite(attempts) || attempts < 0) attempts = 0;
+
+    if (attempts >= PRODUCT_IMG_MAX_RETRIES) {
+      img.setAttribute('src', PRODUCT_IMG_PLACEHOLDER);
+      return;
+    }
+
+    const nextAttempt = attempts + 1;
+    img.setAttribute('data-product-img-attempts', String(nextAttempt));
+    img.setAttribute('src', PRODUCT_IMG_PLACEHOLDER);
+
+    window.setTimeout(function () {
+      if (!img.isConnected) return;
+      if ((img.getAttribute('data-product-img-original') || '') !== originalSrc) return;
+      img.setAttribute('src', addRetryParam(originalSrc, nextAttempt));
+    }, PRODUCT_IMG_RETRY_DELAY);
+  }
+
+  // Inline onerror не умеет замыкания — даём ему глобальную функцию
+  window.__torgovchikProductImgRetry = retryProductImage;
+
+  // Единый рендер <img> товара: no-referrer + CORS + умный retry.
+  // options: { loading, decoding, fetchpriority, sizes }
+  function createProductImage(src, alt, className, options) {
+    const safeSrc = escapeHtml(src == null ? '' : src);
+    const safeAlt = escapeHtml(alt == null ? '' : alt);
+    let attrs = ' referrerpolicy="no-referrer" crossorigin="anonymous"';
+    attrs += ' onerror="window.__torgovchikProductImgRetry && window.__torgovchikProductImgRetry(this)"';
+    attrs += ` data-product-img-original="${safeSrc}"`;
+
+    if (className) attrs += ` class="${escapeHtml(className)}"`;
+    if (options) {
+      if (options.loading) attrs += ` loading="${escapeHtml(options.loading)}"`;
+      if (options.decoding) attrs += ` decoding="${escapeHtml(options.decoding)}"`;
+      if (options.fetchpriority) attrs += ` fetchpriority="${escapeHtml(options.fetchpriority)}"`;
+      if (options.sizes) attrs += ` sizes="${escapeHtml(options.sizes)}"`;
+    }
+
+    return `<img src="${safeSrc}" alt="${safeAlt}"${attrs}>`;
+  }
+
   window.Utils = {
+    createProductImage: createProductImage,
+    retryProductImage: retryProductImage,
     validateTelegramUsername: validateTelegramUsername,
     normalizeTelegramUsername: normalizeTelegramUsername,
     escapeHtml: escapeHtml,
