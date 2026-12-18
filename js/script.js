@@ -106,7 +106,7 @@ const UI_ICONS = {
 // ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ =====
 // =============================================
 let products = [];
-let productStats = {}; 
+let productStats = {};
 let promocodes = [];
 let cart = [];
 let favorites = [];
@@ -122,6 +122,8 @@ let pendingAvatarId = null;
 let pendingBannerId = null;
 let currentAuthTab = 'login';
 let currentCategory = 'liquids';
+let catalogSearchQuery = '';
+let catalogSearchTimer = null;
 let orderIdempotencyKey = null;
 
 let retryTimer = null;
@@ -146,7 +148,7 @@ function hideModal(modal) {
   modal.classList.remove('open', 'show');
   modal.setAttribute('aria-hidden', 'true');
   const anyOpen = document.querySelector(
-    '.login-modal.open, .profile-modal.open, .avatar-modal.open, .banner-modal.open, .order-modal.open, .announcement-modal.open, .favorites-modal.open, .confirm-modal.open, .changelog-modal.open, .age-gate-modal.open, .badge-modal.open, .settings-modal.open'
+    '.login-modal.open, .profile-modal.open, .avatar-modal.open, .banner-modal.open, .order-modal.open, .announcement-modal.open, .favorites-modal.open, .confirm-modal.open, .changelog-modal.open, .age-gate-modal.open, .badge-modal.open, .settings-modal.open, .search-modal.open, .search-modal.show'
   );
   if (!anyOpen) {
     document.body.style.overflow = '';
@@ -243,7 +245,7 @@ function showConfirm(options) {
     textEl.textContent = options.text || '';
     okBtn.textContent = options.okText || 'Подтвердить';
     cancelBtn.textContent = options.cancelText || 'Отмена';
-    
+
     okBtn.className = 'confirm-modal__btn ' + (options.danger ? 'confirm-modal__btn--danger' : 'confirm-modal__btn--primary');
 
     showModal(modal);
@@ -368,7 +370,7 @@ function showToast(message, type, action, image) {
   const toast = document.createElement('div');
   toast.className = `toast toast--${type}`;
   toast.setAttribute('role', 'status');
-  
+
   const iconSvg = type === 'success' ? UI_ICONS.success(20) : type === 'error' ? UI_ICONS.error(20) : UI_ICONS.info(20);
 
   const iconEl = document.createElement('span');
@@ -416,7 +418,7 @@ function showToast(message, type, action, image) {
   toast.appendChild(closeBtn);
 
   toastContainer.appendChild(toast);
-  
+
   const timeout = setTimeout(() => {
     if (toast.parentNode) {
       toast.classList.add('hiding');
@@ -1174,6 +1176,47 @@ function getProfileRegYear(user, orders) {
   return new Date().getFullYear();
 }
 
+
+function getLoyaltyInfo(spent) {
+  const s = Number(spent) || 0;
+  if (s >= 150) return { name: 'Gold', key: 'gold', min: 150, next: null, nextName: null };
+  if (s >= 50) return { name: 'Silver', key: 'silver', min: 50, next: 150, nextName: 'Gold' };
+  return { name: 'Bronze', key: 'bronze', min: 0, next: 50, nextName: 'Silver' };
+}
+
+function renderLoyalty(spent) {
+  const info = getLoyaltyInfo(spent);
+  const badge = document.getElementById('profileLoyaltyBadge');
+  const fill = document.getElementById('profileLoyaltyFill');
+  const text = document.getElementById('profileLoyaltyText');
+  const hint = document.getElementById('profileLoyaltyHint');
+  if (badge) {
+    badge.textContent = info.name;
+    badge.className = 'loyalty-badge loyalty-badge--' + info.key;
+  }
+  let pct = 100;
+  let hintText = 'Максимальный уровень достигнут';
+  if (info.next !== null) {
+    const range = info.next - info.min;
+    pct = Math.max(0, Math.min(100, ((spent - info.min) / range) * 100));
+    const left = Math.max(0, info.next - spent);
+    hintText = 'До ' + info.nextName + ': ' + Utils.formatPrice(left) + ' BYN';
+  }
+  if (fill) fill.style.width = pct + '%';
+  if (text) text.textContent = info.next ? (Utils.formatPrice(spent) + ' / ' + Utils.formatPrice(info.next) + ' BYN') : (Utils.formatPrice(spent) + ' BYN');
+  if (hint) hint.textContent = hintText;
+
+  try {
+    const seen = localStorage.getItem('torgovchik_level_seen') || 'bronze';
+    const rank = { bronze: 0, silver: 1, gold: 2 };
+    if ((rank[info.key] || 0) > (rank[seen] || 0)) {
+      localStorage.setItem('torgovchik_level_seen', info.key);
+      showToast('Поздравляем! Вы достигли уровня ' + info.name, 'success');
+    } else if (!(seen in rank)) {
+      localStorage.setItem('torgovchik_level_seen', info.key);
+    }
+  } catch (e) {}
+}
 function renderProfileOrdersSummary(orders) {
   const summary = document.getElementById('profileOrdersSummary');
   if (!summary) return;
@@ -1199,6 +1242,47 @@ function renderProfileOrdersSummary(orders) {
   summary.setAttribute('aria-label', `Заказов: ${list.length}. Одобрено: ${counts.approved}, ожидает: ${counts.pending}, отклонено: ${counts.rejected}`);
 }
 
+let profileOrdersRenderList = [];
+
+function repeatOrder(orderIndex) {
+  const order = profileOrdersRenderList[orderIndex];
+  if (!order || !Array.isArray(order.items) || order.items.length === 0) {
+    showToast('Не удалось повторить заказ', 'error');
+    return;
+  }
+
+  let added = 0;
+  let missing = 0;
+
+  order.items.forEach(item => {
+    const id = Number(item.id);
+    const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
+    const product = products.find(p => p.id === id);
+    if (!product) {
+      missing++;
+      return;
+    }
+    const existing = cart.find(c => c.id === id);
+    if (existing) existing.quantity += qty;
+    else cart.push({ ...product, quantity: qty });
+    added += qty;
+  });
+
+  if (added > 0) {
+    saveCartToStorage();
+    updateCartUI();
+    showToast('Заказ добавлен в корзину', 'success');
+  }
+
+  if (missing > 0) {
+    showToast('Некоторые товары недоступны', 'info');
+  }
+
+  if (added === 0 && missing === 0) {
+    showToast('Не удалось повторить заказ', 'error');
+  }
+}
+
 function renderProfileOrders(orders) {
   const ordersDiv = document.getElementById('profileOrders');
   if (!ordersDiv) return;
@@ -1213,7 +1297,8 @@ function renderProfileOrders(orders) {
 
   if (list.length > 0) {
     let html = '';
-    list.slice().reverse().forEach(order => {
+    profileOrdersRenderList = list.slice().reverse();
+    profileOrdersRenderList.forEach((order, index) => {
       const status = getOrderStatus(order);
       const statusLabel = status === 'approved' ? 'Одобрен' : (status === 'rejected' ? 'Отклонён' : 'Ожидает');
       const orderDate = new Date(order.date);
@@ -1222,6 +1307,7 @@ function renderProfileOrders(orders) {
         : orderDate.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
       const total = Number(order.total) || 0;
       const orderTickets = Number(order.tickets) || 0;
+      const canRepeat = Array.isArray(order.items) && order.items.length > 0;
       html += `
         <div class="profile-order-row profile-order-row--${status}">
           <div class="profile-order-row__main">
@@ -1236,12 +1322,20 @@ function renderProfileOrders(orders) {
             <span class="profile-order-row__status profile-order-row__status--${status}">
               <span class="profile-order-row__led" aria-hidden="true"></span>${statusLabel}
             </span>
+            ${canRepeat ? `<button class="profile-order-row__repeat" type="button" data-repeat-order="${index}" aria-label="Повторить заказ">Повторить</button>` : ''}
           </div>
         </div>
       `;
     });
     ordersDiv.innerHTML = html;
+    ordersDiv.querySelectorAll('[data-repeat-order]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-repeat-order'));
+        repeatOrder(idx);
+      });
+    });
   } else {
+    profileOrdersRenderList = [];
     ordersDiv.innerHTML = `<div class="orders-empty" style="text-align:center; padding:20px; color:var(--text-muted);"><div class="orders-empty__icon" style="color:var(--text-muted); margin-bottom:10px;">${UI_ICONS.package(32)}</div><div class="orders-empty__title">Пока здесь пусто</div></div>`;
   }
 }
@@ -1266,9 +1360,11 @@ function updateProfileUI() {
     const orders = currentUser.orders || [];
     document.getElementById('profileOrdersCount').textContent = orders.length;
     const totalSpentEl = document.getElementById('profileTotalSpent');
-    if (totalSpentEl) totalSpentEl.textContent = Utils.formatPrice(orders.filter(order => order && order.approved === true).reduce((sum, order) => sum + (Number(order.total) || 0), 0));
+    const approvedSpent = orders.filter(order => order && order.approved === true).reduce((sum, order) => sum + (Number(order.total) || 0), 0);
+    if (totalSpentEl) totalSpentEl.textContent = Utils.formatPrice(approvedSpent);
     const regYearEl = document.getElementById('profileRegYear');
     if (regYearEl) regYearEl.textContent = String(getProfileRegYear(currentUser, orders));
+    renderLoyalty(approvedSpent);
     renderProfileOrdersSummary(orders);
 
     applyAvatar(document.getElementById('profileAvatar'), avatarId, currentUser.telegram);
@@ -1518,7 +1614,7 @@ async function login() {
   const username = Utils.normalizeTelegramUsername(document.getElementById('loginInput').value);
   const password = document.getElementById('loginPassword').value.trim();
   const userErr = Utils.validateTelegramUsername(username);
-  
+
   if (userErr) return showFieldError('loginInput', 'usernameError', userErr);
   if (!password) return showFieldError('loginPassword', 'passwordError', 'Введите пароль');
 
@@ -1556,7 +1652,7 @@ async function login() {
 
 async function register() {
   clearAuthErrors();
-  
+
   const consentCheckbox = document.getElementById('authConsent');
   if (consentCheckbox && !consentCheckbox.checked) {
     const err = document.getElementById('consentError');
@@ -1566,7 +1662,7 @@ async function register() {
     }
     return;
   }
-  
+
   const input = document.getElementById('loginInput');
   const username = Utils.normalizeTelegramUsername(document.getElementById('loginInput').value);
   const password = document.getElementById('loginPassword').value.trim();
@@ -1693,10 +1789,11 @@ function addToCart(productId, event) {
   const existing = cart.find(item => item.id === productId);
   if (existing) existing.quantity += 1;
   else cart.push({ ...product, quantity: 1 });
-  
+
   saveCartToStorage();
   updateCartUI();
-  
+  if (window.__torgovchikSnow && window.__torgovchikSnow.burst) window.__torgovchikSnow.burst(2500, 2.2);
+
   if (event) {
     const btn = event.currentTarget || event.target;
     flyToCart(btn, product.image);
@@ -1738,7 +1835,7 @@ function removeFromCart(productId) {
 
 async function clearCart() {
   if (cart.length === 0) return;
-  
+
   const confirmed = await showConfirm({
     icon: UI_ICONS.trash(40),
     title: 'Очистить корзину?',
@@ -1814,6 +1911,7 @@ function openCart() {
   cartPanel.classList.add('open');
   overlay.classList.add('show');
   cartPanel.setAttribute('aria-hidden', 'false');
+  if (window.__torgovchikSnow && window.__torgovchikSnow.burst) window.__torgovchikSnow.burst(2000, 1.8);
 }
 
 function closeCart() {
@@ -1856,7 +1954,7 @@ function initFilters(category) {
   if (!container) return;
   const catProducts = products.filter(p => p.category === category);
   const brands = [...new Set(catProducts.map(p => p.brand))];
-  
+
   brands.sort((a, b) => {
     const maxIdA = Math.max(...catProducts.filter(p => p.brand === a).map(p => p.id));
     const maxIdB = Math.max(...catProducts.filter(p => p.brand === b).map(p => p.id));
@@ -1914,11 +2012,26 @@ function renderProducts(category, filter = 'Все') {
   const grid = document.getElementById('productGrid');
   if (!grid) return;
 
+  const q = (catalogSearchQuery || '').trim().toLowerCase();
   let filtered = products.filter(p => p.category === category);
-  if (filter !== 'Все') filtered = filtered.filter(p => p.brand === filter);
+  if (q) {
+    filtered = products.filter(p => {
+      const name = String(p.name || '').toLowerCase();
+      const brand = String(p.brand || '').toLowerCase();
+      return name.includes(q) || brand.includes(q);
+    });
+  } else if (filter !== 'Все') {
+    filtered = filtered.filter(p => p.brand === filter);
+  }
 
   if (filtered.length === 0) {
-    grid.innerHTML = `<div class="placeholder"><p>В этой категории пока нет товаров</p></div>`;
+    if (q) {
+      grid.innerHTML = `<div class="placeholder search-empty"><p>По вашему запросу ничего не найдено</p><button class="btn btn-secondary search-reset-btn" id="searchResetBtn" type="button">Сбросить поиск</button></div>`;
+      const resetBtn = document.getElementById('searchResetBtn');
+      if (resetBtn) resetBtn.addEventListener('click', resetCatalogSearch);
+    } else {
+      grid.innerHTML = `<div class="placeholder"><p>В этой категории пока нет товаров</p></div>`;
+    }
     return;
   }
 
@@ -1977,6 +2090,175 @@ function renderProducts(category, filter = 'Все') {
 
   // Появление карточек при скролле (скелетоны не трогаем — их перерисовка)
   observeReveals(grid);
+}
+
+// =============================================
+// ===== ПОИСК ПО КАТАЛОГУ =====
+// =============================================
+function getActiveBrandFilter() {
+  const active = document.querySelector('#filterContainer .filter-btn.active');
+  return active ? (active.dataset.filter || 'Все') : 'Все';
+}
+
+function setCatalogSearchQuery(value) {
+  catalogSearchQuery = String(value || '');
+  const clearBtn = document.getElementById('searchClearBtn');
+  if (clearBtn) clearBtn.style.display = catalogSearchQuery.trim() ? 'inline-flex' : 'none';
+}
+
+function resetCatalogSearch() {
+  const input = document.getElementById('catalogSearchInput');
+  if (input) input.value = '';
+  setCatalogSearchQuery('');
+  const wrap = document.getElementById('headerSearch');
+  const toggle = document.getElementById('searchToggle');
+  if (wrap) wrap.classList.remove('open');
+  if (toggle) toggle.setAttribute('aria-expanded', 'false');
+  renderProducts(currentCategory, getActiveBrandFilter());
+}
+
+function applyCatalogSearch() {
+  const q = (catalogSearchQuery || '').trim();
+  if (q) {
+    const catalog = document.getElementById('catalog');
+    if (catalog) catalog.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  renderProducts(currentCategory, getActiveBrandFilter());
+}
+
+function initCatalogSearch() {
+  const toggle = document.getElementById('searchToggle');
+  const modal = document.getElementById('searchModal');
+  const input = document.getElementById('catalogSearchInput');
+  const clearBtn = document.getElementById('searchClearBtn');
+  const hint = document.getElementById('searchModalHint');
+  const resultsEl = document.getElementById('searchModalResults');
+  const closeBtn = document.getElementById('searchModalClose');
+  if (!toggle || !modal || !input) return;
+
+  const renderModalResults = (query) => {
+    if (!resultsEl) return;
+    const q = (query || '').trim().toLowerCase();
+    if (!q) {
+      resultsEl.innerHTML = '';
+      return;
+    }
+    const source = Array.isArray(products) ? products : [];
+    const matches = source
+      .filter(p => p && (((p.name || '') + '').toLowerCase().includes(q) || ((p.brand || '') + '').toLowerCase().includes(q)))
+      .slice(0, 8);
+
+    if (!matches.length) {
+      resultsEl.innerHTML = '<div class="search-modal__empty">По вашему запросу ничего не найдено<button type="button" class="btn btn-secondary search-reset-btn" id="searchModalResetBtn">Сбросить поиск</button></div>';
+      const resetBtn = document.getElementById('searchModalResetBtn');
+      if (resetBtn) resetBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        resetCatalogSearch();
+        syncHint();
+        renderModalResults('');
+        input.focus();
+      });
+      return;
+    }
+
+    resultsEl.innerHTML = matches.map(p => {
+      const pid = parseInt(p.id, 10);
+      const href = isNaN(pid) ? '#' : ('product.html?id=' + pid);
+      const name = Utils.escapeHtml(p.name || '');
+      const brand = Utils.escapeHtml(p.brand || '');
+      const price = Utils.escapeHtml(Utils.formatPrice(p.price));
+      const img = Utils.escapeHtml(p.image || '');
+      return '<a class="search-result" href="' + href + '">'
+        + '<img class="search-result__img" src="' + img + '" alt="' + name + '" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+        + '<div class="search-result__body">'
+          + '<div class="search-result__name">' + name + '</div>'
+          + '<div class="search-result__meta">' + brand + '</div>'
+        + '</div>'
+        + '<div class="search-result__price">' + price + ' BYN</div>'
+      + '</a>';
+    }).join('');
+  };
+
+  const syncHint = () => {
+    const hasQuery = (input.value || '').trim().length > 0;
+    if (clearBtn) clearBtn.style.display = hasQuery ? 'inline-flex' : 'none';
+    if (hint) {
+      hint.textContent = hasQuery
+        ? 'Результаты обновляются в каталоге.'
+        : 'Введите название или бренд — результаты появятся здесь.';
+    }
+    renderModalResults(input.value);
+  };
+
+  const closeModal = () => {
+    if (typeof hideModal === 'function') hideModal(modal);
+    else { modal.classList.remove('show', 'open'); modal.setAttribute('aria-hidden', 'true'); }
+  };
+
+  if (typeof setupModal === 'function') {
+    setupModal('searchModal', () => {
+      input.blur();
+    });
+  }
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      closeModal();
+    });
+  }
+
+  const openModal = () => {
+    if (typeof showModal === 'function') showModal(modal);
+    else { modal.classList.add('show', 'open'); modal.setAttribute('aria-hidden', 'false'); }
+    syncHint();
+    setTimeout(() => {
+      try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+    }, 60);
+  };
+
+  toggle.addEventListener('click', (e) => {
+    e.preventDefault();
+    openModal();
+  });
+
+  input.addEventListener('input', () => {
+    setCatalogSearchQuery(input.value);
+    syncHint();
+    clearTimeout(catalogSearchTimer);
+    catalogSearchTimer = setTimeout(() => {
+      applyCatalogSearch();
+    }, 300);
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if ((input.value || '').trim()) {
+        e.preventDefault();
+        e.stopPropagation();
+        resetCatalogSearch();
+        syncHint();
+      }
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      clearTimeout(catalogSearchTimer);
+      setCatalogSearchQuery(input.value);
+      applyCatalogSearch();
+      closeModal();
+    }
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      resetCatalogSearch();
+      syncHint();
+      input.focus();
+    });
+  }
+
+  syncHint();
 }
 
 // =============================================
@@ -2058,8 +2340,28 @@ document.getElementById('changelogModalClose').addEventListener('click', () => c
 // =============================================
 const CHANGELOG = [
   {
-    version: 'v1.9.2',
+    version: 'v1.9.4',
     current: true,
+    title: 'Лояльность и оформление',
+    date: '2026-12-18',
+    items: [
+      'Уровни лояльности (Bronze / Silver / Gold) — статус и прогресс в профиле',
+      'Переключатель тёмной и светлой темы в настройках',
+      'Усиление снегопада при действиях (корзина, добавление товара, смена темы)'
+    ]
+  },
+  {
+    version: 'v1.9.3',
+    title: 'Удобство покупок',
+    date: '2026-12-18',
+    items: [
+      'Блок «С этим часто берут» на странице товара',
+      'Кнопка «Поделиться товаром» в Telegram',
+      'Кнопка «Повторить заказ» в истории заказов'
+    ]
+  },
+  {
+    version: 'v1.9.2',
     title: 'Оптимизация и стабильность',
     date: '2026-12-12',
     items: [
@@ -2406,7 +2708,7 @@ document.getElementById('checkoutBtn').addEventListener('click', () => {
 
 orderForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  
+
   const orderConsent = document.getElementById('orderConsent');
   if (orderConsent && !orderConsent.checked) {
     orderMessage.style.display = 'block';
@@ -2414,17 +2716,17 @@ orderForm.addEventListener('submit', async (e) => {
     orderMessage.style.color = '#e74c3c';
     return;
   }
-  
+
   const name = document.getElementById('orderName').value.trim();
   const telegramRaw = document.getElementById('orderTelegram').value.trim();
   const comment = document.getElementById('orderComment').value.trim();
 
   if (!name) { orderMessage.style.display = 'block'; orderMessage.textContent = 'Пожалуйста, укажите имя.'; orderMessage.style.color = '#e74c3c'; return; }
-  
+
   const telegramClean = Utils.normalizeTelegramUsername(telegramRaw);
   const telegramErr = Utils.validateTelegramUsername(telegramClean);
   if (telegramErr) { orderMessage.style.display = 'block'; orderMessage.textContent = telegramErr; orderMessage.style.color = '#e74c3c'; return; }
-  
+
   const telegramForServer = '@' + telegramClean;
   const submitBtn = document.getElementById('orderSubmit');
   submitBtn.disabled = true; submitBtn.textContent = 'Отправка...';
@@ -2486,10 +2788,10 @@ if (burger) {
 categoryBtns.forEach(btn => btn.addEventListener('click', () => switchCategory(btn.dataset.category)));
 categoryBtnsMobile.forEach(btn => {
   btn.addEventListener('click', () => {
-    switchCategory(btn.dataset.category); 
+    switchCategory(btn.dataset.category);
     if (burger) {
-      burger.classList.remove('active'); 
-      mobileMenu.classList.remove('open'); 
+      burger.classList.remove('active');
+      mobileMenu.classList.remove('open');
       burger.setAttribute('aria-expanded', 'false');
     }
   });
@@ -2546,6 +2848,8 @@ document.addEventListener('DOMContentLoaded', function() {
   try { enabled = localStorage.getItem('torgovchik_snow_disabled') !== '1'; } catch (e) {}
 
   var dpr = 1, w = 0, h = 0, particles = [], rafId = null, lastT = 0, sizeDirty = true;
+  var burstUntil = 0;
+  var burstFactor = 1;
 
   // Спрайт: радиальный градиент одного цвета (тёплая искра / холодная снежинка)
   function makeSprite(r, g, b) {
@@ -2580,6 +2884,11 @@ document.addEventListener('DOMContentLoaded', function() {
     };
   }
 
+  function targetCount() {
+    var base = Math.min(Math.round((w * h) / 30000), 36);
+    return Math.min(Math.round(base * burstFactor), 90);
+  }
+
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = window.innerWidth;
@@ -2587,7 +2896,7 @@ document.addEventListener('DOMContentLoaded', function() {
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var target = Math.min(Math.round((w * h) / 30000), 36); // редко — только атмосфера
+    var target = targetCount();
     particles.length = 0;
     for (var i = 0; i < target; i++) particles.push(spawn(true));
   }
@@ -2596,14 +2905,28 @@ document.addEventListener('DOMContentLoaded', function() {
     rafId = null;
     if (sizeDirty) { resize(); sizeDirty = false; }
     if (!lastT) lastT = t;
-    var dt = Math.min((t - lastT) / 1000, 0.05); // прыжки фокуса вкладки не сносит частицы в отрыв
+    var dt = Math.min((t - lastT) / 1000, 0.05);
     lastT = t;
+
+    var now = performance.now();
+    if (burstUntil && now > burstUntil) {
+      burstUntil = 0;
+      burstFactor = 1;
+    }
+    if (burstUntil) {
+      var bTarget = targetCount();
+      var guard = 0;
+      while (particles.length < bTarget && guard < 6) { particles.push(spawn(true)); guard++; }
+    } else if (particles.length > targetCount()) {
+      particles.length = targetCount();
+    }
 
     ctx.clearRect(0, 0, w, h);
     for (var i = 0; i < particles.length; i++) {
       var p = particles[i];
-      p.y += p.vy * dt;
-      p.x += p.vx * dt + Math.sin(p.phase += p.twinkle * dt) * 6 * dt;
+      var speedMul = burstUntil ? 2.2 : 1;
+      p.y += p.vy * dt * speedMul;
+      p.x += (p.vx * speedMul) * dt + Math.sin(p.phase += p.twinkle * dt) * 6 * dt;
       // перерождение за кадром экрана
       if (p.y < -20 || p.y > h + 20) {
         particles[i] = spawn(false);
@@ -2643,7 +2966,15 @@ document.addEventListener('DOMContentLoaded', function() {
       } catch (e) {}
       applyEnabled();
     },
-    isEnabled: function () { return enabled; }
+    isEnabled: function () { return enabled; },
+    burst: function (durationMs, factor) {
+      if (!enabled) return;
+      var dur = typeof durationMs === 'number' ? durationMs : 2500;
+      var f = typeof factor === 'number' ? factor : 2.2;
+      burstFactor = Math.max(1, Math.min(f, 2.8));
+      burstUntil = performance.now() + Math.max(300, Math.min(dur, 5000));
+      startAnimation();
+    }
   };
 
   window.addEventListener('resize', function () { sizeDirty = true; }, { passive: true });
@@ -3000,6 +3331,7 @@ function openTicketsModal() {
 
 function openSettingsModal() {
   syncSnowToggle();
+  syncThemeToggle();
   settingsModalCtrl.openFn();
 }
 
@@ -3020,6 +3352,31 @@ function toggleSnowAnimation() {
   if (!window.__torgovchikSnow) return;
   window.__torgovchikSnow.setEnabled(!window.__torgovchikSnow.isEnabled());
   syncSnowToggle();
+}
+
+function applyTheme(theme) {
+  const isLight = theme === 'light';
+  document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+  try { localStorage.setItem('torgovchik_theme', isLight ? 'light' : 'dark'); } catch (e) {}
+}
+
+function syncThemeToggle() {
+  const btn = document.getElementById('themeToggle');
+  if (!btn) return;
+  let theme = 'dark';
+  try { theme = localStorage.getItem('torgovchik_theme') || 'dark'; } catch (e) {}
+  const isLight = theme === 'light';
+  btn.classList.toggle('is-on', isLight);
+  btn.setAttribute('aria-checked', isLight ? 'true' : 'false');
+}
+
+function toggleTheme() {
+  let theme = 'dark';
+  try { theme = localStorage.getItem('torgovchik_theme') || 'dark'; } catch (e) {}
+  const next = theme === 'light' ? 'dark' : 'light';
+  applyTheme(next);
+  syncThemeToggle();
+  if (window.__torgovchikSnow && window.__torgovchikSnow.burst) window.__torgovchikSnow.burst(1200, 1.5);
 }
 
 function clearSiteCache() {
@@ -3155,6 +3512,7 @@ initScrollReveal();
 initScrollToTop();
 initMobileTabbar();
 initHomeCategoryCards();
+initCatalogSearch();
   initBonusCarousel();
 checkReferral();
 initProfile();

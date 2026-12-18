@@ -453,76 +453,35 @@ function drawShareCard(product, img) {
 
 async function shareProduct(product, btn) {
   if (!product) return;
-  if (btn) { btn.disabled = true; }
+  const shareUrl = window.location.href;
+  const shareData = { title: product.name, url: shareUrl };
+
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData);
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
 
   try {
-    // Ждём загрузки Unbounded/Manrope — без этого Canvas отрисует фолбэк-шрифт
+    await navigator.clipboard.writeText(shareUrl);
+    showToast('Ссылка скопирована', 'success');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = shareUrl;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
     try {
-      await Promise.all([
-        document.fonts.load('600 46px Unbounded'),
-        document.fonts.load('600 62px Unbounded'),
-        document.fonts.load('700 20px Manrope'),
-        document.fonts.load('500 24px Manrope')
-      ]);
-      await document.fonts.ready;
-    } catch (e) { /* нет Font API — рисуем тем, что есть */ }
-
-    const { img } = await loadShareImage(product.image);
-    const canvas = drawShareCard(product, img);
-
-    // Экспорт может упасть, если картинка загрузилась без CORS (запятнанный Canvas)
-    let blob = null;
-    try {
-      blob = await new Promise((resolve, reject) => {
-        canvas.toBlob(b => b ? resolve(b) : reject(new Error('toBlob empty')), 'image/png');
-      });
-    } catch (e) {
-      blob = null; // запятнанный Canvas —sharing только ссылкой
+      document.execCommand('copy');
+      showToast('Ссылка скопирована', 'success');
+    } catch (err) {
+      showToast('Не удалось скопировать ссылку', 'error');
     }
-
-    const shareText = `${product.name} — ${product.brand} · ${product.price} BYN`;
-    const shareUrl = window.location.href;
-
-    if (blob) {
-      const file = new File([blob], `torgovchik-${parseInt(product.id, 10) || 'item'}.png`, { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: 'Torgovchik', text: shareText, url: shareUrl });
-          return; // системное окно закрыто пользователем — тост не нужен
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-          // Web Share не сработал — скачаем
-        }
-      }
-      // Фолбэк: скачивание картинки
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = file.name;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-      showToast('Карточка сохранена — отправь её друзьям!', 'success');
-      return;
-    }
-
-    // Canvas запятнан (нет CORS на картинках) — делимся ссылкой
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'Torgovchik', text: shareText, url: shareUrl });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
-    }
-    await navigator.clipboard.writeText(shareText + ' ' + shareUrl);
-    showToast('Ссылка на товар скопирована', 'info');
-  } catch (err) {
-    console.error('Ошибка шеринг-карточки:', err);
-    showToast('Не удалось подготовить карточку', 'error');
-  } finally {
-    if (btn) btn.disabled = false;
+    ta.remove();
   }
 }
 
@@ -665,6 +624,75 @@ function setMeta(property, content) {
   el.setAttribute('content', content);
 }
 
+function pickRandom(arr, count) {
+  const pool = arr.slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = pool[i];
+    pool[i] = pool[j];
+    pool[j] = tmp;
+  }
+  return pool.slice(0, count);
+}
+
+function renderFrequentlyBought(product) {
+  const container = document.getElementById('frequentlyBought');
+  if (!container || !product) return;
+
+  let candidates = [];
+  if (product.category === 'liquids') {
+    candidates = products.filter(p => p.category === 'coils' && p.id !== product.id);
+  } else if (product.category === 'coils') {
+    candidates = products.filter(p => p.category === 'liquids' && p.id !== product.id);
+  } else {
+    candidates = products
+      .filter(p => p.category === 'liquids' && p.id !== product.id)
+      .sort((a, b) => (productStats[b.id] || 0) - (productStats[a.id] || 0));
+  }
+
+  const picks = pickRandom(candidates, 2);
+  if (picks.length === 0) {
+    container.innerHTML = '';
+    container.style.display = 'none';
+    return;
+  }
+
+  container.style.display = '';
+  const cards = picks.map(p => {
+    const nameEsc = Utils.escapeHtml(p.name);
+    const priceEsc = Utils.escapeHtml(Utils.formatPrice(p.price));
+    const img = Utils.createProductImage(p.image, p.name, 'fbt-card__image', { loading: 'lazy', decoding: 'async' });
+    return `
+      <article class="fbt-card">
+        <a class="fbt-card__link" href="product.html?id=${encodeURIComponent(p.id)}">
+          ${img}
+        </a>
+        <div class="fbt-card__body">
+          <a class="fbt-card__name" href="product.html?id=${encodeURIComponent(p.id)}">${nameEsc}</a>
+          <div class="fbt-card__bottom">
+            <span class="fbt-card__price">${priceEsc} BYN</span>
+            <button class="fbt-card__add" type="button" data-fbt-id="${Utils.escapeHtml(String(p.id))}" aria-label="Добавить ${nameEsc} в корзину">+</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="fbt-section__head">
+      <h2 class="fbt-section__title">С этим часто берут</h2>
+    </div>
+    <div class="fbt-section__grid">${cards}</div>
+  `;
+
+  container.querySelectorAll('[data-fbt-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.getAttribute('data-fbt-id'));
+      addToCart(id);
+    });
+  });
+}
+
 function renderProduct(p) {
   const content = document.getElementById('productContent');
   if (!content) return;
@@ -721,7 +749,7 @@ function renderProduct(p) {
                   ${inCart ? 'disabled' : ''}>
             ${inCart ? '✓ В корзине' : 'Добавить в корзину'}
           </button>
-          <button class="btn btn-secondary btn-share" id="productShareBtn" type="button" aria-label="Поделиться товаром с друзьями">
+          <button class="btn btn-secondary btn-share" id="productShareBtn" type="button" aria-label="Поделиться товаром">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
             Поделиться
           </button>
@@ -766,6 +794,8 @@ function renderProduct(p) {
   if (shareBtn) {
     shareBtn.addEventListener('click', () => shareProduct(p, shareBtn));
   }
+
+  renderFrequentlyBought(p);
 
   // SEO
   try {
