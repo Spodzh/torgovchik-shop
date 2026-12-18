@@ -247,13 +247,38 @@
                                     </div>
                                 </div>
                             </article>
+                            <article class="tickets-promo__slide">
+                                <div class="tickets-promo__card tickets-promo__card--flappy">
+                                    <div class="tickets-promo__text">
+                                        <div class="tickets-promo__eyebrow">Мини-игра</div>
+                                        <h2 class="tickets-promo__title">ИГРА FLAPPY SLUSH</h2>
+                                        <p class="tickets-promo__desc">Набери 50 очков и получи значок „Игроман“ в профиль</p>
+                                        <a class="tickets-promo__btn" href="flappy.html">Играть</a>
+                                    </div>
+                                </div>
+                            </article>
+                            <article class="tickets-promo__slide">
+                                <div class="tickets-promo__card tickets-promo__card--loyalty">
+                                    <div class="tickets-promo__text">
+                                        <div class="tickets-promo__eyebrow">Прогресс</div>
+                                        <h2 class="tickets-promo__title">УРОВНИ ЛОЯЛЬНОСТИ</h2>
+                                        <p class="tickets-promo__desc">Bronze — 0–50 BYN, Silver — 50–150 BYN, Gold — 150+ BYN. Отслеживай прогресс в профиле</p>
+                                    </div>
+                                </div>
+                            </article>
+                            <article class="tickets-promo__slide">
+                                <div class="tickets-promo__card tickets-promo__card--rating">
+                                    <div class="tickets-promo__text">
+                                        <div class="tickets-promo__eyebrow">Обратная связь</div>
+                                        <h2 class="tickets-promo__title">ОЦЕНИ НАШ МАГАЗИН</h2>
+                                        <p class="tickets-promo__desc">Прокрути вниз и поставь оценку — это поможет нам стать лучше</p>
+                                    </div>
+                                </div>
+                            </article>
                         </div>
                     </div>
                 </div>
-                <div class="tickets-promo__dots" aria-hidden="true">
-                    <span class="tickets-promo__dot is-active" data-bonus-dot="0"></span>
-                    <span class="tickets-promo__dot" data-bonus-dot="1"></span>
-                </div>
+                <div class="tickets-promo__dots" aria-hidden="true"></div>
             </div>
         </section>
 
@@ -638,6 +663,20 @@
                 </div>
             </section>
 
+            <div class="pu-loyalty" id="profileLoyalty">
+                <div class="pu-loyalty__head">
+                    <span class="pu-loyalty__title">Уровень лояльности</span>
+                    <span class="loyalty-badge loyalty-badge--bronze" id="profileLoyaltyBadge">Bronze</span>
+                </div>
+                <div class="pu-loyalty__bar" aria-hidden="true">
+                    <span class="pu-loyalty__fill" id="profileLoyaltyFill" style="width:0%"></span>
+                </div>
+                <div class="pu-loyalty__meta">
+                    <span id="profileLoyaltyText">0 / 50 BYN</span>
+                    <span id="profileLoyaltyHint">До Silver: 50 BYN</span>
+                </div>
+            </div>
+
             <section class="pu-stats">
                 <h3 class="pu-section__title">Статистика</h3>
                 <div class="pu-stats__grid">
@@ -663,21 +702,7 @@
                         <span class="pu-stat__label">С нами с</span>
                     </div>
                 </div>
-            
-                <div class="pu-loyalty" id="profileLoyalty">
-                    <div class="pu-loyalty__head">
-                        <span class="pu-loyalty__title">Уровень лояльности</span>
-                        <span class="loyalty-badge loyalty-badge--bronze" id="profileLoyaltyBadge">Bronze</span>
-                    </div>
-                    <div class="pu-loyalty__bar" aria-hidden="true">
-                        <span class="pu-loyalty__fill" id="profileLoyaltyFill" style="width:0%"></span>
-                    </div>
-                    <div class="pu-loyalty__meta">
-                        <span id="profileLoyaltyText">0 / 50 BYN</span>
-                        <span id="profileLoyaltyHint">До Silver: 50 BYN</span>
-                    </div>
-                </div>
-</section>
+            </section>
 
             <section class="pu-referral">
                 <div class="pu-referral__head">
@@ -775,17 +800,7 @@
                         <span class="settings-toggle__state settings-toggle__state--off">Выкл</span>
                     </button>
                 </div>
-                <div class="settings-row">
-                    <div class="settings-row__text">
-                        <span class="settings-row__label">Светлая тема</span>
-                        <span class="settings-row__hint">Переключить оформление сайта</span>
-                    </div>
-                    <button class="settings-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" onclick="toggleTheme()">
-                        <span class="settings-toggle__track" aria-hidden="true"><span class="settings-toggle__knob"></span></span>
-                        <span class="settings-toggle__state settings-toggle__state--on">Вкл</span>
-                        <span class="settings-toggle__state settings-toggle__state--off">Выкл</span>
-                    </button>
-                </div>
+
                 <div class="settings-row">
                     <div class="settings-row__text">
                         <span class="settings-row__label">Кэш сайта</span>

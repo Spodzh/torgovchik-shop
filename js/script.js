@@ -2340,24 +2340,17 @@ document.getElementById('changelogModalClose').addEventListener('click', () => c
 // =============================================
 const CHANGELOG = [
   {
-    version: 'v1.9.4',
-    current: true,
-    title: 'Лояльность и оформление',
-    date: '2026-12-18',
-    items: [
-      'Уровни лояльности (Bronze / Silver / Gold) — статус и прогресс в профиле',
-      'Переключатель тёмной и светлой темы в настройках',
-      'Усиление снегопада при действиях (корзина, добавление товара, смена темы)'
-    ]
-  },
-  {
     version: 'v1.9.3',
+    current: true,
     title: 'Удобство покупок',
     date: '2026-12-18',
     items: [
       'Блок «С этим часто берут» на странице товара',
       'Кнопка «Поделиться товаром» в Telegram',
-      'Кнопка «Повторить заказ» в истории заказов'
+      'Кнопка «Повторить заказ» в истории заказов',
+      'Уровни лояльности (Bronze / Silver / Gold) — статус и прогресс в профиле',
+      'Усиление снегопада при действиях (корзина, добавление товара)',
+      'Расширена карусель на главной: добавлены слайды про игру, уровни лояльности и оценку магазина'
     ]
   },
   {
@@ -3331,7 +3324,6 @@ function openTicketsModal() {
 
 function openSettingsModal() {
   syncSnowToggle();
-  syncThemeToggle();
   settingsModalCtrl.openFn();
 }
 
@@ -3352,31 +3344,6 @@ function toggleSnowAnimation() {
   if (!window.__torgovchikSnow) return;
   window.__torgovchikSnow.setEnabled(!window.__torgovchikSnow.isEnabled());
   syncSnowToggle();
-}
-
-function applyTheme(theme) {
-  const isLight = theme === 'light';
-  document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
-  try { localStorage.setItem('torgovchik_theme', isLight ? 'light' : 'dark'); } catch (e) {}
-}
-
-function syncThemeToggle() {
-  const btn = document.getElementById('themeToggle');
-  if (!btn) return;
-  let theme = 'dark';
-  try { theme = localStorage.getItem('torgovchik_theme') || 'dark'; } catch (e) {}
-  const isLight = theme === 'light';
-  btn.classList.toggle('is-on', isLight);
-  btn.setAttribute('aria-checked', isLight ? 'true' : 'false');
-}
-
-function toggleTheme() {
-  let theme = 'dark';
-  try { theme = localStorage.getItem('torgovchik_theme') || 'dark'; } catch (e) {}
-  const next = theme === 'light' ? 'dark' : 'light';
-  applyTheme(next);
-  syncThemeToggle();
-  if (window.__torgovchikSnow && window.__torgovchikSnow.burst) window.__torgovchikSnow.burst(1200, 1.5);
 }
 
 function clearSiteCache() {
@@ -3436,9 +3403,13 @@ function resetAllSettings() {
 function initBonusCarousel() {
   const viewport = document.getElementById('bonusCarousel');
   if (!viewport) return;
+  const dotsBox = document.querySelector('.tickets-promo__dots');
   const track = viewport.querySelector('.tickets-promo__track');
   const slides = Array.from(viewport.querySelectorAll('.tickets-promo__slide'));
-  const dots = Array.from(document.querySelectorAll('[data-bonus-dot]'));
+  if (dotsBox) {
+    dotsBox.innerHTML = slides.map((_, i) => '<span class="tickets-promo__dot' + (i === 0 ? ' is-active' : '') + '" data-bonus-dot="' + i + '"></span>').join('');
+  }
+  const dots = Array.from(dotsBox ? dotsBox.querySelectorAll('[data-bonus-dot]') : document.querySelectorAll('[data-bonus-dot]'));
   const prev = document.querySelector('.tickets-promo__nav--prev');
   const next = document.querySelector('.tickets-promo__nav--next');
   if (!track || slides.length === 0) return;
