@@ -36,7 +36,7 @@
     .referral-card { flex-direction: column; gap: 12px; text-align: center; }
     .referral-copy-btn { width: 100%; }
 
-    /* Длинный фон (Зимняя коллекция): cover гарантирует, что картинка
+    /* Длинный фон (Новогодняя коллекция): cover гарантирует, что картинка
        закрывает всю высоту слоя body::before (весь документ) от верха
        до низа, даже если контента мало. Блюр мягче: 3px вместо 4px (перф) */
     body::before {
@@ -72,11 +72,11 @@
     /* Hero: компактный баннер ТОЛЬКО на мобильных — примерно вдвое
        ниже прежних 70vh: 40vh с пиксельным полом 320px (max() страхует
        низкие экраны, где 40vh меньше, чем сам контент). Раскладка
-       flex-центрирование и cover для winter-hero-mobile.jpg — из base.css,
+       flex-центрирование и cover для newyear-hero-mobile.jpg — из base.css,
        контент остаётся по центру и не вылезает за края */
     .hero__box {
         min-height: max(320px, 40vh);
-        background-image: url('../assets/winter-hero-mobile.jpg');
+        background-image: url('../assets/newyear-hero-mobile.jpg');
         background-size: cover;
         background-position: center center;
     }

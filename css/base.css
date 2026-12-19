@@ -1,5 +1,5 @@
 /* =============================================
-   ===== БАЗА / ЗИМНЯЯ КОЛЛЕКЦИЯ =====
+   ===== БАЗА / НОВОГОДНЯЯ КОЛЛЕКЦИЯ =====
    ============================================= */
 * {
     margin: 0;
@@ -113,7 +113,7 @@ body {
        см. блок «РАЗМЫТЫЙ ФОН» ниже. Здесь только цвет-фолбэк. */
 }
 
-/* ===== РАЗМЫТЫЙ ФОН (ЗИМНЯЯ КОЛЛЕКЦИЯ) =====
+/* ===== РАЗМЫТЫЙ ФОН (НОВОГОДНЯЯ КОЛЛЕКЦИЯ) =====
    Фоновая картинка живёт в отдельном псевдоэлементе и размывается
    filter: blur() — так в глубину уходит ТОЛЬКО фон, а контент
    (текст, карточки) остаётся идеально резким.
@@ -135,7 +135,7 @@ body::before {
             rgba(16, 24, 32, 0.76) 40%,
             rgba(7, 10, 13, 0.86) 100%
         ),
-        url('../assets/winter-long-bg-hd.jpg'),
+        url('../assets/newyear-long-bg-hd.jpg'),
         radial-gradient(circle at 15% 50%, rgba(143, 227, 210, 0.04) 0%, transparent 50%),
         radial-gradient(circle at 85% 30%, rgba(199, 232, 245, 0.04) 0%, transparent 50%);
     background-repeat: no-repeat;
@@ -143,7 +143,7 @@ body::before {
     /* Оверлей тянется на весь документ, картинка — cover относительно
        scrollable-области (вся высота сайта, без искажений и повторов) */
     background-size: auto, cover, auto, auto;
-    /* Лёгкая зимняя дымка: фон уходит на второй план */
+    /* Лёгкий новогодний ореол: фон уходит на второй план */
     filter: blur(4px) saturate(1.15);
 }
 
@@ -263,7 +263,7 @@ input, textarea, select {
     .btn-primary:hover .btn-arrow { transform: translateX(4px); }
 }
 
-/* ===== ЗАГОЛОВКИ (ЗИМНЯЯ КОЛЛЕКЦИЯ: Montserrat Black Italic) ===== */
+/* ===== ЗАГОЛОВКИ (НОВОГОДНЯЯ КОЛЛЕКЦИЯ: Montserrat Black Italic) ===== */
 h1, h2 {
     font-family: var(--font-gta);
     font-weight: 900;
@@ -313,8 +313,8 @@ h1, h2 {
     display: flex;
     align-items: center;
 
-    /* ЗИМНЯЯ КАРТИНКА ШАПКИ */
-    background-image: url('../assets/winter-hero-hd.jpg');
+    /* НОВОГОДНЯЯ КАРТИНКА ШАПКИ */
+    background-image: url('../assets/newyear-hero-hd.jpg');
     background-size: cover;
     background-position: center right;
     background-repeat: no-repeat;
@@ -382,6 +382,39 @@ h1, h2 {
     z-index: 1;
     max-width: 600px;
     text-align: left;
+}
+
+.hero__content::before,
+.hero__content::after {
+    position: absolute;
+    pointer-events: none;
+    white-space: nowrap;
+    color: rgba(255, 226, 168, 0.85);
+    text-shadow: 0 0 12px rgba(255, 198, 92, 0.45);
+    z-index: 2;
+}
+
+.hero__content::before {
+    content: '✦  ✧  ❄';
+    top: -26px;
+    right: -28px;
+    font-size: 18px;
+    letter-spacing: 10px;
+    animation: snowDrift 4s ease-in-out infinite alternate;
+}
+
+.hero__content::after {
+    content: '✧  ❄  ✦';
+    bottom: -30px;
+    right: 12%;
+    font-size: 14px;
+    letter-spacing: 14px;
+    animation: snowDrift 5.5s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes snowDrift {
+    from { transform: translateY(-6px) rotate(-4deg); opacity: 0.5; }
+    to { transform: translateY(8px) rotate(4deg); opacity: 0.95; }
 }
 
 /* Эпиграф: тонкая типографская строка вместо бейджа-таблетки */
@@ -836,7 +869,7 @@ h1, h2 {
                 rgba(16, 24, 32, 0.76) 40%,
                 rgba(7, 10, 13, 0.86) 100%
             ),
-            url('../assets/winter-long-bg-mobile.jpg'),
+            url('../assets/newyear-long-bg-mobile.jpg'),
             radial-gradient(circle at 15% 50%, rgba(143, 227, 210, 0.04) 0%, transparent 50%),
             radial-gradient(circle at 85% 30%, rgba(199, 232, 245, 0.04) 0%, transparent 50%);
     }
@@ -852,7 +885,7 @@ h1, h2 {
         justify-content: center;
         align-items: center;
         padding: 32px 20px;
-        background-image: url('../assets/winter-hero-mobile.jpg');
+        background-image: url('../assets/newyear-hero-mobile.jpg');
         background-size: cover;
         background-position: center center;
         background-repeat: no-repeat;
@@ -882,7 +915,15 @@ h1, h2 {
         text-align: center;
     }
 
-    /* Зимняя плашка: на мобильных тоже видна, меньшим кеглем */
+    .hero__content::before {
+        top: -18px;
+        right: -6px;
+        font-size: 14px;
+    }
+
+    .hero__content::after { display: none; }
+
+    /* Новогодняя плашка: на мобильных тоже видна, меньшим кеглем */
     .hero__tag {
         display: inline-flex;
         gap: 10px;
