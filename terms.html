@@ -12,6 +12,8 @@
     <link rel="canonical" href="https://spodzh.github.io/torgovchik-shop/terms.html" />
 
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-hd.png" media="(min-width: 769px)" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-mobile.png" media="(max-width: 768px)" />
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
 
     <meta property="og:type" content="article" />
@@ -103,7 +105,10 @@
     <header class="header">
         <div class="container header__inner">
             <a href="index.html" class="logo" aria-label="Torgovchik — на главную">
-                <img src="assets/logo-ui.png" alt="Torgovchik" class="logo__image" width="480" height="207">
+                <picture>
+                    <source media="(max-width: 768px)" srcset="assets/logo-ui-mobile.png">
+                    <img src="assets/logo-ui-hd.png" alt="Torgovchik" class="logo__image" width="480" height="207">
+                </picture>
             </a>
             <nav class="nav nav--desktop" aria-label="Навигация">
                 <a href="index.html#catalog" class="category-btn">Ассортимент</a>

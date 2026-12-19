@@ -10,28 +10,11 @@ const USER_CACHE_KEY = 'torgovchik_user_cache';
 // =============================================
 // ===== ДОСТУПНЫЕ АВАТАРКИ =====
 // =============================================
-const AVATARS = [
-    { id: 1,  image: 'assets/avatars/1.png' },
-    { id: 2,  image: 'assets/avatars/2.png' },
-    { id: 3,  image: 'assets/avatars/3.png' },
-    { id: 4,  image: 'assets/avatars/4.png' },
-    { id: 5,  image: 'assets/avatars/5.png' },
-    { id: 6,  image: 'assets/avatars/6.png' },
-    { id: 7,  image: 'assets/avatars/7.png' },
-    { id: 8,  image: 'assets/avatars/8.png' },
-    { id: 9,  image: 'assets/avatars/9.png' },
-    { id: 10, image: 'assets/avatars/10.png' },
-    { id: 11, image: 'assets/avatars/11.png' },
-    { id: 12, image: 'assets/avatars/12.png' },
-    { id: 13, image: 'assets/avatars/13.png' },
-    { id: 14, image: 'assets/avatars/14.png' },
-    { id: 15, image: 'assets/avatars/15.png' },
-    { id: 16, image: 'assets/avatars/16.png' },
-    { id: 17, image: 'assets/avatars/17.png' },
-    { id: 18, image: 'assets/avatars/18.png' },
-    { id: 19, image: 'assets/avatars/19.png' },
-    { id: 20, image: 'assets/avatars/20.png' }
-];
+const AVATARS = Array.from({ length: 20 }, (_, index) => ({
+    id: index + 1,
+    image: 'assets/avatars/' + (index + 1) + '-hd.png',
+    mobile: 'assets/avatars/' + (index + 1) + '-mobile.png'
+}));
 
 const DEFAULT_AVATAR_ID = 6;
 
@@ -955,13 +938,19 @@ function applyAvatar(el, avatarId, fallbackText) {
     const existing = el.querySelector('img[data-avatar-id]');
     if (existing && existing.dataset.avatarId === String(avatarId)) return;
     el.innerHTML = '';
+    const picture = document.createElement('picture');
+    const source = document.createElement('source');
+    source.media = '(max-width: 768px)';
+    source.srcset = avatar.mobile;
     const img = document.createElement('img');
     img.src = avatar.image;
     img.alt = 'avatar';
     img.dataset.avatarId = String(avatarId);
     img.decoding = 'async';
     img.style.cssText = 'width:100%; height:100%; object-fit:cover; display:block; border-radius:50%;';
-    el.appendChild(img);
+    picture.appendChild(source);
+    picture.appendChild(img);
+    el.appendChild(picture);
   } else {
     el.innerHTML = fallbackText
       ? Utils.escapeHtml(fallbackText.charAt(0).toUpperCase())
@@ -1461,7 +1450,7 @@ function renderAvatarGrid() {
   const grid = document.getElementById('avatarGrid');
   grid.innerHTML = AVATARS.map(a => `
     <div class="avatar-item ${pendingAvatarId === a.id ? 'active' : ''}" data-avatar-id="${a.id}" title="Аватарка ${a.id}" role="button" tabindex="0" aria-label="Аватарка ${a.id}" aria-pressed="${pendingAvatarId === a.id ? 'true' : 'false'}">
-      <img src="${a.image}" alt="Аватарка ${a.id}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" loading="lazy">
+      <picture><source media="(max-width: 768px)" srcset="${a.mobile}"><img src="${a.image}" alt="Аватарка ${a.id}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" loading="lazy"></picture>
     </div>
   `).join('');
 
@@ -3418,7 +3407,22 @@ function initBonusCarousel() {
     const w = viewport.clientWidth || 1;
     return Math.max(0, Math.min(slides.length - 1, Math.round(viewport.scrollLeft / w)));
   };
-  const setDots = (i) => dots.forEach((d, idx) => d.classList.toggle('is-active', idx === i));
+  const updateNav = (i) => {
+    const atStart = i <= 0;
+    const atEnd = i >= slides.length - 1;
+    if (prev) {
+      prev.disabled = atStart;
+      prev.setAttribute('aria-disabled', String(atStart));
+    }
+    if (next) {
+      next.disabled = atEnd;
+      next.setAttribute('aria-disabled', String(atEnd));
+    }
+  };
+  const setDots = (i) => {
+    dots.forEach((d, idx) => d.classList.toggle('is-active', idx === i));
+    updateNav(i);
+  };
   const goTo = (i) => {
     const clamped = Math.max(0, Math.min(slides.length - 1, i));
     viewport.scrollTo({ left: clamped * viewport.clientWidth, behavior: 'smooth' });
@@ -3440,7 +3444,7 @@ function initBonusCarousel() {
     setDots(i);
   });
 
-  setDots(0);
+  setDots(getIndex());
 }
 function initHomeCategoryCards() {
   const cards = document.querySelectorAll('.home-cat-card[data-category]');

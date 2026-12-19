@@ -13,6 +13,8 @@
     <link rel="canonical" href="https://spodzh.github.io/torgovchik-shop/" />
 
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-hd.png" media="(min-width: 769px)" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-mobile.png" media="(max-width: 768px)" />
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
 
     <meta property="og:type" content="website" />
@@ -39,7 +41,7 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:ital,wght@1,800;1,900&family=Unbounded:wght@500;600;700&family=Bitter:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:ital,wght@1,800;1,900&family=Unbounded:wght@500;600;700&family=Bitter:wght@600;700;800&display=swap"></noscript>
 
-    <link rel="preload" as="image" href="assets/winter-hero.jpg" media="(min-width: 769px)" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/winter-hero-hd.jpg" media="(min-width: 769px)" fetchpriority="high">
     <link rel="preload" as="image" href="assets/winter-hero-mobile.jpg" media="(max-width: 768px)" fetchpriority="high">
 
     <link rel="stylesheet" href="css/base.css" />
@@ -108,7 +110,10 @@
     <header class="header">
         <div class="container header__inner">
             <a href="index.html" class="logo" aria-label="Torgovchik — на главную">
-                <img src="assets/logo-ui.png" alt="Torgovchik" class="logo__image" width="480" height="207">
+                <picture>
+                    <source media="(max-width: 768px)" srcset="assets/logo-ui-mobile.png">
+                    <img src="assets/logo-ui-hd.png" alt="Torgovchik" class="logo__image" width="480" height="207">
+                </picture>
             </a>
 
             <nav class="nav nav--desktop" aria-label="Категории товаров">
@@ -162,9 +167,10 @@
       if (btn) {
         try {
           var u = JSON.parse(localStorage.getItem('torgovchik_user_cache'));
+          var avatarId = parseInt(u.avatarId, 10) || 6;
           btn.classList.add('logged-in');
           btn.innerHTML =
-            '<span class="user-btn__avatar"><img src="assets/avatars/' + (parseInt(u.avatarId, 10) || 6) + '.png" alt="" style="width:100%; height:100%; object-fit:cover; display:block; border-radius:50%;"></span>' +
+            '<span class="user-btn__avatar"><picture><source media="(max-width: 768px)" srcset="assets/avatars/' + avatarId + '-mobile.png"><img src="assets/avatars/' + avatarId + '-hd.png" alt="" style="width:100%; height:100%; object-fit:cover; display:block; border-radius:50%;"></picture></span>' +
             '<span class="user-btn__name"></span>' +
             '<span class="user-btn__tickets"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 2px;"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v14"/></svg>' + (parseInt(u.tickets, 10) || 0) + '</span>';
           btn.querySelector('.user-btn__name').textContent = u.telegram;
@@ -205,19 +211,19 @@
                 </div>
                 <div class="home-cats__grid">
                     <button class="home-cat-card is-active" data-category="liquids" type="button">
-                        <img src="assets/icons/liquid.png" alt="Жидкости" class="cat-icon" loading="lazy">
+                        <picture><source media="(max-width: 768px)" srcset="assets/icons/liquid-mobile.png"><img src="assets/icons/liquid-hd.png" alt="Жидкости" class="cat-icon" loading="lazy"></picture>
                         <span class="home-cat-card__label">Жидкости</span>
                     </button>
                     <button class="home-cat-card" data-category="coils" type="button">
-                        <img src="assets/icons/cartridge.png" alt="Картриджи" class="cat-icon" loading="lazy">
+                        <picture><source media="(max-width: 768px)" srcset="assets/icons/cartridge-mobile.png"><img src="assets/icons/cartridge-hd.png" alt="Картриджи" class="cat-icon" loading="lazy"></picture>
                         <span class="home-cat-card__label">Картриджи</span>
                     </button>
                     <button class="home-cat-card" data-category="snus" type="button">
-                        <img src="assets/icons/snus.png" alt="Снюс" class="cat-icon" loading="lazy">
+                        <picture><source media="(max-width: 768px)" srcset="assets/icons/snus-mobile.png"><img src="assets/icons/snus-hd.png" alt="Снюс" class="cat-icon" loading="lazy"></picture>
                         <span class="home-cat-card__label">Снюс</span>
                     </button>
                     <button class="home-cat-card" data-category="disposables" type="button">
-                        <img src="assets/icons/pod.png" alt="Pod-системы" class="cat-icon" loading="lazy">
+                        <picture><source media="(max-width: 768px)" srcset="assets/icons/pod-mobile.png"><img src="assets/icons/pod-hd.png" alt="Pod-системы" class="cat-icon" loading="lazy"></picture>
                         <span class="home-cat-card__label">Pod-системы</span>
                     </button>
                 </div>
@@ -277,6 +283,8 @@
                             </article>
                         </div>
                     </div>
+                    <button class="tickets-promo__nav tickets-promo__nav--prev" type="button" aria-label="Предыдущий слайд">&#8249;</button>
+                    <button class="tickets-promo__nav tickets-promo__nav--next" type="button" aria-label="Следующий слайд">&#8250;</button>
                 </div>
                 <div class="tickets-promo__dots" aria-hidden="true"></div>
             </div>
@@ -378,7 +386,7 @@
             <p>© 2026 Torgovchik. Все права защищены.</p>
             <button class="footer__version" id="changelogBtn" type="button" aria-haspopup="dialog">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span id="footerVersionLabel">����� 1.9.1 � ����� ����������</span>
+                <span id="footerVersionLabel">Версия 1.9.3 · История обновлений</span>
             </button>
         </div>
     </footer>

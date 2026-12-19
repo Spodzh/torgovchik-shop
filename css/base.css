@@ -135,7 +135,7 @@ body::before {
             rgba(16, 24, 32, 0.76) 40%,
             rgba(7, 10, 13, 0.86) 100%
         ),
-        url('../assets/winter-long-bg.jpg'),
+        url('../assets/winter-long-bg-hd.jpg'),
         radial-gradient(circle at 15% 50%, rgba(143, 227, 210, 0.04) 0%, transparent 50%),
         radial-gradient(circle at 85% 30%, rgba(199, 232, 245, 0.04) 0%, transparent 50%);
     background-repeat: no-repeat;
@@ -197,6 +197,13 @@ input, textarea, select {
     margin: 0 auto;
     padding: 0 24px;
 }
+
+.logo picture,
+.home-cat-card picture,
+.user-btn__avatar picture,
+.avatar-item picture { display: block; }
+.user-btn__avatar picture,
+.avatar-item picture { width: 100%; height: 100%; }
 
 /* ===== КНОПКИ ===== */
 .btn {
@@ -307,7 +314,7 @@ h1, h2 {
     align-items: center;
 
     /* ЗИМНЯЯ КАРТИНКА ШАПКИ */
-    background-image: url('../assets/winter-hero.jpg');
+    background-image: url('../assets/winter-hero-hd.jpg');
     background-size: cover;
     background-position: center right;
     background-repeat: no-repeat;
@@ -821,6 +828,19 @@ h1, h2 {
 }
 
 @media (max-width: 768px) {
+    body::before {
+        background-image:
+            linear-gradient(
+                180deg,
+                rgba(11, 15, 18, 0.84) 0%,
+                rgba(16, 24, 32, 0.76) 40%,
+                rgba(7, 10, 13, 0.86) 100%
+            ),
+            url('../assets/winter-long-bg-mobile.jpg'),
+            radial-gradient(circle at 15% 50%, rgba(143, 227, 210, 0.04) 0%, transparent 50%),
+            radial-gradient(circle at 85% 30%, rgba(199, 232, 245, 0.04) 0%, transparent 50%);
+    }
+
     .hero { padding: 10px 0 20px; }
 
     .hero__box {
