@@ -2084,6 +2084,14 @@ function renderProducts(category, filter = 'Все') {
 // =============================================
 // ===== ПОИСК ПО КАТАЛОГУ =====
 // =============================================
+const EASTER_EGG_QUERY = '18.12';
+const EASTER_EGG_TRACK = {
+    title: 'Наяву',
+    subtitle: 'Два Литра!, SPODZH',
+    image: 'https://i.ibb.co/fVK7YRnW/photo-2026-11-16-23-04-06.jpg',
+    url: 'https://band.link/uRxDo'
+};
+
 function getActiveBrandFilter() {
   const active = document.querySelector('#filterContainer .filter-btn.active');
   return active ? (active.dataset.filter || 'Все') : 'Все';
@@ -2127,7 +2135,25 @@ function initCatalogSearch() {
 
   const renderModalResults = (query) => {
     if (!resultsEl) return;
-    const q = (query || '').trim().toLowerCase();
+    const trimmedQuery = String(query || '').trim();
+    if (trimmedQuery === EASTER_EGG_QUERY) {
+      const title = Utils.escapeHtml(EASTER_EGG_TRACK.title);
+      const subtitle = Utils.escapeHtml(EASTER_EGG_TRACK.subtitle);
+      const image = Utils.escapeHtml(EASTER_EGG_TRACK.image);
+      const url = Utils.escapeHtml(EASTER_EGG_TRACK.url);
+      resultsEl.innerHTML = '<div class="search-easter-egg">'
+        + '<a href="' + url + '" target="_blank" rel="noopener noreferrer" class="easter-egg-card">'
+          + '<img class="easter-egg-card__cover" src="' + image + '" alt="' + title + '" loading="lazy" referrerpolicy="no-referrer" crossorigin="anonymous">'
+          + '<span class="easter-egg-card__body">'
+            + '<span class="easter-egg-card__badge">🎵 Новый трек</span>'
+            + '<span class="easter-egg-card__title">' + title + '</span>'
+            + '<span class="easter-egg-card__subtitle">' + subtitle + '</span>'
+          + '</span>'
+        + '</a>'
+      + '</div>';
+      return;
+    }
+    const q = trimmedQuery.toLowerCase();
     if (!q) {
       resultsEl.innerHTML = '';
       return;
@@ -2336,7 +2362,8 @@ const CHANGELOG = [
     items: [
       'Новогоднее оформление сайта: новые фоны, hero-баннеры и логотип с шапкой Санты',
       'Оптимизированы мобильные версии новогодних изображений для быстрой загрузки',
-      'Добавлены новогодние акценты (гирлянды, снежинки)'
+      'Добавлены новогодние акценты (гирлянды, снежинки)',
+      'Добавлена скрытая пасхалка в поиске'
     ]
   },
   {
