@@ -532,6 +532,37 @@ html[data-user-state="user-ready"] .header__user { visibility: visible; }
     .category-btn-mobile:hover { color: var(--accent); }
 }
 
+@media (min-width: 769px) {
+    .header__inner {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        gap: 12px;
+    }
+
+    .logo,
+    .nav--desktop,
+    .header__user,
+    .search-btn,
+    .favorites-btn,
+    .cart-btn,
+    .burger {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    .header__user { margin-left: auto; }
+}
+
+@media (min-width: 769px) and (max-width: 1180px) {
+    .header__inner { gap: 8px; }
+    .nav--desktop { gap: 4px; }
+    .category-btn { padding: 8px 10px; font-size: 13px; }
+    .logo__image { height: 34px; }
+    .cart-btn, .favorites-btn { padding: 8px 10px; font-size: 13px; }
+    .user-btn { padding: 8px 10px; font-size: 13px; }
+    .user-btn__name { max-width: 90px; }
+}
+
 /* ===== АДАПТИВ ===== */
 @media (max-width: 768px) {
     .nav--desktop { display: none; }
