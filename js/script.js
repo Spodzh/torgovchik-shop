@@ -1688,6 +1688,35 @@ async function register() {
   }
 }
 
+async function initTelegramAuth() {
+  try {
+    const tg = window.Telegram?.WebApp;
+    const initData = tg?.initData || '';
+    const user = tg?.initDataUnsafe?.user;
+    if (!initData || !user) return;
+
+    tg.ready();
+
+    const response = await fetch(WORKER_URL + 'tma-auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData })
+    });
+
+    if (!response.ok) throw new Error('TMA auth failed: ' + response.status);
+    const data = await response.json();
+    const telegram = data?.telegram || user.username || '';
+    if (!telegram) throw new Error('No telegram in TMA auth response');
+
+    localStorage.setItem('user_telegram', telegram);
+    currentUser = data;
+    updateProfileUI();
+    document.body.classList.add('tma');
+  } catch (err) {
+    console.warn('Telegram Mini App auth error:', err);
+  }
+}
+
 function initProfile() {
   hydrateProfileFromCache();
   const saved = localStorage.getItem('user_telegram');
@@ -3533,6 +3562,7 @@ initCatalogSearch();
   initBonusCarousel();
 checkReferral();
 initProfile();
+initTelegramAuth();
 loadFavoritesFromStorage();
 loadCartFromStorage(false);
 loadProducts();
