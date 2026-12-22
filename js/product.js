@@ -5,7 +5,7 @@ const WORKER_URL = 'https://torgovchik-bot.ernest-chanel.workers.dev/';
 const RECENTLY_VIEWED_KEY = 'torgovchik_recently_viewed';
 const RECENTLY_VIEWED_MAX = 12;
 const isTelegramMiniApp = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
-const TELEGRAM_BOT_URL = 'https://t.me/TorgovchikShopHelperBot';
+const TELEGRAM_BOT_URL = 'https://t.me/torgovchikapp';
 
 function cloudStorageCall(method, ...args) {
   return new Promise((resolve) => {
@@ -125,7 +125,6 @@ function initTmaProduct() {
       if (typeof tg.ready === 'function') tg.ready();
       if (typeof tg.expand === 'function') tg.expand();
       document.body.classList.add('tma');
-      tpTheme();
     }
   } catch (e) { console.warn('Telegram WebApp init error:', e); }
   if (!isTelegramMiniApp) { showAuthOverlay(); return; }
@@ -153,17 +152,6 @@ function initTmaProduct() {
       showAuthOverlay('Не удалось авторизоваться. Перезапустите Mini App.');
     });
 }
-function tpTheme() {
-  try {
-    const tp = window.Telegram?.WebApp?.themeParams || {};
-    const root = document.documentElement;
-    if (tp.bg_color) root.style.setProperty('--bg-main', tp.bg_color);
-    if (tp.secondary_bg_color) root.style.setProperty('--bg-card', tp.secondary_bg_color);
-    if (tp.text_color) root.style.setProperty('--text-primary', tp.text_color);
-    if (tp.hint_color) root.style.setProperty('--text-muted', tp.hint_color);
-    if (tp.button_color) root.style.setProperty('--accent', tp.button_color);
-  } catch (e) {} }
-
 // ===== SVG-ИКОНКИ (Lucide, stroke=currentColor) — те же, что в script.js =====
 function svgIcon(paths, size) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px;" aria-hidden="true">${paths}</svg>`;

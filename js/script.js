@@ -7,7 +7,7 @@ const RECENTLY_VIEWED_MAX = 12;
 const PROMO_KEY = 'torgovchik_promo';
 const USER_CACHE_KEY = 'torgovchik_user_cache';
 const isTelegramMiniApp = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
-const TELEGRAM_BOT_URL = 'https://t.me/TorgovchikShopHelperBot';
+const TELEGRAM_BOT_URL = 'https://t.me/torgovchikapp';
 
 function tgHaptic(type = 'light') {
   try {
@@ -174,7 +174,6 @@ function initTmaRuntime() {
     if (typeof tg.ready === 'function') tg.ready();
     if (typeof tg.expand === 'function') tg.expand();
     document.body.classList.add('tma');
-    applyTelegramTheme();
   } catch (e) { console.warn('Telegram WebApp init error:', e); }
 }
 
@@ -1740,21 +1739,6 @@ function removeBanner() {
 // =============================================
 // ===== АВТОРИЗАЦИЯ =====
 // =============================================
-function applyTelegramTheme() {
-  try {
-    if (!isTelegramMiniApp) return;
-    const tp = window.Telegram?.WebApp?.themeParams || {};
-    const root = document.documentElement;
-    if (tp.bg_color) root.style.setProperty('--bg-main', tp.bg_color);
-    if (tp.secondary_bg_color) root.style.setProperty('--bg-card', tp.secondary_bg_color);
-    if (tp.text_color) root.style.setProperty('--text-primary', tp.text_color);
-    if (tp.hint_color) root.style.setProperty('--text-muted', tp.hint_color);
-    if (tp.button_color) root.style.setProperty('--accent', tp.button_color);
-  } catch (e) {
-    console.warn('Telegram theme error:', e);
-  }
-}
-
 async function initTelegramAuth() {
   try {
     initTmaRuntime();
