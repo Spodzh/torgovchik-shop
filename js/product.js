@@ -4,6 +4,7 @@
 const WORKER_URL = 'https://torgovchik-bot.ernest-chanel.workers.dev/';
 const RECENTLY_VIEWED_KEY = 'torgovchik_recently_viewed';
 const RECENTLY_VIEWED_MAX = 12;
+const isTelegramMiniApp = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
 
 // ===== SVG-ИКОНКИ (Lucide, stroke=currentColor) — те же, что в script.js =====
 function svgIcon(paths, size) {
@@ -451,10 +452,27 @@ function drawShareCard(product, img) {
   return canvas;
 }
 
+
+// =============================================
+// ===== ШАРИНГ =====
+// =============================================
 async function shareProduct(product, btn) {
   if (!product) return;
   const shareUrl = window.location.href;
+  const shareText = product.name || 'Torgovchik';
   const shareData = { title: product.name, url: shareUrl };
+
+  if (isTelegramMiniApp) {
+    try {
+      const tgLink = 'https://t.me/share/url?url=' + encodeURIComponent(shareUrl) + '&text=' + encodeURIComponent(shareText);
+      if (window.Telegram?.WebApp?.openTelegramLink) {
+        window.Telegram.WebApp.openTelegramLink(tgLink);
+        return;
+      }
+    } catch (err) {
+      console.warn('Telegram share error:', err);
+    }
+  }
 
   if (navigator.share) {
     try {

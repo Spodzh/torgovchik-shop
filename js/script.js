@@ -6,6 +6,17 @@ const RECENTLY_VIEWED_KEY = 'torgovchik_recently_viewed';
 const RECENTLY_VIEWED_MAX = 12;
 const PROMO_KEY = 'torgovchik_promo';
 const USER_CACHE_KEY = 'torgovchik_user_cache';
+const isTelegramMiniApp = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
+
+function tgHaptic(type = 'light') {
+  try {
+    if (!isTelegramMiniApp) return;
+    const hf = window.Telegram?.WebApp?.HapticFeedback;
+    if (hf && typeof hf.impactOccurred === 'function') hf.impactOccurred(type);
+  } catch (e) {
+    console.warn('Telegram haptic error:', e);
+  }
+}
 
 // =============================================
 // ===== ДОСТУПНЫЕ АВАТАРКИ =====
@@ -1688,19 +1699,37 @@ async function register() {
   }
 }
 
+function applyTelegramTheme() {
+  try {
+    if (!isTelegramMiniApp) return;
+    const tp = window.Telegram?.WebApp?.themeParams || {};
+    const root = document.documentElement;
+    if (tp.bg_color) root.style.setProperty('--bg-main', tp.bg_color);
+    if (tp.secondary_bg_color) root.style.setProperty('--bg-card', tp.secondary_bg_color);
+    if (tp.text_color) root.style.setProperty('--text-primary', tp.text_color);
+    if (tp.hint_color) root.style.setProperty('--text-muted', tp.hint_color);
+    if (tp.button_color) root.style.setProperty('--accent', tp.button_color);
+  } catch (e) {
+    console.warn('Telegram theme error:', e);
+  }
+}
+
 async function initTelegramAuth() {
   try {
-    const tg = window.Telegram?.WebApp;
-    const initData = tg?.initData || '';
+    if (!isTelegramMiniApp) return;
+    const tg = window.Telegram.WebApp;
     const user = tg?.initDataUnsafe?.user;
-    if (!initData || !user) return;
+    if (!tg?.initData || !user) return;
 
     tg.ready();
+    if (typeof tg.expand === 'function') tg.expand();
+    document.body.classList.add('tma');
+    applyTelegramTheme();
 
     const response = await fetch(WORKER_URL + 'tma-auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ initData })
+      body: JSON.stringify({ initData: tg.initData })
     });
 
     if (!response.ok) throw new Error('TMA auth failed: ' + response.status);
@@ -1711,7 +1740,6 @@ async function initTelegramAuth() {
     localStorage.setItem('user_telegram', telegram);
     currentUser = data;
     updateProfileUI();
-    document.body.classList.add('tma');
   } catch (err) {
     console.warn('Telegram Mini App auth error:', err);
   }
@@ -1810,6 +1838,7 @@ function addToCart(productId, event) {
 
   saveCartToStorage();
   updateCartUI();
+  tgHaptic('light');
   if (window.__torgovchikSnow && window.__torgovchikSnow.burst) window.__torgovchikSnow.burst(2500, 2.2);
 
   if (event) {
@@ -2392,7 +2421,8 @@ const CHANGELOG = [
       'Новогоднее оформление сайта: новые фоны, hero-баннеры и логотип с шапкой Санты',
       'Оптимизированы мобильные версии новогодних изображений для быстрой загрузки',
       'Добавлены новогодние акценты (гирлянды, снежинки)',
-      'Добавлена скрытая пасхалка в поиске'
+      'Добавлена скрытая пасхалка в поиске',
+      'Добавлена поддержка Telegram Mini App (автологин, haptic feedback, нативный шаринг, адаптация под TMA)'
     ]
   },
   {
@@ -2753,6 +2783,7 @@ const orderMessage = document.getElementById('orderMessage');
 
 document.getElementById('checkoutBtn').addEventListener('click', () => {
   if (cart.length === 0) return showToast('Корзина пуста. Добавьте товары.', 'error');
+  tgHaptic('medium');
   if (currentUser && currentUser.telegram) document.getElementById('orderTelegram').value = '@' + currentUser.telegram;
   orderIdempotencyKey = null;
   showModal(document.getElementById('orderModal'));
@@ -3345,6 +3376,7 @@ function initMobileTabbar() {
   buttons.forEach(function (btn) {
     btn.addEventListener('click', function () {
       const tab = btn.dataset.tab;
+      tgHaptic('soft');
       buttons.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
 
       if (tab === 'home') {

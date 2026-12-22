@@ -115,6 +115,11 @@ body {
 
 body.tma {
     padding-top: env(safe-area-inset-top);
+    min-height: 100dvh;
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: none;
 }
 
 body.tma .header {
