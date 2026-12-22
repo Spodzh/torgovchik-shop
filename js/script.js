@@ -7,7 +7,7 @@ const RECENTLY_VIEWED_MAX = 12;
 const PROMO_KEY = 'torgovchik_promo';
 const USER_CACHE_KEY = 'torgovchik_user_cache';
 const isTelegramMiniApp = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
-const TELEGRAM_BOT_URL = 'https://t.me/torgovchikapp';
+const TELEGRAM_BOT_URL = 'https://t.me/torgovchikappbot';
 
 function tgHaptic(type = 'light') {
   try {

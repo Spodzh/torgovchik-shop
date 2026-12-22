@@ -5,7 +5,7 @@ const WORKER_URL = 'https://torgovchik-bot.ernest-chanel.workers.dev/';
 const RECENTLY_VIEWED_KEY = 'torgovchik_recently_viewed';
 const RECENTLY_VIEWED_MAX = 12;
 const isTelegramMiniApp = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
-const TELEGRAM_BOT_URL = 'https://t.me/torgovchikapp';
+const TELEGRAM_BOT_URL = 'https://t.me/torgovchikappbot';
 
 function cloudStorageCall(method, ...args) {
   return new Promise((resolve) => {
