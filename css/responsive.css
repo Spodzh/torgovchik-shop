@@ -507,3 +507,7 @@ body.tma {
 body.tma .header {
     padding-top: env(safe-area-inset-top);
 }
+@media (max-width: 768px) {
+    body.tma-mainbtn-visible .mobile-tabbar { display: none !important; }
+    body.tma-mainbtn-visible { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+}

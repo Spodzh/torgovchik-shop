@@ -28,6 +28,7 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:ital,wght@1,800;1,900&family=Unbounded:wght@500;600;700&family=Bitter:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:ital,wght@1,800;1,900&family=Unbounded:wght@500;600;700&family=Bitter:wght@600;700;800&display=swap"></noscript>
 
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/header.css" />
     <link rel="stylesheet" href="css/catalog.css" />
@@ -166,6 +167,15 @@
 
     <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
 
+    <div class="auth-overlay" id="authOverlay" aria-hidden="true">
+        <div class="auth-overlay__content">
+            <div class="login-modal__brand">TORGOVCHIK</div>
+            <h2 class="auth-overlay__title">Вход в Torgovchik</h2>
+            <p class="auth-overlay__text" id="authOverlayText">Авторизация доступна только через Telegram. Открой наш бот и нажми “Открыть магазин”.</p>
+            <a class="btn btn-primary auth-overlay__btn" id="authOverlayBtn" href="https://t.me/TorgovchikShopHelperBot" target="_blank" rel="noopener noreferrer">Открыть в Telegram</a>
+            <p class="auth-overlay__note" id="authOverlayNote"></p>
+        </div>
+    </div>
     <script src="js/utils.js"></script>
     <script src="js/product.js"></script>
 </body>
