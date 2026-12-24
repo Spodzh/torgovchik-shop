@@ -4,154 +4,7 @@
 const WORKER_URL = 'https://torgovchik-bot.ernest-chanel.workers.dev/';
 const RECENTLY_VIEWED_KEY = 'torgovchik_recently_viewed';
 const RECENTLY_VIEWED_MAX = 12;
-const isTelegramMiniApp = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
-const TELEGRAM_BOT_URL = 'https://t.me/torgovchikappbot';
 
-function cloudStorageCall(method, ...args) {
-  return new Promise((resolve) => {
-    try {
-      const cs = window.Telegram?.WebApp?.CloudStorage;
-      if (!isTelegramMiniApp || !cs || typeof cs[method] !== 'function') return resolve(undefined);
-      cs[method](...args, (err, value) => { if (err) return resolve(undefined); resolve(value); });
-    } catch (e) { resolve(undefined); }
-  });
-}
-async function cloudGet(key) {
-  try {
-    if (!isTelegramMiniApp) return localStorage.getItem(key);
-    const countRaw = await cloudStorageCall('getItem', key + '__count');
-    const count = parseInt(countRaw, 10);
-    if (Number.isFinite(count) && count > 0) {
-      let out = '';
-      for (let i = 0; i < count; i++) {
-        const part = await cloudStorageCall('getItem', key + '__' + i);
-        if (typeof part !== 'string') { out = null; break; }
-        out += part;
-      }
-      if (typeof out === 'string') return out;
-    }
-    const v = await cloudStorageCall('getItem', key);
-    if (typeof v === 'string' && v !== '') return v;
-    return localStorage.getItem(key);
-  } catch (e) { try { return localStorage.getItem(key); } catch (err) { return null; } }
-}
-async function cloudSet(key, value) {
-  const str = String(value ?? '');
-  try { localStorage.setItem(key, str); } catch (e) {}
-  try {
-    if (!isTelegramMiniApp) return;
-    await cloudStorageCall('removeItem', key + '__count');
-    if (str.length <= 3800) { await cloudStorageCall('setItem', key, str); return; }
-    const parts = [];
-    for (let i = 0; i < str.length; i += 3800) parts.push(str.slice(i, i + 3800));
-    if (parts.length > 20) { await cloudStorageCall('setItem', key, str.slice(0, 3800)); return; }
-    await cloudStorageCall('setItem', key + '__count', String(parts.length));
-    for (let i = 0; i < parts.length; i++) await cloudStorageCall('setItem', key + '__' + i, parts[i]);
-  } catch (e) {}
-}
-
-let tmaMainButtonAction = null;
-function setMainButton(text, onClick, visible = true) {
-  try {
-    if (!isTelegramMiniApp) return;
-    const btn = window.Telegram?.WebApp?.MainButton;
-    if (!btn) return;
-    if (typeof btn.offClick === 'function' && tmaMainButtonAction) btn.offClick(tmaMainButtonAction);
-    tmaMainButtonAction = typeof onClick === 'function' ? onClick : null;
-    if (text && typeof btn.setParams === 'function') btn.setParams({ text: String(text), is_visible: !!visible, is_active: true });
-    else if (text && typeof btn.setText === 'function') btn.setText(String(text));
-    if (tmaMainButtonAction && typeof btn.onClick === 'function') btn.onClick(tmaMainButtonAction);
-    if (visible) { if (typeof btn.show === 'function') btn.show(); document.body.classList.add('tma-mainbtn-visible'); }
-    else { if (typeof btn.hide === 'function') btn.hide(); document.body.classList.remove('tma-mainbtn-visible'); }
-  } catch (e) { console.warn('Telegram MainButton error:', e); }
-}
-let tmaBackButtonAction = null;
-function setBackButton(visible, onClick) {
-  try {
-    if (!isTelegramMiniApp) return;
-    const btn = window.Telegram?.WebApp?.BackButton;
-    if (!btn) return;
-    if (typeof btn.offClick === 'function' && tmaBackButtonAction) btn.offClick(tmaBackButtonAction);
-    tmaBackButtonAction = (visible && typeof onClick === 'function') ? onClick : null;
-    if (tmaBackButtonAction && typeof btn.onClick === 'function') btn.onClick(tmaBackButtonAction);
-    if (visible && tmaBackButtonAction) { if (typeof btn.show === 'function') btn.show(); }
-    else { if (typeof btn.hide === 'function') btn.hide(); tmaBackButtonAction = null; }
-  } catch (e) { console.warn('Telegram BackButton error:', e); }
-}
-
-let tmaProductAuthed = false;
-let tmaProductReady = false;
-function refreshProductTmaButtons() {
-  if (!isTelegramMiniApp) return;
-  const gate = document.getElementById('ageGateModal');
-  const gateOpen = gate && (gate.classList.contains('open') || gate.classList.contains('show'));
-  if (!tmaProductReady || gateOpen) {
-    setMainButton('', null, false);
-    setBackButton(false);
-    return;
-  }
-  setMainButton('В корзину', () => { if (currentProduct) addToCart(currentProduct.id); }, true);
-  setBackButton(true, () => {
-    try { if (history.length > 1) history.back(); else location.href = 'index.html'; }
-    catch (e) { location.href = 'index.html'; }
-  });
-}
-function showAuthOverlay(message) {
-  const overlay = document.getElementById('authOverlay');
-  if (!overlay) return;
-  const text = document.getElementById('authOverlayText');
-  const note = document.getElementById('authOverlayNote');
-  const btn = document.getElementById('authOverlayBtn');
-  if (text) text.textContent = isTelegramMiniApp ? (message || 'Не удалось авторизоваться. Перезапустите Mini App.') : 'Авторизация доступна только через Telegram. Открой наш бот и нажми “Открыть магазин”.';
-  if (note) note.textContent = (!isTelegramMiniApp && message) ? message : '';
-  if (btn) { btn.href = TELEGRAM_BOT_URL; btn.style.display = isTelegramMiniApp ? 'none' : ''; }
-  overlay.classList.add('show');
-  overlay.setAttribute('aria-hidden', 'false');
-  document.body.classList.add('auth-locked');
-  setMainButton('', null, false);
-  setBackButton(false);
-}
-function hideAuthOverlay() {
-  const overlay = document.getElementById('authOverlay');
-  if (!overlay) return;
-  overlay.classList.remove('show');
-  overlay.setAttribute('aria-hidden', 'true');
-  document.body.classList.remove('auth-locked');
-}
-function initTmaProduct() {
-  try {
-    if (isTelegramMiniApp) {
-      const tg = window.Telegram.WebApp;
-      if (typeof tg.ready === 'function') tg.ready();
-      if (typeof tg.expand === 'function') tg.expand();
-      document.body.classList.add('tma');
-    }
-  } catch (e) { console.warn('Telegram WebApp init error:', e); }
-  if (!isTelegramMiniApp) { showAuthOverlay(); return; }
-  const tg = window.Telegram?.WebApp;
-  if (!tg?.initData || !tg?.initDataUnsafe?.user) {
-    showAuthOverlay('Не удалось авторизоваться. Перезапустите Mini App.');
-    return;
-  }
-  fetch(WORKER_URL + 'tma-auth', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ initData: tg.initData })
-  }).then(r => { if (!r.ok) throw new Error('TMA auth failed: ' + r.status); return r.json(); })
-    .then(data => {
-      if (!data || (!data.telegram && !tg.initDataUnsafe?.user?.username)) throw new Error('No telegram');
-      try { localStorage.setItem('user_telegram', data.telegram || tg.initDataUnsafe.user.username); } catch (e) {}
-      tmaProductAuthed = true;
-      hideAuthOverlay();
-      tmaProductReady = true;
-      refreshProductTmaButtons();
-    })
-    .catch(err => {
-      console.warn('Telegram Mini App auth error:', err);
-      tmaProductAuthed = false;
-      showAuthOverlay('Не удалось авторизоваться. Перезапустите Mini App.');
-    });
-}
 // ===== SVG-ИКОНКИ (Lucide, stroke=currentColor) — те же, что в script.js =====
 function svgIcon(paths, size) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px;" aria-hidden="true">${paths}</svg>`;
@@ -244,7 +97,6 @@ function initAgeGate() {
     modal.classList.remove('open', 'show');
     modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
-    refreshProductTmaButtons();
   };
 
   const isVerified = localStorage.getItem('torgovchik_age_verified') === 'true';
@@ -258,7 +110,6 @@ function initAgeGate() {
   modal.classList.add('open', 'show');
   modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
-  refreshProductTmaButtons();
 
   const question = document.getElementById('ageGateQuestion');
   const deny = document.getElementById('ageGateDeny');
@@ -313,9 +164,9 @@ function initScrollToTop() {
 // =============================================
 // ===== КОРЗИНА =====
 // =============================================
-async function loadCartFromStorage() {
+function loadCartFromStorage() {
   try {
-    const saved = await cloudGet('torgovchik_cart');
+    const saved = localStorage.getItem('torgovchik_cart');
     if (saved) {
       cart = JSON.parse(saved);
       if (!Array.isArray(cart)) cart = [];
@@ -327,7 +178,7 @@ async function loadCartFromStorage() {
 }
 
 function saveCartToStorage() {
-  cloudSet('torgovchik_cart', JSON.stringify(cart));
+  localStorage.setItem('torgovchik_cart', JSON.stringify(cart));
 }
 
 function updateCartBadge() {
@@ -600,27 +451,10 @@ function drawShareCard(product, img) {
   return canvas;
 }
 
-
-// =============================================
-// ===== ШАРИНГ =====
-// =============================================
 async function shareProduct(product, btn) {
   if (!product) return;
   const shareUrl = window.location.href;
-  const shareText = product.name || 'Torgovchik';
   const shareData = { title: product.name, url: shareUrl };
-
-  if (isTelegramMiniApp) {
-    try {
-      const tgLink = 'https://t.me/share/url?url=' + encodeURIComponent(shareUrl) + '&text=' + encodeURIComponent(shareText);
-      if (window.Telegram?.WebApp?.openTelegramLink) {
-        window.Telegram.WebApp.openTelegramLink(tgLink);
-        return;
-      }
-    } catch (err) {
-      console.warn('Telegram share error:', err);
-    }
-  }
 
   if (navigator.share) {
     try {
@@ -654,9 +488,9 @@ async function shareProduct(product, btn) {
 // =============================================
 // ===== ИЗБРАННОЕ =====
 // =============================================
-async function loadFavoritesFromStorage() {
+function loadFavoritesFromStorage() {
   try {
-    const saved = await cloudGet('torgovchik_favorites');
+    const saved = localStorage.getItem('torgovchik_favorites');
     if (saved) {
       favorites = JSON.parse(saved);
       if (!Array.isArray(favorites)) favorites = [];
@@ -668,7 +502,7 @@ async function loadFavoritesFromStorage() {
 }
 
 function saveFavoritesToStorage() {
-  cloudSet('torgovchik_favorites', JSON.stringify(favorites));
+  localStorage.setItem('torgovchik_favorites', JSON.stringify(favorites));
 }
 
 function updateFavoritesBadge() {
@@ -705,9 +539,9 @@ function toggleFavorite(productId) {
 // =============================================
 // ===== НЕДАВНО ПРОСМОТРЕННЫЕ =====
 // =============================================
-async function loadRecentlyViewed() {
+function loadRecentlyViewed() {
   try {
-    const saved = await cloudGet(RECENTLY_VIEWED_KEY);
+    const saved = localStorage.getItem(RECENTLY_VIEWED_KEY);
     if (saved) {
       const arr = JSON.parse(saved);
       return Array.isArray(arr) ? arr : [];
@@ -717,23 +551,23 @@ async function loadRecentlyViewed() {
 }
 
 function saveRecentlyViewed(list) {
-  cloudSet(RECENTLY_VIEWED_KEY, JSON.stringify(list));
+  localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(list));
 }
 
-async function addToRecentlyViewed(productId) {
-  let list = await loadRecentlyViewed();
+function addToRecentlyViewed(productId) {
+  let list = loadRecentlyViewed();
   list = list.filter(id => id !== productId);
   list.unshift(productId);
   if (list.length > RECENTLY_VIEWED_MAX) list = list.slice(0, RECENTLY_VIEWED_MAX);
   saveRecentlyViewed(list);
 }
 
-async function renderRecentlyViewed(currentProductId) {
+function renderRecentlyViewed(currentProductId) {
   const section = document.getElementById('recentlyViewedSection');
   const grid = document.getElementById('recentlyViewedGrid');
   if (!section || !grid) return;
 
-  const ids = (await loadRecentlyViewed()).filter(id => id !== currentProductId);
+  const ids = loadRecentlyViewed().filter(id => id !== currentProductId);
   const items = ids
     .map(id => products.find(p => p.id === id))
     .filter(Boolean);
@@ -1190,7 +1024,6 @@ window.addEventListener('unhandledrejection', function (e) {
 // =============================================
 // ===== ЗАПУСК =====
 // =============================================
-try { initTmaProduct(); } catch (e) { console.warn('initTmaProduct failed:', e); }
 try { initAgeGate(); } catch (e) { console.warn('initAgeGate failed:', e); }
 try { initScrollToTop(); } catch (e) { console.warn('initScrollToTop failed:', e); }
 try { loadCartFromStorage(); } catch (e) { console.warn('loadCartFromStorage failed:', e); }

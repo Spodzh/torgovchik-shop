@@ -495,19 +495,3 @@
     .product-card::before, .product-card::after { display: none !important; }
     .catalog .container { padding: 0 12px; }
 }
-
-body.tma .burger {
-    display: none !important;
-}
-
-body.tma {
-    overscroll-behavior: none;
-}
-
-body.tma .header {
-    padding-top: env(safe-area-inset-top);
-}
-@media (max-width: 768px) {
-    body.tma-mainbtn-visible .mobile-tabbar { display: none !important; }
-    body.tma-mainbtn-visible { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
-}

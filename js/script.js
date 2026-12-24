@@ -6,199 +6,6 @@ const RECENTLY_VIEWED_KEY = 'torgovchik_recently_viewed';
 const RECENTLY_VIEWED_MAX = 12;
 const PROMO_KEY = 'torgovchik_promo';
 const USER_CACHE_KEY = 'torgovchik_user_cache';
-const isTelegramMiniApp = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
-const TELEGRAM_BOT_URL = 'https://t.me/torgovchikappbot';
-
-function tgHaptic(type = 'light') {
-  try {
-    if (!isTelegramMiniApp) return;
-    const hf = window.Telegram?.WebApp?.HapticFeedback;
-    if (hf && typeof hf.impactOccurred === 'function') hf.impactOccurred(type);
-  } catch (e) {
-    console.warn('Telegram haptic error:', e);
-  }
-}
-
-let tgMainButtonAction = null;
-function setMainButton(text, onClick, visible = true) {
-  try {
-    if (!isTelegramMiniApp) return;
-    const btn = window.Telegram?.WebApp?.MainButton;
-    if (!btn) return;
-    if (typeof btn.offClick === 'function' && tgMainButtonAction) btn.offClick(tgMainButtonAction);
-    tgMainButtonAction = typeof onClick === 'function' ? onClick : null;
-    if (text && typeof btn.setParams === 'function') btn.setParams({ text: String(text), is_visible: !!visible, is_active: true });
-    else if (text && typeof btn.setText === 'function') btn.setText(String(text));
-    if (tgMainButtonAction && typeof btn.onClick === 'function') btn.onClick(tgMainButtonAction);
-    if (visible) { if (typeof btn.show === 'function') btn.show(); document.body.classList.add('tma-mainbtn-visible'); }
-    else { if (typeof btn.hide === 'function') btn.hide(); document.body.classList.remove('tma-mainbtn-visible'); }
-  } catch (e) {
-    console.warn('Telegram MainButton error:', e);
-  }
-}
-function hideMainButton() { setMainButton('', null, false); }
-
-let tgBackButtonAction = null;
-function setBackButton(visible, onClick) {
-  try {
-    if (!isTelegramMiniApp) return;
-    const btn = window.Telegram?.WebApp?.BackButton;
-    if (!btn) return;
-    if (typeof btn.offClick === 'function' && tgBackButtonAction) btn.offClick(tgBackButtonAction);
-    tgBackButtonAction = (visible && typeof onClick === 'function') ? onClick : null;
-    if (tgBackButtonAction && typeof btn.onClick === 'function') btn.onClick(tgBackButtonAction);
-    if (visible && tgBackButtonAction) { if (typeof btn.show === 'function') btn.show(); }
-    else { if (typeof btn.hide === 'function') btn.hide(); tgBackButtonAction = null; }
-  } catch (e) {
-    console.warn('Telegram BackButton error:', e);
-  }
-}
-
-function cloudStorageCall(method, ...args) {
-  return new Promise((resolve) => {
-    try {
-      const cs = window.Telegram?.WebApp?.CloudStorage;
-      if (!isTelegramMiniApp || !cs || typeof cs[method] !== 'function') return resolve(undefined);
-      cs[method](...args, (err, value) => { if (err) return resolve(undefined); resolve(value); });
-    } catch (e) { resolve(undefined); }
-  });
-}
-async function cloudGet(key) {
-  try {
-    if (!isTelegramMiniApp) return localStorage.getItem(key);
-    const countRaw = await cloudStorageCall('getItem', key + '__count');
-    const count = parseInt(countRaw, 10);
-    if (Number.isFinite(count) && count > 0) {
-      let out = '';
-      for (let i = 0; i < count; i++) {
-        const part = await cloudStorageCall('getItem', key + '__' + i);
-        if (typeof part !== 'string') { out = null; break; }
-        out += part;
-      }
-      if (typeof out === 'string') return out;
-    }
-    const v = await cloudStorageCall('getItem', key);
-    if (typeof v === 'string' && v !== '') return v;
-    return localStorage.getItem(key);
-  } catch (e) { try { return localStorage.getItem(key); } catch (err) { return null; } }
-}
-async function cloudSet(key, value) {
-  const str = String(value ?? '');
-  try { localStorage.setItem(key, str); } catch (e) {}
-  try {
-    if (!isTelegramMiniApp) return;
-    await cloudStorageCall('removeItem', key + '__count');
-    if (str.length <= 3800) {
-      await cloudStorageCall('setItem', key, str);
-      return;
-    }
-    const chunkSize = 3800;
-    const parts = [];
-    for (let i = 0; i < str.length; i += chunkSize) parts.push(str.slice(i, i + chunkSize));
-    if (parts.length > 20) { await cloudStorageCall('setItem', key, str.slice(0, 3800)); return; }
-    await cloudStorageCall('setItem', key + '__count', String(parts.length));
-    for (let i = 0; i < parts.length; i++) await cloudStorageCall('setItem', key + '__' + i, parts[i]);
-  } catch (e) {}
-}
-async function cloudRemove(key) {
-  try { localStorage.removeItem(key); } catch (e) {}
-  try {
-    if (!isTelegramMiniApp) return;
-    const countRaw = await cloudStorageCall('getItem', key + '__count');
-    const count = parseInt(countRaw, 10);
-    if (Number.isFinite(count) && count > 0) {
-      for (let i = 0; i < count; i++) await cloudStorageCall('removeItem', key + '__' + i);
-      await cloudStorageCall('removeItem', key + '__count');
-    }
-    await cloudStorageCall('removeItem', key);
-  } catch (e) {}
-}
-
-let tmaAuthed = false;
-
-function isUserAuthed() { return tmaAuthed && !!(currentUser && currentUser.telegram); }
-
-function getOpenTmaModal() {
-  const els = document.querySelectorAll('[id$="Modal"].open, [id$="Modal"].show');
-  for (let i = els.length - 1; i >= 0; i--) {
-    const el = els[i];
-    if (el.id === 'authOverlay') continue;
-    try { if (getComputedStyle(el).display !== 'none') return el; } catch (e) { return el; }
-  }
-  return null;
-}
-
-function refreshTmaButtons() {
-  if (!isTelegramMiniApp) return;
-  const overlay = document.getElementById('authOverlay');
-  if (!tmaAuthed || (overlay && overlay.classList.contains('show'))) {
-    hideMainButton();
-    setBackButton(false);
-    return;
-  }
-  const modal = getOpenTmaModal();
-  if (modal) {
-    hideMainButton();
-    if (modal.id === 'ageGateModal') { setBackButton(false); return; }
-    setBackButton(true, () => {
-      const closeBtn = modal.querySelector('[id$="Close"], [id$="CancelBtn"], [id$="Ok"]');
-      if (closeBtn) closeBtn.click();
-      else hideModal(modal);
-    });
-    return;
-  }
-  if (typeof cartPanel !== 'undefined' && cartPanel && cartPanel.classList.contains('open')) {
-    setMainButton('Оформить заказ', () => {
-      const btn = document.getElementById('checkoutBtn');
-      if (btn) btn.click();
-    }, true);
-    setBackButton(false);
-    return;
-  }
-  if (window.__torgovchikProduct) {
-    setMainButton('В корзину', () => window.__torgovchikProduct.addToCart(), true);
-    setBackButton(true, () => {
-      try { if (history.length > 1) history.back(); else location.href = 'index.html'; }
-      catch (e) { location.href = 'index.html'; }
-    });
-    return;
-  }
-  hideMainButton();
-  setBackButton(false);
-}
-
-function initTmaRuntime() {
-  if (!isTelegramMiniApp) return;
-  try {
-    const tg = window.Telegram.WebApp;
-    if (typeof tg.ready === 'function') tg.ready();
-    if (typeof tg.expand === 'function') tg.expand();
-    document.body.classList.add('tma');
-  } catch (e) { console.warn('Telegram WebApp init error:', e); }
-}
-
-function showAuthOverlay(message) {
-  const overlay = document.getElementById('authOverlay');
-  if (!overlay) return;
-  const text = document.getElementById('authOverlayText');
-  const note = document.getElementById('authOverlayNote');
-  const btn = document.getElementById('authOverlayBtn');
-  if (text) text.textContent = isTelegramMiniApp ? (message || 'Не удалось авторизоваться. Перезапустите Mini App.') : 'Авторизация доступна только через Telegram. Открой наш бот и нажми “Открыть магазин”.';
-  if (note) note.textContent = (!isTelegramMiniApp && message) ? message : '';
-  if (btn) { btn.href = TELEGRAM_BOT_URL; btn.style.display = isTelegramMiniApp ? 'none' : ''; }
-  overlay.classList.add('show');
-  overlay.setAttribute('aria-hidden', 'false');
-  document.body.classList.add('auth-locked');
-}
-function hideAuthOverlay() {
-  const overlay = document.getElementById('authOverlay');
-  if (!overlay) return;
-  overlay.classList.remove('show');
-  overlay.setAttribute('aria-hidden', 'true');
-  document.body.classList.remove('auth-locked');
-}
-function syncAuthOverlay() { if (isUserAuthed()) hideAuthOverlay(); else showAuthOverlay(isTelegramMiniApp ? 'Не удалось авторизоваться. Перезапустите Mini App.' : ''); }
-
 
 // =============================================
 // ===== ДОСТУПНЫЕ АВАТАРКИ =====
@@ -296,6 +103,7 @@ let profileOrdersDirty = false;
 let referralCode = null;
 let pendingAvatarId = null;
 let pendingBannerId = null;
+let currentAuthTab = 'login';
 let currentCategory = 'liquids';
 let catalogSearchQuery = '';
 let catalogSearchTimer = null;
@@ -316,7 +124,6 @@ function showModal(modal) {
   modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
   if (window.__torgovchikSnow) window.__torgovchikSnow.pause();
-  refreshTmaButtons();
 }
 
 function hideModal(modal) {
@@ -324,13 +131,12 @@ function hideModal(modal) {
   modal.classList.remove('open', 'show');
   modal.setAttribute('aria-hidden', 'true');
   const anyOpen = document.querySelector(
-    '.profile-modal.open, .avatar-modal.open, .banner-modal.open, .order-modal.open, .announcement-modal.open, .favorites-modal.open, .confirm-modal.open, .changelog-modal.open, .age-gate-modal.open, .badge-modal.open, .settings-modal.open, .search-modal.open, .search-modal.show'
+    '.login-modal.open, .profile-modal.open, .avatar-modal.open, .banner-modal.open, .order-modal.open, .announcement-modal.open, .favorites-modal.open, .confirm-modal.open, .changelog-modal.open, .age-gate-modal.open, .badge-modal.open, .settings-modal.open, .search-modal.open, .search-modal.show'
   );
   if (!anyOpen) {
     document.body.style.overflow = '';
     if (window.__torgovchikSnow) window.__torgovchikSnow.resume();
   }
-  refreshTmaButtons();
 }
 
 // =============================================
@@ -468,7 +274,7 @@ function showConfirm(options) {
 // =============================================
 function updateBodyOverflow() {
   const anyOpen = document.querySelector(
-    '.profile-modal.open, .avatar-modal.open, .banner-modal.open, .order-modal.open, .announcement-modal.open, .favorites-modal.open, .confirm-modal.open, .changelog-modal.open, .age-gate-modal.open, .badge-modal.open, .settings-modal.open'
+    '.login-modal.open, .profile-modal.open, .avatar-modal.open, .banner-modal.open, .order-modal.open, .announcement-modal.open, .favorites-modal.open, .confirm-modal.open, .changelog-modal.open, .age-gate-modal.open, .badge-modal.open, .settings-modal.open'
   );
   document.body.style.overflow = anyOpen ? 'hidden' : '';
 }
@@ -856,9 +662,9 @@ function checkReferral() {
 // =============================================
 // ===== НЕДАВНО ПРОСМОТРЕННЫЕ =====
 // =============================================
-async function loadRecentlyViewed() {
+function loadRecentlyViewed() {
   try {
-    const saved = await cloudGet(RECENTLY_VIEWED_KEY);
+    const saved = localStorage.getItem(RECENTLY_VIEWED_KEY);
     if (saved) {
       const arr = JSON.parse(saved);
       return Array.isArray(arr) ? arr : [];
@@ -867,12 +673,12 @@ async function loadRecentlyViewed() {
   return [];
 }
 
-async function renderRecentlyViewedOnIndex() {
+function renderRecentlyViewedOnIndex() {
   const section = document.getElementById('recentlyViewedSection');
   const grid = document.getElementById('recentlyViewedGrid');
   if (!section || !grid) return;
 
-  const ids = await loadRecentlyViewed();
+  const ids = loadRecentlyViewed();
   const items = ids
     .map(id => products.find(p => p.id === id))
     .filter(Boolean)
@@ -897,9 +703,9 @@ async function renderRecentlyViewedOnIndex() {
 // =============================================
 // ===== ИЗБРАННОЕ =====
 // =============================================
-async function loadFavoritesFromStorage() {
+function loadFavoritesFromStorage() {
   try {
-    const saved = await cloudGet('torgovchik_favorites');
+    const saved = localStorage.getItem('torgovchik_favorites');
     if (saved) {
       favorites = JSON.parse(saved);
       if (!Array.isArray(favorites)) favorites = [];
@@ -912,7 +718,7 @@ async function loadFavoritesFromStorage() {
 }
 
 function saveFavoritesToStorage() {
-  cloudSet('torgovchik_favorites', JSON.stringify(favorites));
+  localStorage.setItem('torgovchik_favorites', JSON.stringify(favorites));
 }
 
 function toggleFavorite(productId) {
@@ -1739,44 +1545,146 @@ function removeBanner() {
 // =============================================
 // ===== АВТОРИЗАЦИЯ =====
 // =============================================
-async function initTelegramAuth() {
+function switchAuthTab(tab) {
+  currentAuthTab = tab;
+  document.querySelectorAll('.auth-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === tab);
+    t.setAttribute('aria-selected', t.dataset.tab === tab ? 'true' : 'false');
+  });
+
+  const title = document.getElementById('authTitle');
+  const subtitle = document.getElementById('authSubtitle');
+  const submitText = document.getElementById('authSubmitText');
+  const forgot = document.getElementById('authForgot');
+  const passwordInput = document.getElementById('loginPassword');
+  const consentWrap = document.getElementById('authConsentWrap');
+
+  if (tab === 'register') {
+    title.textContent = 'Создать аккаунт';
+    subtitle.textContent = 'Зарегистрируйтесь, чтобы получать билетики';
+    submitText.textContent = 'Зарегистрироваться';
+    if (forgot) forgot.style.display = 'none';
+    passwordInput.setAttribute('autocomplete', 'new-password');
+    if (consentWrap) consentWrap.style.display = 'block';
+  } else {
+    title.textContent = 'С возвращением';
+    subtitle.textContent = 'Войдите, чтобы продолжить покупки';
+    submitText.textContent = 'Войти';
+    if (forgot) forgot.style.display = 'block';
+    passwordInput.setAttribute('autocomplete', 'current-password');
+    if (consentWrap) consentWrap.style.display = 'none';
+  }
+
+  clearAuthErrors();
+}
+
+function clearAuthErrors() {
+  document.querySelectorAll('.auth-error').forEach(el => { el.textContent = ''; el.classList.remove('visible'); });
+  document.querySelectorAll('.auth-field').forEach(el => el.classList.remove('error'));
+}
+
+function showFieldError(fieldId, errorId, message) {
+  const field = document.getElementById(fieldId);
+  const error = document.getElementById(errorId);
+  if (field) { field.closest('.auth-field').classList.add('error'); field.setAttribute('aria-invalid', 'true'); field.setAttribute('aria-describedby', errorId); }
+  if (error) { error.textContent = message; error.classList.add('visible'); }
+}
+
+function resetAuthForm() {
+  document.getElementById('loginInput').value = '';
+  document.getElementById('loginPassword').value = '';
+  document.getElementById('loginPassword').type = 'password';
+  document.getElementById('togglePassword').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  clearAuthErrors(); switchAuthTab('login');
+}
+
+async function login() {
+  clearAuthErrors();
+  const username = Utils.normalizeTelegramUsername(document.getElementById('loginInput').value);
+  const password = document.getElementById('loginPassword').value.trim();
+  const userErr = Utils.validateTelegramUsername(username);
+
+  if (userErr) return showFieldError('loginInput', 'usernameError', userErr);
+  if (!password) return showFieldError('loginPassword', 'passwordError', 'Введите пароль');
+
+  const submitBtn = document.getElementById('authSubmitBtn');
+  submitBtn.disabled = true;
+
   try {
-    initTmaRuntime();
-    if (!isTelegramMiniApp) {
-      syncAuthOverlay();
-      refreshTmaButtons();
-      return;
-    }
-    const tg = window.Telegram.WebApp;
-    const user = tg?.initDataUnsafe?.user;
-    if (!tg?.initData || !user) {
-      showAuthOverlay('Не удалось авторизоваться. Перезапустите Mini App.');
-      refreshTmaButtons();
-      return;
-    }
-
-    const response = await fetch(WORKER_URL + 'tma-auth', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ initData: tg.initData })
+    const response = await fetch(WORKER_URL + 'login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ telegram: username, password })
     });
-
-    if (!response.ok) throw new Error('TMA auth failed: ' + response.status);
     const data = await response.json();
-    const telegram = data?.telegram || user.username || '';
-    if (!telegram) throw new Error('No telegram in TMA auth response');
 
-    localStorage.setItem('user_telegram', telegram);
+    if (!response.ok) {
+      const errMsg = data.error || 'Ошибка входа';
+      if (errMsg.toLowerCase().includes('не найден')) showFieldError('loginInput', 'usernameError', 'Пользователь не найден');
+      else if (errMsg.toLowerCase().includes('пароль')) showFieldError('loginPassword', 'passwordError', 'Неверный пароль');
+      else showFieldError('loginPassword', 'passwordError', errMsg);
+      return;
+    }
+
+    localStorage.setItem('user_telegram', username);
     currentUser = data;
-    tmaAuthed = true;
-    initProfile();
-    hideAuthOverlay();
-    refreshTmaButtons();
+    profileLoadedAt = Date.now();
+    updateProfileUI();
+    loginModalCtrl.closeFn();
+    showToast(`Добро пожаловать, ${username}!`, 'success');
+    resetAuthForm();
   } catch (err) {
-    console.warn('Telegram Mini App auth error:', err);
-    tmaAuthed = false;
-    showAuthOverlay('Не удалось авторизоваться. Перезапустите Mini App.');
-    refreshTmaButtons();
+    showFieldError('loginPassword', 'passwordError', err.message || 'Ошибка сети');
+  } finally {
+    submitBtn.disabled = false;
+  }
+}
+
+async function register() {
+  clearAuthErrors();
+
+  const consentCheckbox = document.getElementById('authConsent');
+  if (consentCheckbox && !consentCheckbox.checked) {
+    const err = document.getElementById('consentError');
+    if (err) {
+      err.textContent = 'Необходимо согласие на обработку данных';
+      err.classList.add('visible');
+    }
+    return;
+  }
+
+  const input = document.getElementById('loginInput');
+  const username = Utils.normalizeTelegramUsername(document.getElementById('loginInput').value);
+  const password = document.getElementById('loginPassword').value.trim();
+  const userErr = Utils.validateTelegramUsername(username);
+
+  if (userErr) return showFieldError('loginInput', 'usernameError', userErr);
+  if (!password) return showFieldError('loginPassword', 'passwordError', 'Введите пароль');
+  if (password.length < 4) return showFieldError('loginPassword', 'passwordError', 'Пароль должен содержать минимум 4 символа');
+
+  const submitBtn = document.getElementById('authSubmitBtn');
+  submitBtn.disabled = true;
+
+  try {
+    const response = await fetch(WORKER_URL + 'register', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ telegram: username, password, ref: referralCode || null })
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      const errMsg = data.error || 'Ошибка регистрации';
+      if (errMsg.toLowerCase().includes('существует')) showFieldError('loginInput', 'usernameError', 'Такой пользователь уже существует');
+      else showFieldError('loginInput', 'usernameError', errMsg);
+      return;
+    }
+
+    showToast('Регистрация успешна! Теперь войдите.', 'success');
+    localStorage.removeItem('referralCode');
+    await login();
+  } catch (err) {
+    showFieldError('loginPassword', 'passwordError', err.message || 'Ошибка сети');
+  } finally {
+    submitBtn.disabled = false;
   }
 }
 
@@ -1797,9 +1705,9 @@ const overlay = document.getElementById('overlay');
 
 // syncWithProducts=true: подменить цены товаров свежими данными каталога
 // (вызывается после загрузки products). false: только восстановить корзину для бейджа.
-async function loadCartFromStorage(syncWithProducts) {
+function loadCartFromStorage(syncWithProducts) {
   try {
-    const saved = await cloudGet('torgovchik_cart');
+    const saved = localStorage.getItem('torgovchik_cart');
     if (saved) {
       cart = JSON.parse(saved);
       if (Array.isArray(cart)) {
@@ -1821,7 +1729,7 @@ async function loadCartFromStorage(syncWithProducts) {
 }
 
 function saveCartToStorage() {
-  cloudSet('torgovchik_cart', JSON.stringify(cart));
+  localStorage.setItem('torgovchik_cart', JSON.stringify(cart));
 }
 
 function flyToCart(sourceEl, imageSrc) {
@@ -1873,7 +1781,6 @@ function addToCart(productId, event) {
 
   saveCartToStorage();
   updateCartUI();
-  tgHaptic('light');
   if (window.__torgovchikSnow && window.__torgovchikSnow.burst) window.__torgovchikSnow.burst(2500, 2.2);
 
   if (event) {
@@ -1994,14 +1901,12 @@ function openCart() {
   overlay.classList.add('show');
   cartPanel.setAttribute('aria-hidden', 'false');
   if (window.__torgovchikSnow && window.__torgovchikSnow.burst) window.__torgovchikSnow.burst(2000, 1.8);
-  refreshTmaButtons();
 }
 
 function closeCart() {
   cartPanel.classList.remove('open');
   overlay.classList.remove('show');
   cartPanel.setAttribute('aria-hidden', 'true');
-  refreshTmaButtons();
 }
 
 // =============================================
@@ -2408,6 +2313,7 @@ function switchCategory(category) {
 // =============================================
 // Возрастные ворота: закрытие только по кнопкам внутри, без Esc и бэкдропа
 const ageGateCtrl = setupModal('ageGateModal', null, { dismissible: false });
+const loginModalCtrl = setupModal('loginModal');
 const profileModalCtrl = setupModal('profileModal', resetProfileTilt);
 const avatarModalCtrl = setupModal('avatarModal', () => { pendingAvatarId = null; });
 const bannerModalCtrl = setupModal('bannerModal', () => { pendingBannerId = null; });
@@ -2425,6 +2331,7 @@ const badgeModalCtrl = setupModal('badgeModal', () => {
   lastBadgeTrigger = null;
 });
 
+document.getElementById('loginModalClose').addEventListener('click', () => loginModalCtrl.closeFn());
 document.getElementById('profileModalClose').addEventListener('click', () => profileModalCtrl.closeFn());
 document.getElementById('badgeModalClose').addEventListener('click', () => badgeModalCtrl.closeFn());
 document.getElementById('avatarModalClose').addEventListener('click', () => avatarModalCtrl.closeFn());
@@ -2448,26 +2355,15 @@ document.getElementById('changelogModalClose').addEventListener('click', () => c
 // =============================================
 const CHANGELOG = [
   {
-    version: 'v1.9.5',
-    current: true,
-    title: 'Telegram Mini App: нативные кнопки и облако',
-    date: '2026-12-22',
-    items: [
-      'Авторизация теперь только через Telegram (Mini App). Убрана форма входа по паролю',
-      'Добавлены нативные кнопки Telegram: MainButton и BackButton',
-      'Корзина, избранное и настройки синхронизируются через Telegram CloudStorage'
-    ]
-  },
-  {
     version: 'v1.9.4',
+    current: true,
     title: 'Новогоднее оформление',
     date: '2026-12-25',
     items: [
       'Новогоднее оформление сайта: новые фоны, hero-баннеры и логотип с шапкой Санты',
       'Оптимизированы мобильные версии новогодних изображений для быстрой загрузки',
       'Добавлены новогодние акценты (гирлянды, снежинки)',
-      'Добавлена скрытая пасхалка в поиске',
-      'Добавлена поддержка Telegram Mini App (автологин, haptic feedback, нативный шаринг, адаптация под TMA)'
+      'Добавлена скрытая пасхалка в поиске'
     ]
   },
   {
@@ -2776,21 +2672,36 @@ document.getElementById('userBtn').addEventListener('click', () => {
       loadUserProfile(saved, { silent: true });
     }
   } else {
-    showAuthOverlay();
+    resetAuthForm(); showModal(document.getElementById('loginModal'));
   }
 });
+
+document.querySelectorAll('.auth-tab').forEach(tab => tab.addEventListener('click', () => switchAuthTab(tab.dataset.tab)));
+document.getElementById('authForm').addEventListener('submit', (e) => { e.preventDefault(); if (currentAuthTab === 'register') register(); else login(); });
+
+document.getElementById('togglePassword').addEventListener('click', function() {
+  const input = document.getElementById('loginPassword');
+  const isPassword = input.type === 'password';
+  input.type = isPassword ? 'text' : 'password';
+  this.innerHTML = isPassword ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  this.setAttribute('aria-label', isPassword ? 'Скрыть пароль' : 'Показать пароль');
+});
+
+document.querySelectorAll('.auth-field input').forEach(input => {
+  input.addEventListener('focus', () => input.closest('.auth-field').classList.add('focused'));
+  input.addEventListener('blur', () => input.closest('.auth-field').classList.remove('focused'));
+  input.addEventListener('input', () => { input.closest('.auth-field').classList.remove('error'); input.removeAttribute('aria-invalid'); });
+});
+
+document.getElementById('forgotPasswordLink').addEventListener('click', (e) => { e.preventDefault(); showToast('Напишите в наш Telegram — поможем восстановить пароль', 'info'); });
 
 document.getElementById('profileLogout').addEventListener('click', () => {
   localStorage.removeItem('user_telegram'); localStorage.removeItem(USER_CACHE_KEY);
   currentUser = null;
   profileLoadedAt = 0;
   profileOrdersDirty = false;
-  tmaAuthed = false;
   updateProfileUI();
-  profileModalCtrl.closeFn();
-  syncAuthOverlay();
-  refreshTmaButtons();
-  showToast('Вы вышли из профиля', 'info');
+  profileModalCtrl.closeFn(); showToast('Вы вышли из профиля', 'info');
 });
 
 document.getElementById('avatarEditBtn').addEventListener('click', openAvatarModal);
@@ -2813,7 +2724,6 @@ const orderMessage = document.getElementById('orderMessage');
 
 document.getElementById('checkoutBtn').addEventListener('click', () => {
   if (cart.length === 0) return showToast('Корзина пуста. Добавьте товары.', 'error');
-  tgHaptic('medium');
   if (currentUser && currentUser.telegram) document.getElementById('orderTelegram').value = '@' + currentUser.telegram;
   orderIdempotencyKey = null;
   showModal(document.getElementById('orderModal'));
@@ -2960,10 +2870,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
   var enabled = true;
   try { enabled = localStorage.getItem('torgovchik_snow_disabled') !== '1'; } catch (e) {}
-  cloudGet('torgovchik_snow_disabled').then(function (v) {
-    var desired = v !== '1';
-    if (desired !== enabled) { enabled = desired; applyEnabled(); syncSnowToggle(); }
-  });
 
   var dpr = 1, w = 0, h = 0, particles = [], rafId = null, lastT = 0, sizeDirty = true;
   var burstUntil = 0;
@@ -3079,8 +2985,8 @@ document.addEventListener('DOMContentLoaded', function() {
     setEnabled: function (value) {
       enabled = !!value;
       try {
-        if (enabled) cloudRemove('torgovchik_snow_disabled');
-        else cloudSet('torgovchik_snow_disabled', '1');
+        if (enabled) localStorage.removeItem('torgovchik_snow_disabled');
+        else localStorage.setItem('torgovchik_snow_disabled', '1');
       } catch (e) {}
       applyEnabled();
     },
@@ -3410,7 +3316,6 @@ function initMobileTabbar() {
   buttons.forEach(function (btn) {
     btn.addEventListener('click', function () {
       const tab = btn.dataset.tab;
-      tgHaptic('soft');
       buttons.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
 
       if (tab === 'home') {
@@ -3461,11 +3366,6 @@ function syncSnowToggle() {
     enabled = window.__torgovchikSnow.isEnabled();
   } else {
     try { enabled = localStorage.getItem('torgovchik_snow_disabled') !== '1'; } catch (e) {}
-    cloudGet('torgovchik_snow_disabled').then(function (v) {
-      enabled = v !== '1';
-      btn.classList.toggle('is-on', enabled);
-      btn.setAttribute('aria-checked', enabled ? 'true' : 'false');
-    });
   }
   btn.classList.toggle('is-on', enabled);
   btn.setAttribute('aria-checked', enabled ? 'true' : 'false');
@@ -3521,11 +3421,11 @@ function legacyCopy(text, done) {
   } catch (e) {}
 }
 
-async function resetAllSettings() {
+function resetAllSettings() {
   try {
-    const cart = await cloudGet('torgovchik_cart');
+    const cart = localStorage.getItem('torgovchik_cart');
     localStorage.clear();
-    if (cart !== null) await cloudSet('torgovchik_cart', cart);
+    if (cart !== null) localStorage.setItem('torgovchik_cart', cart);
   } catch (e) {}
   window.location.reload();
 }
@@ -3632,8 +3532,7 @@ initHomeCategoryCards();
 initCatalogSearch();
   initBonusCarousel();
 checkReferral();
-if (!isTelegramMiniApp) syncAuthOverlay();
-initTelegramAuth();
+initProfile();
 loadFavoritesFromStorage();
 loadCartFromStorage(false);
 loadProducts();

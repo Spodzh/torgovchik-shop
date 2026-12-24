@@ -113,19 +113,6 @@ body {
        см. блок «РАЗМЫТЫЙ ФОН» ниже. Здесь только цвет-фолбэк. */
 }
 
-body.tma {
-    padding-top: env(safe-area-inset-top);
-    min-height: 100dvh;
-    height: auto;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior-y: none;
-}
-
-body.tma .header {
-    background: transparent;
-}
-
 /* ===== РАЗМЫТЫЙ ФОН (НОВОГОДНЯЯ КОЛЛЕКЦИЯ) =====
    Фоновая картинка живёт в отдельном псевдоэлементе и размывается
    filter: blur() — так в глубину уходит ТОЛЬКО фон, а контент
@@ -1028,58 +1015,4 @@ h1, h2 {
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-}
-.auth-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: rgba(11, 15, 18, 0.78);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-}
-
-.auth-overlay.show {
-    display: flex;
-}
-
-.auth-overlay__content {
-    width: min(520px, 100%);
-    padding: 40px 28px;
-    text-align: center;
-    border-radius: 24px;
-    background: rgba(20, 30, 38, 0.82);
-    border: 1px solid var(--border-medium);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(143, 227, 210, 0.12);
-}
-
-.auth-overlay__title {
-    font-size: clamp(28px, 4vw, 40px);
-    margin: 10px 0 16px;
-}
-
-.auth-overlay__text {
-    color: var(--text-secondary);
-    font-size: 16px;
-    line-height: 1.7;
-    margin: 0 auto 24px;
-    max-width: 420px;
-}
-
-.auth-overlay__btn {
-    min-width: 240px;
-}
-
-.auth-overlay__note {
-    margin-top: 16px;
-    min-height: 1.2em;
-    color: #f0b4b4;
-    font-size: 14px;
-}
-
-body.auth-locked {
-    overflow: hidden !important;
 }
