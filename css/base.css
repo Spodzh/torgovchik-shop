@@ -476,6 +476,40 @@ h1, h2 {
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
 }
 
+.ny-countdown {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: -28px 0 28px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: rgba(11, 15, 18, 0.62);
+    border: 1px solid rgba(143, 227, 210, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 20px rgba(143, 227, 210, 0.12);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.ny-countdown__label { color: var(--cold-blue); }
+.ny-countdown__time {
+    color: #F5C77E;
+    font-family: 'Unbounded', 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 10px rgba(245, 199, 126, 0.35);
+}
+.ny-countdown--done {
+    color: #F5C77E;
+    border-color: rgba(245, 199, 126, 0.5);
+    letter-spacing: 0.6px;
+}
+
 /* Главная CTA-кнопка на ПК: крупная ледяная пилюля со свечением.
    На мобильных её размеры и прозрачный фон переопределяются ниже. */
 .hero__btn {
@@ -950,6 +984,16 @@ h1, h2 {
         margin-right: auto;
     }
 
+    .ny-countdown {
+        margin: 0 0 12px;
+        padding: 6px 12px;
+        gap: 6px;
+        font-size: 11px;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+    .ny-countdown__time { font-size: 12px; }
+
     /* Главная кнопка-акцент: ледяное свечение зимней коллекции —
        широкая, с обводкой и мягким свечением */
     .hero__btn {
@@ -1010,6 +1054,83 @@ h1, h2 {
 
 #scrollToTop:hover {
     --scroll-fill: var(--accent);
+}
+
+.ny-hero-flakes {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: auto;
+}
+.ny-hero-flakes__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+}
+
+.ny-gift {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    padding: 3px;
+    border: none;
+    background: transparent;
+    color: #F5C77E;
+    opacity: 0.35;
+    cursor: pointer;
+    z-index: 4;
+    pointer-events: auto;
+    filter: drop-shadow(0 0 5px rgba(245, 199, 126, 0.4));
+    transition: opacity 0.25s var(--ease-smooth), transform 0.25s var(--ease-smooth);
+}
+.ny-gift svg { width: 100%; height: 100%; display: block; }
+.ny-gift--hero { top: 80px; right: 28px; }
+.ny-gift--catalog { top: 18px; right: 28px; }
+.ny-gift--about { top: 24px; right: 28px; }
+.ny-gift--rating { top: 10px; right: 12px; }
+.ny-gift--footer { bottom: 14px; right: 24px; }
+@media (hover: hover) and (pointer: fine) {
+    .ny-gift:hover { opacity: 0.95; transform: scale(1.18) rotate(-6deg); }
+}
+.ny-gift.is-found {
+    opacity: 0.1;
+    pointer-events: none;
+    transform: scale(0.8);
+}
+@media (max-width: 768px) {
+    .ny-gift { width: 32px; height: 32px; opacity: 0.42; }
+    .ny-gift--hero { top: calc(env(safe-area-inset-top) + 66px); right: 12px; }
+    .ny-gift--catalog { top: 14px; right: 12px; }
+    .ny-gift--about { top: 16px; right: 12px; }
+    .ny-gift--footer { bottom: 10px; right: 12px; }
+
+    .home-cat-card { position: relative; }
+    .home-cat-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 14px;
+        background: linear-gradient(180deg, rgba(199, 232, 245, 0.55), transparent);
+        opacity: 0.35;
+        pointer-events: none;
+        z-index: 1;
+    }
+    .home-cat-card::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 1px solid rgba(199, 232, 245, 0.16);
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ny-gift { transition: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
