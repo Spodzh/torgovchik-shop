@@ -719,18 +719,45 @@ body.is-lit .ny-lights-btn {
     filter: drop-shadow(0 0 8px rgba(255, 198, 92, 0.7));
 }
 
+body.is-lit .header {
+    box-shadow:
+        inset 0 0 28px rgba(255, 198, 92, 0.08),
+        0 2px 20px rgba(255, 198, 92, 0.12);
+}
+
 body.is-lit .header::after {
     background-image:
-        radial-gradient(circle at 9px 3px, #FFE6A3 0 2.2px, rgba(255, 210, 122, 0.4) 2.8px, transparent 4px),
-        radial-gradient(circle at 0 3px, #FF6B5E 0 2px, rgba(239, 83, 80, 0.35) 2.6px, transparent 3.8px),
-        linear-gradient(90deg, transparent, rgba(255, 210, 122, 0.9), transparent);
-    animation: none;
+        radial-gradient(circle at 9px 3px, #FFF0C2 0 2.4px, rgba(255, 210, 122, 0.55) 3.2px, transparent 4.4px),
+        radial-gradient(circle at 0 3px, #FF7A6B 0 2.2px, rgba(239, 83, 80, 0.45) 3px, transparent 4.2px),
+        linear-gradient(90deg, transparent, rgba(255, 210, 122, 0.95), transparent);
+    animation: litGarlandSway 4s ease-in-out infinite alternate;
     opacity: 1;
-    filter: drop-shadow(0 0 4px rgba(255, 198, 92, 0.8));
+    filter: drop-shadow(0 0 5px rgba(255, 210, 122, 0.95)) drop-shadow(0 0 10px rgba(255, 198, 92, 0.55));
+}
+
+@keyframes litGarlandSway {
+    from { opacity: 0.88; background-position: 0 0, 9px 0, 0 0; }
+    to   { opacity: 1; background-position: 3px 0, 12px 0, 0 0; }
 }
 
 body.is-lit .logo__image {
-    filter: drop-shadow(0 0 14px rgba(255, 198, 92, 0.85)) drop-shadow(0 0 28px rgba(239, 83, 80, 0.35)) saturate(1.18);
+    filter:
+        drop-shadow(0 0 12px rgba(255, 210, 122, 0.95))
+        drop-shadow(0 0 26px rgba(255, 198, 92, 0.65))
+        drop-shadow(0 0 42px rgba(239, 83, 80, 0.3))
+        saturate(1.2) brightness(1.06);
+}
+
+@media (max-width: 768px) {
+    body.is-lit .header::after {
+        filter: drop-shadow(0 0 4px rgba(255, 210, 122, 0.8));
+    }
+    body.is-lit .logo__image {
+        filter:
+            drop-shadow(0 0 10px rgba(255, 210, 122, 0.8))
+            drop-shadow(0 0 20px rgba(255, 198, 92, 0.45))
+            saturate(1.12);
+    }
 }
 
 @media (max-width: 375px) {
@@ -740,6 +767,10 @@ body.is-lit .logo__image {
 
 @media (prefers-reduced-motion: reduce) {
     .header::after { animation: none; }
-    body.is-lit .header::after { animation: none; filter: none; opacity: 1; }
+    body.is-lit .header::after {
+        animation: none;
+        opacity: 1;
+        filter: drop-shadow(0 0 5px rgba(255, 210, 122, 0.95));
+    }
     .ny-lights-btn { transition: none; }
 }
