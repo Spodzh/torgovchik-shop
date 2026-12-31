@@ -9,7 +9,10 @@
 }
 
 /* --- ФУТЕР --- */
-/* Стили .footer и ссылок — в base.css; здесь только кнопка «Играть» */
+/* Стили .footer и ссылок — в base.css; здесь только кнопки мини-игр */
+.footer__games { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.footer__games .footer__play { margin-top: 20px; margin-bottom: 4px; }
+
 .footer__play {
     display: inline-flex;
     align-items: center;
@@ -28,7 +31,7 @@
 /* Геймпад: ледяная вывеска */
 .footer__play svg {
     color: var(--accent);
-    filter: drop-shadow(0 0 5px var(--accent));
+    filter: none;
 }
 .footer__play svg * { stroke-width: 2.4; }
 
@@ -43,7 +46,7 @@
 /* Стрелка: ледяная, на кнопке — тёмная, без свечения */
 .scroll-to-top svg {
     color: var(--cold-blue);
-    filter: drop-shadow(0 0 5px var(--cold-blue));
+    filter: none;
 }
 .scroll-to-top svg * { stroke-width: 2.4; }
 .scroll-to-top:hover svg { color: #0B0F12; filter: none; }

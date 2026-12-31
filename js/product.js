@@ -5,16 +5,6 @@ const WORKER_URL = 'https://torgovchik-bot.ernest-chanel.workers.dev/';
 const RECENTLY_VIEWED_KEY = 'torgovchik_recently_viewed';
 const RECENTLY_VIEWED_MAX = 12;
 
-// ===== SVG-ИКОНКИ (Lucide, stroke=currentColor) — те же, что в script.js =====
-function svgIcon(paths, size) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px;" aria-hidden="true">${paths}</svg>`;
-}
-const UI_ICONS = {
-  info:   s => svgIcon('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>', s),
-  success: s => svgIcon('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>', s),
-  error:  s => svgIcon('<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>', s),
-  leaf:   s => svgIcon('<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>', s)
-};
 
 // =============================================
 // ===== СОСТОЯНИЕ =====
@@ -38,7 +28,7 @@ function showToast(message, type, action) {
   toast.className = `toast toast--${type}`;
   toast.setAttribute('role', 'status');
   
-  const iconSvg = type === 'success' ? UI_ICONS.success(20) : type === 'error' ? UI_ICONS.error(20) : UI_ICONS.info(20);
+  const iconSvg = type === 'success' ? Utils.icon('success', 20) : type === 'error' ? Utils.icon('error', 20) : Utils.icon('info', 20);
 
   const iconEl = document.createElement('span');
   iconEl.className = 'toast__icon';
@@ -65,7 +55,7 @@ function showToast(message, type, action) {
 
   const closeBtn = document.createElement('button');
   closeBtn.className = 'toast__close';
-  closeBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  closeBtn.innerHTML = Utils.icon('close', 14);
   closeBtn.addEventListener('click', () => {
     toast.classList.add('hiding');
     setTimeout(() => toast.remove(), 300);
@@ -140,6 +130,8 @@ function initAgeGate() {
     noBtn.addEventListener('click', () => {
       question.style.display = 'none';
       deny.classList.add('open', 'show');
+      deny.setAttribute('tabindex', '-1');
+      deny.focus();
     });
   }
 }
@@ -563,30 +555,9 @@ function addToRecentlyViewed(productId) {
 }
 
 function renderRecentlyViewed(currentProductId) {
-  const section = document.getElementById('recentlyViewedSection');
-  const grid = document.getElementById('recentlyViewedGrid');
-  if (!section || !grid) return;
-
-  const ids = loadRecentlyViewed().filter(id => id !== currentProductId);
-  const items = ids
-    .map(id => products.find(p => p.id === id))
-    .filter(Boolean);
-
-  if (items.length === 0) {
-    section.style.display = 'none';
-    return;
-  }
-
-  section.style.display = 'block';
-  grid.innerHTML = items.map(p => `
-    <a href="product.html?id=${encodeURIComponent(String(p.id))}" class="recently-viewed__card">
-      ${Utils.createProductImage(p.image, p.name, 'recently-viewed__image', { loading: 'lazy', decoding: 'async' })}
-      <div class="recently-viewed__name">${Utils.escapeHtml(p.name)}</div>
-      <div class="recently-viewed__brand">${Utils.escapeHtml(p.brand)}</div>
-      <div class="recently-viewed__price">${Utils.escapeHtml(p.price)} BYN</div>
-    </a>
-  `).join('');
+  Utils.renderRecentlyViewed(products, loadRecentlyViewed(), { excludeId: currentProductId, max: 8 });
 }
+
 
 // =============================================
 // ===== ЗАГРУЗКА =====
@@ -603,13 +574,13 @@ function renderNotFound(message) {
   renderFinished = true;
   content.innerHTML = `
     <div class="product-not-found" style="text-align:center; padding:60px 20px;">
-      <div class="product-not-found__icon" style="color:var(--accent); margin-bottom:20px; filter:drop-shadow(0 0 10px rgba(197,138,69,0.3));">${UI_ICONS.leaf(56)}</div>
+      <div class="product-not-found__icon" style="color:var(--accent); margin-bottom:20px; filter:drop-shadow(0 0 10px rgba(197,138,69,0.3));">${Utils.icon('leaf', 56)}</div>
       <h2 class="product-not-found__title" style="font-family:'Bitter', serif; font-size:28px; color:var(--text-primary); margin-bottom:12px;">Товар не найден</h2>
       <p class="product-not-found__text" style="color:var(--text-secondary); margin-bottom:24px; line-height:1.6;">
         ${message || 'Возможно, он уже распродан или вы перешли по устаревшей ссылке.'}<br>
         Загляните в каталог — там много вкусного.
       </p>
-      <a href="index.html" class="btn btn-primary" style="display:inline-block; padding:14px 28px;">← В каталог</a>
+      <a href="index.html" class="btn btn-primary" style="display:inline-block; padding:14px 28px;">${Utils.icon('arrowLeft', 16)} В каталог</a>
     </div>
   `;
 }
@@ -671,7 +642,7 @@ function renderFrequentlyBought(product) {
           <a class="fbt-card__name" href="product.html?id=${encodeURIComponent(p.id)}">${nameEsc}</a>
           <div class="fbt-card__bottom">
             <span class="fbt-card__price">${priceEsc} BYN</span>
-            <button class="fbt-card__add" type="button" data-fbt-id="${Utils.escapeHtml(String(p.id))}" aria-label="Добавить ${nameEsc} в корзину">+</button>
+            <button class="fbt-card__add" type="button" data-fbt-id="${Utils.escapeHtml(String(p.id))}" aria-label="Добавить ${nameEsc} в корзину">${Utils.icon('plus', 16)}</button>
           </div>
         </div>
       </article>
@@ -680,7 +651,7 @@ function renderFrequentlyBought(product) {
 
   container.innerHTML = `
     <div class="fbt-section__head">
-      <h2 class="fbt-section__title">С этим часто берут</h2>
+      <h2 class="fbt-section__title">Дополнить заказ</h2>
     </div>
     <div class="fbt-section__grid">${cards}</div>
   `;
@@ -719,8 +690,21 @@ function renderProduct(p) {
   const priceEsc = Utils.escapeHtml(Utils.formatPrice(p.price));
   const sku = '#' + String(parseInt(p.id, 10) || 0).padStart(4, '0');
 
+  const descText = p.description && String(p.description).trim() ? Utils.escapeHtml(String(p.description).trim()) : '';
+  const descHtml = descText ? `<div class="product-info__desc">${descText}</div>` : '';
+
+  const hasStockField = p.in_stock === true || p.available === true ||
+    (typeof p.stock === 'number' && p.stock > 0) ||
+    (typeof p.stock === 'string' && /в наличии|in stock/i.test(p.stock));
+  const isOutOfStock = p.in_stock === false || p.available === false || p.stock === 0;
+  const stockHtml = hasStockField
+    ? '<div class="product-meta-item"><span>Наличие</span><strong style="color: #2ecc71;">В наличии</strong></div>'
+    : (isOutOfStock
+      ? '<div class="product-meta-item"><span>Наличие</span><strong>Нет в наличии</strong></div>'
+      : '');
+
   const popularityHtml = boughtCount > 0
-    ? `<div class="product-info__brand" id="productPopularity" style="color:var(--accent); background:rgba(197,138,69,0.1); display:inline-block; padding:4px 12px; border-radius:20px; margin-bottom:12px; width:fit-content;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> Купили ${parseInt(boughtCount, 10) || 0} раз</div>`
+    ? `<div class="product-info__brand" id="productPopularity" style="color:var(--accent); background:rgba(197,138,69,0.1); display:inline-block; padding:4px 12px; border-radius:20px; margin-bottom:12px; width:fit-content;">${Utils.icon('flame', 14, { style: 'vertical-align: -2px; margin-right: 4px;' })} Купили ${parseInt(boughtCount, 10) || 0} раз</div>`
     : '';
 
   content.innerHTML = `
@@ -729,7 +713,7 @@ function renderProduct(p) {
         <button class="product-card__fav ${isFav ? 'active' : ''}"
                 id="productFavBtn"
                 aria-label="${isFav ? 'Убрать из избранного' : 'Добавить в избранное'}"
-                aria-pressed="${isFav ? 'true' : 'false'}">${isFav ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'}</button>
+                aria-pressed="${isFav ? 'true' : 'false'}">${Utils.icon('heart', 20, { fill: isFav })}</button>
         ${Utils.createProductImage(p.image, p.name, '', { loading: 'eager', fetchpriority: 'high', decoding: 'async' })}
       </div>
 
@@ -739,18 +723,16 @@ function renderProduct(p) {
         ${popularityHtml}
         <div class="product-info__price">${priceEsc} <span>BYN</span></div>
         
-        <div class="product-info__desc">
-          Качественный товар от проверенного бренда. Отличный выбор для вашей Pod-системы. В наличии в Гомеле.
-        </div>
+        ${descHtml}
 
         <div class="product-info__actions">
           <button class="btn ${inCart ? 'btn-secondary' : 'btn-primary'}"
                   id="productAddBtn"
                   ${inCart ? 'disabled' : ''}>
-            ${inCart ? '✓ В корзине' : 'Добавить в корзину'}
+            ${inCart ? Utils.icon('check', 16) + ' В корзине' : 'Добавить в корзину'}
           </button>
           <button class="btn btn-secondary btn-share" id="productShareBtn" type="button" aria-label="Поделиться товаром">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
+            ${Utils.icon('share', 18)}
             Поделиться
           </button>
           <a href="index.html" class="btn btn-secondary" style="text-decoration:none;">
@@ -771,10 +753,7 @@ function renderProduct(p) {
             <span>Артикул</span>
             <strong>${Utils.escapeHtml(sku)}</strong>
           </div>
-          <div class="product-meta-item">
-            <span>Наличие</span>
-            <strong style="color: #2ecc71;">В наличии</strong>
-          </div>
+          ${stockHtml}
         </div>
       </div>
     </div>
@@ -823,7 +802,7 @@ function renderProduct(p) {
 
     setMeta('product:price:amount', String(p.price));
     setMeta('product:price:currency', 'BYN');
-    setMeta('product:availability', 'in stock');
+    if (hasStockField) setMeta('product:availability', 'in stock');
     setMeta('og:price:amount', String(p.price));
     setMeta('og:price:currency', 'BYN');
 
@@ -841,7 +820,7 @@ function renderProduct(p) {
         '@type': 'Offer',
         'price': p.price,
         'priceCurrency': 'BYN',
-        'availability': 'https://schema.org/InStock',
+        ...(hasStockField ? { 'availability': 'https://schema.org/InStock' } : {}),
         'seller': { '@type': 'Organization', 'name': 'Torgovchik' }
       }
     });
@@ -862,7 +841,7 @@ function updateProductActions() {
   const favBtn = document.getElementById('productFavBtn');
   if (favBtn) {
     favBtn.classList.toggle('active', isFav);
-    favBtn.innerHTML = isFav ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+    favBtn.innerHTML = Utils.icon('heart', 20, { fill: isFav });
     favBtn.setAttribute('aria-label', isFav ? 'Убрать из избранного' : 'Добавить в избранное');
     favBtn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
   }
@@ -872,7 +851,7 @@ function updateProductActions() {
     if (inCart) {
       addBtn.classList.remove('btn-primary');
       addBtn.classList.add('btn-secondary');
-      addBtn.textContent = '✓ В корзине';
+      addBtn.innerHTML = Utils.icon('check', 16) + ' В корзине';
       addBtn.disabled = true;
     } else {
       addBtn.classList.add('btn-primary');
@@ -948,7 +927,7 @@ function updateProductPopularity(productId) {
     if (title) title.insertAdjacentElement('afterend', badge); else info.appendChild(badge);
   }
 
-  badge.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> Купили ${count} раз`;
+  badge.innerHTML = `${Utils.icon('flame', 14, { style: 'vertical-align: -2px; margin-right: 4px;' })} Купили ${count} раз`;
 }
 
 async function loadData() {

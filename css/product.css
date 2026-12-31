@@ -48,8 +48,6 @@
         border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 20px;
         background: rgba(255, 255, 255, 0.06);
-        -webkit-backdrop-filter: blur(12px) saturate(140%);
-        backdrop-filter: blur(12px) saturate(140%);
         box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.08),
             0 4px 14px rgba(0, 0, 0, 0.18);
@@ -92,7 +90,6 @@
     padding: 48px;
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.05),
-        inset 0 0 34px rgba(143, 227, 210, 0.05),
         0 1px 2px rgba(0, 0, 0, 0.5),
         0 28px 72px rgba(0, 0, 0, 0.5);
     position: relative;
@@ -100,13 +97,6 @@
 }
 
 /* Стеклянная поверхность поверх плавающих аур страницы */
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .product-container {
-        background: rgba(20, 30, 38, 0.55);
-        backdrop-filter: blur(22px) saturate(160%);
-        -webkit-backdrop-filter: blur(22px) saturate(160%);
-    }
-}
 
 /* Красивое свечение на фоне карточки */
 .product-container::before {
@@ -174,7 +164,6 @@
     height: 44px;
     border-radius: 50%;
     background: rgba(11, 15, 18, 0.8);
-    backdrop-filter: blur(8px);
     border: 1px solid var(--border-soft);
     color: var(--cold-blue);
     font-size: 20px;
@@ -194,7 +183,7 @@
 .product-card__fav.active {
     background: rgba(143, 227, 210, 0.2);
     border-color: var(--cold-blue);
-    box-shadow: 0 0 12px rgba(143, 227, 210, 0.3);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
 /* Блок с информацией */
@@ -379,11 +368,9 @@
 .fbt-section {
     margin-top: 28px;
     padding: 24px;
-    background: rgba(20, 30, 38, 0.45);
+    background: var(--bg-card);
     border: 1px solid var(--border-soft);
     border-radius: 24px;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
 }
 .fbt-section__head { margin-bottom: 16px; }
 .fbt-section__title {

@@ -39,7 +39,7 @@ const BANNER_SKINS = BANNERS.map(b => b.skin);
 // ===== ФРАЗЫ НА ЛОГОТИПЕ =====
 // =============================================
 const LOGO_PHRASES = [
-    'Твой под уже скучает 👀',
+    'Твой под уже скучает',
     'Жижа сама себя не купит...',
     'Пара затяжек — и мир ярче',
     'Ты зашёл — уже победа',
@@ -55,35 +55,10 @@ const LOGO_PHRASES = [
     'Лучший вкус — тот, что уже в корзине',
     'Твоя жижа пишет, что скучает',
     'Осторожно: захочется ещё',
-    'Держи руку подальше от кнопки 😏',
+    'Держи руку подальше от кнопки',
     'Свежий разлив только что завезли'
 ];
 
-// =============================================
-// ===== SVG-ИКОНКИ (Lucide, stroke=currentColor) =====
-// =============================================
-// Используются в тостах, подтверждениях, статусах заказов и пустых состояниях.
-// Атрибуты базовые, aria-hidden не нужен — иконки декоративные внутри role="status" и т.п.
-const SVG_BASE = 'width="#SIZE#" height="#SIZE#" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px;" aria-hidden="true"';
-
-function svgIcon(paths, size) {
-  return `<svg ${SVG_BASE.replace(/#SIZE#/g, size || 16)}>${paths}</svg>`;
-}
-
-const UI_ICONS = {
-  info:   s => svgIcon('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>', s),
-  success: s => svgIcon('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>', s),
-  error:  s => svgIcon('<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>', s),
-  warning: s => svgIcon('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>', s),
-  trash:  s => svgIcon('<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>', s),
-  heart:  s => svgIcon('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>', s),
-  heartCrack: s => svgIcon('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="m12 13-1-1 2-2-3-3 2-2"/>', s),
-  user:   s => svgIcon('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>', s),
-  users:  s => svgIcon('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>', s),
-  ticket: s => svgIcon('<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>', s),
-  package: s => svgIcon('<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>', s),
-  clock:  s => svgIcon('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>', s)
-};
 
 // =============================================
 // ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ =====
@@ -228,7 +203,7 @@ function showConfirm(options) {
     const okBtn = document.getElementById('confirmOkBtn');
     const cancelBtn = document.getElementById('confirmCancelBtn');
 
-    iconEl.innerHTML = options.icon || UI_ICONS.warning(40);
+    iconEl.innerHTML = options.icon || Utils.icon('warning', 40);
     titleEl.textContent = options.title || 'Подтвердите действие';
     textEl.textContent = options.text || '';
     okBtn.textContent = options.okText || 'Подтвердить';
@@ -375,7 +350,7 @@ function showToast(message, type, action, image) {
   toast.className = `toast toast--${type}`;
   toast.setAttribute('role', 'status');
 
-  const iconSvg = type === 'success' ? UI_ICONS.success(20) : type === 'error' ? UI_ICONS.error(20) : UI_ICONS.info(20);
+  const iconSvg = type === 'success' ? Utils.icon('success', 20) : type === 'error' ? Utils.icon('error', 20) : Utils.icon('info', 20);
 
   const iconEl = document.createElement('span');
   if (image) {
@@ -414,7 +389,7 @@ function showToast(message, type, action, image) {
 
   const closeBtn = document.createElement('button');
   closeBtn.className = 'toast__close';
-  closeBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  closeBtn.innerHTML = Utils.icon('close', 14);
   closeBtn.addEventListener('click', () => {
     toast.classList.add('hiding');
     setTimeout(() => toast.remove(), 300);
@@ -695,35 +670,9 @@ function loadRecentlyViewed() {
 }
 
 function renderRecentlyViewedOnIndex() {
-  const section = document.getElementById('recentlyViewedSection');
-  const grid = document.getElementById('recentlyViewedGrid');
-  if (!section || !grid) return;
-
-  const ids = loadRecentlyViewed();
-  const items = ids
-    .map(id => products.find(p => p.id === id))
-    .filter(Boolean)
-    .slice(0, RECENTLY_VIEWED_MAX);
-
-  if (items.length === 0) {
-    section.style.display = 'none';
-    return;
-  }
-
-  section.style.display = 'block';
-  grid.innerHTML = items.map(p => `
-    <a href="product.html?id=${encodeURIComponent(String(p.id))}" class="recently-viewed__card">
-      ${Utils.createProductImage(p.image, p.name, 'recently-viewed__image', { loading: 'lazy', decoding: 'async' })}
-      <div class="recently-viewed__name">${Utils.escapeHtml(p.name)}</div>
-      <div class="recently-viewed__brand">${Utils.escapeHtml(p.brand)}</div>
-      <div class="recently-viewed__price">${Utils.escapeHtml(p.price)} BYN</div>
-    </a>
-  `).join('');
+  Utils.renderRecentlyViewed(products, loadRecentlyViewed(), { max: RECENTLY_VIEWED_MAX });
 }
 
-// =============================================
-// ===== ИЗБРАННОЕ =====
-// =============================================
 function loadFavoritesFromStorage() {
   try {
     const saved = localStorage.getItem('torgovchik_favorites');
@@ -751,7 +700,7 @@ function toggleFavorite(productId) {
   refreshFavoriteIcons();
 
   if (result.added) {
-    showToast(`${product ? product.name : 'Товар'} добавлен в избранное ❄️`, 'success');
+    showToast(`${product ? product.name : 'Товар'} добавлен в избранное`, 'success');
   } else {
     showToast(`${product ? product.name : 'Товар'} убран из избранного`, 'info');
   }
@@ -764,7 +713,7 @@ function updateFavoritesUI() {
   const toggleBtn = document.getElementById('favoritesToggle');
   if (toggleBtn) {
     const icon = toggleBtn.querySelector('.favorites-icon');
-    if (icon) icon.innerHTML = favorites.length > 0 ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><line x1="2" x2="22" y1="12" y2="12"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><line x1="2" x2="22" y1="12" y2="12"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>';
+    if (icon) icon.innerHTML = Utils.icon('heart', 20, { fill: favorites.length > 0, style: 'flex-shrink:0;' });
   }
 
   const grid = document.getElementById('favoritesGrid');
@@ -778,7 +727,7 @@ function refreshFavoriteIcons() {
     if (heart) {
       const active = Utils.isFavorite(favorites, id);
       heart.classList.toggle('active', active);
-      heart.innerHTML = active ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><line x1="2" x2="22" y1="12" y2="12"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><line x1="2" x2="22" y1="12" y2="12"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>';
+      heart.innerHTML = Utils.icon('heart', 18, { fill: active });
       heart.setAttribute('aria-label', active ? 'Убрать из избранного' : 'Добавить в избранное');
       heart.setAttribute('aria-pressed', active ? 'true' : 'false');
     }
@@ -796,9 +745,9 @@ function renderFavoritesModal() {
   if (favProducts.length === 0) {
     grid.innerHTML = `
       <div class="favorites-empty">
-        <div class="favorites-empty__icon" style="color:var(--accent); margin-bottom:16px;">${UI_ICONS.heartCrack(48)}</div>
+        <div class="favorites-empty__icon" style="color:var(--accent); margin-bottom:16px;">${Utils.icon('heartCrack', 48)}</div>
         <div class="favorites-empty__title" style="font-family:'Bitter', serif; font-size:20px; margin-bottom:8px;">Пока ничего нет</div>
-        <div class="favorites-empty__text" style="color:var(--text-secondary); margin-bottom:20px;">Добавляйте товары снежинкой — они появятся здесь</div>
+        <div class="favorites-empty__text" style="color:var(--text-secondary); margin-bottom:20px;">Добавляйте товары сердечком — они появятся здесь</div>
         <button class="btn btn-primary favorites-empty__btn" id="favoritesGoCatalog">В каталог</button>
       </div>
     `;
@@ -814,7 +763,7 @@ function renderFavoritesModal() {
 
   grid.innerHTML = favProducts.map(p => `
     <div class="favorites-card" data-id="${Utils.escapeHtml(p.id)}">
-      <button class="favorites-card__fav" data-id="${Utils.escapeHtml(p.id)}" aria-label="Убрать из избранного" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><line x1="2" x2="22" y1="12" y2="12"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg></button>
+      <button class="favorites-card__fav" data-id="${Utils.escapeHtml(p.id)}" aria-label="Убрать из избранного" aria-pressed="true">${Utils.icon('heart', 16, { fill: true })}</button>
       <a href="product.html?id=${encodeURIComponent(String(p.id))}" class="favorites-card__link" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; flex:1;">
         ${Utils.createProductImage(p.image, p.name, 'favorites-card__image', { loading: 'lazy', decoding: 'async' })}
         <div class="favorites-card__name">${Utils.escapeHtml(p.name)}</div>
@@ -975,7 +924,7 @@ function applyAvatar(el, avatarId, fallbackText) {
   } else {
     el.innerHTML = fallbackText
       ? Utils.escapeHtml(fallbackText.charAt(0).toUpperCase())
-      : UI_ICONS.user(28);
+      : Utils.icon('user', 28);
   }
 }
 
@@ -1009,6 +958,13 @@ const USER_BADGES = {
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h4m-2-2v4m8-4h.01M16 16h.01"/><rect x="2" y="6" width="20" height="12" rx="2"/></svg>',
     title: 'Игроман',
     description: 'Набрал 50 очков в игре Flappy Slush!'
+  },
+  'dino_runner': {
+    id: 'dino_runner',
+    tone: 'gold',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18h16M6 18V9l4-3 4 3v9M10 12h4"/><circle cx="18" cy="7" r="2"/></svg>',
+    title: 'Жижа-бегун',
+    description: 'Набрал 500 очков в игре Dino Slush!'
   }
 };
 
@@ -1295,7 +1251,7 @@ function repeatOrder(orderIndex) {
   if (added > 0) {
     saveCartToStorage();
     updateCartUI();
-    showToast('Заказ добавлен в корзину 🎁', 'success');
+    showToast('Заказ добавлен в корзину', 'success');
   }
 
   if (missing > 0) {
@@ -1338,7 +1294,7 @@ function renderProfileOrders(orders) {
             <span class="profile-order-row__id">Заказ #${order.id ? Utils.escapeHtml(String(order.id).slice(-6)) : '—'}</span>
             <span class="profile-order-row__meta">
               <span>${date}</span>
-              ${orderTickets ? `<span class="profile-order-row__tickets">${UI_ICONS.ticket(11)} ${orderTickets} бил.</span>` : ''}
+              ${orderTickets ? `<span class="profile-order-row__tickets">${Utils.icon('ticket', 11)} ${orderTickets} бил.</span>` : ''}
             </span>
           </div>
           <div class="profile-order-row__aside">
@@ -1360,7 +1316,7 @@ function renderProfileOrders(orders) {
     });
   } else {
     profileOrdersRenderList = [];
-    ordersDiv.innerHTML = `<div class="orders-empty" style="text-align:center; padding:20px; color:var(--text-muted);"><div class="orders-empty__icon" style="color:var(--text-muted); margin-bottom:10px;">${UI_ICONS.package(32)}</div><div class="orders-empty__title">Пока здесь пусто</div></div>`;
+    ordersDiv.innerHTML = `<div class="orders-empty" style="text-align:center; padding:20px; color:var(--text-muted);"><div class="orders-empty__icon" style="color:var(--text-muted); margin-bottom:10px;">${Utils.icon('package', 32)}</div><div class="orders-empty__title">Пока здесь пусто</div></div>`;
   }
 }
 
@@ -1374,7 +1330,7 @@ function updateProfileUI() {
     userBtn.innerHTML = `
       <span class="user-btn__avatar"></span>
       <span class="user-btn__name">${Utils.escapeHtml(currentUser.telegram)}</span>
-      <span class="user-btn__tickets"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 2px;"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v14"/></svg>${Utils.escapeHtml(tickets)}</span>
+      <span class="user-btn__tickets">${Utils.icon('ticket', 14, { style: 'vertical-align: -2px; margin-right: 2px;' })}${Utils.escapeHtml(tickets)}</span>
     `;
     applyAvatar(userBtn.querySelector('.user-btn__avatar'), avatarId, currentUser.telegram);
 
@@ -1415,12 +1371,12 @@ function updateProfileUI() {
           <div class="profile-ticket__body">
             <div class="profile-ticket__head">
               <span class="profile-ticket__title">Пригласительный билет</span>
-              <span class="profile-ticket__count">${UI_ICONS.users(12)} ${referralCount}</span>
+              <span class="profile-ticket__count">${Utils.icon('users', 12)} ${referralCount}</span>
             </div>
             <div class="profile-ticket__link-row">
               <span class="profile-ticket__link" title="${Utils.escapeHtml(referralLink)}">${Utils.escapeHtml(referralLink)}</span>
               <button class="profile-ticket__copy" id="copyReferralBtn" type="button">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                ${Utils.icon('copy', 14)}
                 <span class="profile-ticket__copy-text">Копировать</span>
               </button>
             </div>
@@ -1452,7 +1408,7 @@ function updateProfileUI() {
       renderProfileOrders(orders);
     }
   } else {
-    userBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 6px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Войти`;
+    userBtn.innerHTML = `${Utils.icon('user', 18, { style: 'vertical-align: -3px; margin-right: 6px;' })} Войти`;
     document.getElementById('profileName').textContent = 'Пользователь';
     document.getElementById('profileTickets').textContent = '0';
     document.getElementById('profileOrdersCount').textContent = '0';
@@ -1466,7 +1422,7 @@ function updateProfileUI() {
     const profileBanner = document.getElementById('profileHeader');
     if (profileBanner) profileBanner.classList.remove(...BANNER_SKINS);
     const ordersDiv = document.getElementById('profileOrders');
-    if (ordersDiv) ordersDiv.innerHTML = `<div class="orders-empty" style="text-align:center; padding:20px; color:var(--text-muted);"><div class="orders-empty__icon" style="color:var(--text-muted); margin-bottom:10px;">${UI_ICONS.package(32)}</div><div class="orders-empty__title">Пока здесь пусто</div></div>`;
+    if (ordersDiv) ordersDiv.innerHTML = `<div class="orders-empty" style="text-align:center; padding:20px; color:var(--text-muted);"><div class="orders-empty__icon" style="color:var(--text-muted); margin-bottom:10px;">${Utils.icon('package', 32)}</div><div class="orders-empty__title">Пока здесь пусто</div></div>`;
     const referralDiv = document.getElementById('profileReferral');
     if (referralDiv) referralDiv.innerHTML = '';
   }
@@ -1629,7 +1585,7 @@ function resetAuthForm() {
   document.getElementById('loginInput').value = '';
   document.getElementById('loginPassword').value = '';
   document.getElementById('loginPassword').type = 'password';
-  document.getElementById('togglePassword').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  document.getElementById('togglePassword').innerHTML = Utils.icon('eye', 18);
   clearAuthErrors(); switchAuthTab('login');
 }
 
@@ -1665,7 +1621,7 @@ async function login() {
     profileLoadedAt = Date.now();
     updateProfileUI();
     loginModalCtrl.closeFn();
-    showToast(`Добро пожаловать, ${username}! ❄️`, 'success');
+    showToast(`Добро пожаловать, ${username}!`, 'success');
     resetAuthForm();
   } catch (err) {
     showFieldError('loginPassword', 'passwordError', err.message || 'Ошибка сети');
@@ -1824,7 +1780,7 @@ function addToCart(productId, event) {
 
     if (btn && btn.tagName === 'BUTTON') {
       if (!btn.dataset.originalCartText) btn.dataset.originalCartText = btn.textContent;
-      btn.textContent = 'Добавлено ✓';
+      btn.innerHTML = Utils.icon('check', 14) + ' Добавлено';
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) btn.classList.add('btn-added');
       clearTimeout(btn._cartAddedTimer);
       btn._cartAddedTimer = setTimeout(() => {
@@ -1835,7 +1791,7 @@ function addToCart(productId, event) {
     }
   }
 
-    showToast(`${product.name} добавлен в корзину 🎁`, 'success', {
+    showToast(`${product.name} добавлен в корзину`, 'success', {
     text: 'Открыть корзину',
     onClick: () => {
       openCart();
@@ -1861,7 +1817,7 @@ async function clearCart() {
   if (cart.length === 0) return;
 
   const confirmed = await showConfirm({
-    icon: UI_ICONS.trash(40),
+    icon: Utils.icon('trash', 40),
     title: 'Очистить корзину?',
     text: 'Все товары будут удалены. Это действие нельзя отменить.',
     okText: 'Очистить',
@@ -1894,7 +1850,7 @@ function updateCartUI() {
   if (cart.length === 0) {
     if (cartItems) cartItems.innerHTML = `
       <div class="cart-empty">
-          <svg class="cart-empty__icon" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          ${Utils.icon('bag', 64, { className: 'cart-empty__icon', style: 'stroke:var(--accent);' })}
           <p>Корзина пуста</p>
           <span>Добавьте товары из каталога</span>
       </div>
@@ -1918,10 +1874,10 @@ function updateCartUI() {
           <span class="cart-item__price">${Utils.escapeHtml(item.price)} BYN</span>
         </div>
         <div class="cart-item__controls">
-          <button class="cart-qty-btn" onclick="changeQuantity(${iid}, -1)" aria-label="Уменьшить количество">−</button>
+          <button class="cart-qty-btn" onclick="changeQuantity(${iid}, -1)" aria-label="Уменьшить количество">${Utils.icon('minus', 16)}</button>
           <span class="cart-qty-val">${item.quantity}</span>
-          <button class="cart-qty-btn" onclick="changeQuantity(${iid}, 1)" aria-label="Увеличить количество">+</button>
-          <button class="cart-item__remove" onclick="removeFromCart(${iid})" aria-label="Удалить товар"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+          <button class="cart-qty-btn" onclick="changeQuantity(${iid}, 1)" aria-label="Увеличить количество">${Utils.icon('plus', 16)}</button>
+          <button class="cart-item__remove" onclick="removeFromCart(${iid})" aria-label="Удалить товар">${Utils.icon('close', 16)}</button>
         </div>
       </div>
     `;
@@ -1963,7 +1919,7 @@ function applyPromo() {
     promoMessage.textContent = `Промокод "${code}" применён! Скидка ${discountPercent}%`;
     promoMessage.style.color = '#2ecc71';
     promoInput.disabled = true; applyPromoBtn.disabled = true;
-    updateCartUI(); showToast(`Промокод "${code}" применён! 🎄`, 'success');
+    updateCartUI(); showToast(`Промокод "${code}" применён!`, 'success');
   } else {
     promoMessage.textContent = `Промокод "${code}" не найден`;
     promoMessage.style.color = '#e74c3c';
@@ -2090,7 +2046,7 @@ function renderProducts(category, filter = 'Все') {
     return `
       <div class="product-card reveal" data-id="${pid}">
         ${badges}
-        <button class="product-card__fav ${fav ? 'active' : ''}" data-id="${pid}" aria-label="${fav ? 'Убрать из избранного' : 'Добавить в избранное'}" aria-pressed="${fav ? 'true' : 'false'}">${fav ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><line x1="2" x2="22" y1="12" y2="12"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><line x1="2" x2="22" y1="12" y2="12"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>'}</button>
+        <button class="product-card__fav ${fav ? 'active' : ''}" data-id="${pid}" aria-label="${fav ? 'Убрать из избранного' : 'Добавить в избранное'}" aria-pressed="${fav ? 'true' : 'false'}">${Utils.icon('heart', 18, { fill: fav })}</button>
         <a href="product.html?id=${pid}" class="product-card__link" aria-label="Открыть ${nameEsc}">
           ${Utils.createProductImage(p.image, p.name, 'product-card__image', { loading: 'lazy', decoding: 'async' })}
           ${popularity}
@@ -2180,7 +2136,7 @@ function initCatalogSearch() {
         + '<a href="' + url + '" target="_blank" rel="noopener noreferrer" class="easter-egg-card">'
           + '<img class="easter-egg-card__cover" src="' + image + '" alt="' + title + '" loading="lazy" referrerpolicy="no-referrer" crossorigin="anonymous">'
           + '<span class="easter-egg-card__body">'
-            + '<span class="easter-egg-card__badge">🎵 Новый трек</span>'
+            + '<span class="easter-egg-card__badge">' + Utils.icon('music', 14) + ' Новый трек</span>'
             + '<span class="easter-egg-card__title">' + title + '</span>'
             + '<span class="easter-egg-card__subtitle">' + subtitle + '</span>'
           + '</span>'
@@ -2390,8 +2346,21 @@ document.getElementById('changelogModalClose').addEventListener('click', () => c
 // =============================================
 const CHANGELOG = [
   {
-    version: 'v1.9.4',
+    version: 'v1.9.5',
     current: true,
+    title: 'Мини-игра и чистка интерфейса',
+    date: '2026-12-31',
+    items: [
+      'Добавлена мини-игра Dino Slush (пародия на Chrome Dino) и значок „Жижа-бегун“',
+      'Тексты заменены конкретикой: Гомель, самовывоз, бренды, время работы, билетики — убраны шаблонные фразы „оригинальные вкусы и качественные бренды“',
+      'Эмодзи в интерфейсе заменены на единые SVG-иконки (сердце, молния, крестик и др.), дубли SVG вынесены в Utils.icon',
+      'Сокращены лишние свечения и blur: стекло оставлено только на шапке, модалках и корзине; glow убран в состоянии покоя у кнопок, карточек, заголовков и тостов',
+      'Добавлена иерархия заголовков (.section-title--lg/--sm), „О нас“ переведён в список, дуб рендера Recently Viewed вынесен в Utils',
+      'Кнопки приведены к трём уровням (primary/secondary/ghost), добавлены .btn-sm/.btn-lg'
+    ]
+  },
+  {
+    version: 'v1.9.4',
     title: 'Новогоднее оформление',
     date: '2026-12-25',
     items: [
@@ -2718,7 +2687,7 @@ document.getElementById('togglePassword').addEventListener('click', function() {
   const input = document.getElementById('loginPassword');
   const isPassword = input.type === 'password';
   input.type = isPassword ? 'text' : 'password';
-  this.innerHTML = isPassword ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  this.innerHTML = Utils.icon(isPassword ? 'eyeOff' : 'eye', 18);
   this.setAttribute('aria-label', isPassword ? 'Скрыть пароль' : 'Показать пароль');
 });
 
@@ -2813,7 +2782,7 @@ orderForm.addEventListener('submit', async (e) => {
       saveCartToStorage(); updateCartUI(); closeCart(); orderModalCtrl.closeFn(); orderForm.reset();
       orderMessage.style.display = 'none'; promoInput.value = ''; promoInput.disabled = false;
       applyPromoBtn.disabled = false; promoMessage.textContent = '';
-      showToast('Заказ оформлен! Спасибо! 🎄', 'success');
+      showToast('Заказ оформлен! Спасибо!', 'success');
       if (currentUser && currentUser.telegram) loadUserProfile(currentUser.telegram);
     }, 2000);
   } catch (error) {
@@ -3113,7 +3082,7 @@ function initNyCountdown() {
     if (diff <= 0) {
       done = true;
       el.classList.add('ny-countdown--done');
-      el.textContent = 'С Новым годом! 🎄';
+      el.textContent = 'С Новым годом!';
       if (timerId) { clearInterval(timerId); timerId = null; }
       return;
     }
@@ -3257,10 +3226,10 @@ function initNyHeroFlakes() {
       layer.style.display = 'none';
     }
     const wishes = [
-      '❄️ Снежинка поймана!',
-      '❄️ Пусть этот год будет волшебным!',
-      '❄️ Лови удачу вместе со снегом!',
-      '❄️ Снежинка поймана! С праздником!'
+      'Снежинка поймана!',
+      'Пусть этот год будет волшебным!',
+      'Лови удачу вместе со снегом!',
+      'Снежинка поймана! С праздником!'
     ];
     layer.addEventListener('click', function (ev) {
       const rect = layer.getBoundingClientRect();
@@ -3329,10 +3298,10 @@ function initNyGifts() {
         done = true;
         try { localStorage.setItem(NY_GIFTS_DONE_KEY, '1'); } catch (e) {}
         gifts.forEach(g => g.classList.add('is-found'));
-        showToast('🎉 Ты нашёл все подарки! Значок «Охотник за подарками» добавлен в профиль', 'success');
+        showToast('Ты нашёл все подарки! Значок «Охотник за подарками» добавлен в профиль', 'success');
         if (currentUser && currentUser.telegram) renderProfileBadge(currentUser.telegram);
       } else {
-        showToast('🎁 Подарок найден (' + found.length + '/' + NY_GIFT_TOTAL + ')', 'success');
+        showToast('Подарок найден (' + found.length + '/' + NY_GIFT_TOTAL + ')', 'success');
       }
     });
   });
@@ -3465,7 +3434,7 @@ function observeReveals(root) {
 
 function initScrollReveal() {
   if (prefersReducedMotion) return; // без движения — ничего не прячем
-  document.querySelectorAll('.about__card, .section-title').forEach(el => el.classList.add('reveal'));
+  document.querySelectorAll('.about__item, .about__card, .section-title').forEach(el => el.classList.add('reveal'));
   observeReveals();
 }
 
